@@ -158,6 +158,18 @@
     .attr-pending { background: #2c3345; color: #cbd5e1; }
     .attr-job { background: #162e4a; color: #bae6fd; }
 
+    .vault-attr-title {
+      font-size: 16px;
+      font-weight: bold;
+      line-height: 1.25;
+      color: #f8fafc;
+    }
+    .vault-sub-meta {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
     .check-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .check-chip {
       display: inline-flex;
@@ -287,6 +299,7 @@
         <button class="btn-sub" onclick="copyReport()">📋 复制文字战报</button>
         <button class="btn-sub" onclick="exportBackup()">⬇️ 导出备份档</button>
         <button class="btn-sub admin-only" onclick="triggerImportBackup()">⬆️ 汇入还原</button>
+        <button class="btn-warn admin-only" onclick="resetLootOnly()">🔄 仅重置掉落物品</button>
         <button class="btn-sub admin-only" onclick="clearAllData()">🗑️ 清空全部资料</button>
         <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" onchange="handleImportFile(event)" />
       </div>
@@ -411,12 +424,12 @@
         <div class="card">
           <h2>🗄️ 道具法柜（库存总量统计与已领走明细）</h2>
           <p style="font-size:12px; color:#94a3b8; margin:0 0 8px 0;">
-            说明：新增副本时若有填「直接领走者」，会先计入该装备总掉落件数并记录谁拿走了几件，同时扣减剩馀库存；留空则全数留在剩馀库存等后续分宝。
+            说明：已自动按「同属性、同职业」排在一起；新增副本时若有填「直接领走者」，会先计入该装备总掉落件数并记录谁拿走了几件，同时扣减剩馀库存。
           </p>
           <table>
             <thead>
               <tr>
-                <th>法柜装备（部位 / 属性 / 职业）</th>
+                <th>属性 / 职业・部位</th>
                 <th>剩馀 / 总件数</th>
                 <th>已领走明细（谁拿走几件）</th>
               </tr>
@@ -464,7 +477,8 @@
       measurementId: "G-0GN1XC33NL"
     };
 
-    const ADMIN_PASSWORD = "raid2026";
+    const PASSWORD_SALT = "aika_vault_2026_salt";
+    const ADMIN_PASSWORD_HASH = "e69fe353162b4d9081b0492f7b1b8d8e6c67761b184664a9a9dc35785c6c0eb9";
     const COLLECTION_NAME = "raid_tracker";
     const DOC_ID = "shared_board";
     const AUTH_SESSION_KEY = "raid_tracker_admin_unlocked_v1";
@@ -481,6 +495,15 @@
       "职业5": "黑魔",
       "职业6": "聖徒"
     };
+
+    async function hashPassword(rawPwd) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(`${PASSWORD_SALT}:${rawPwd}`);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
 
     function mapJobName(job) {
       return LEGACY_JOB_MAP[job] || job || "";
@@ -515,6 +538,32 @@
       if (typeof prof.pref === "string") return normalizeAttr(prof.pref);
       if (Array.isArray(prof.prefs) && prof.prefs.length > 0) return normalizeAttr(prof.prefs[0]);
       return "";
+    }
+
+    function getSortedVaultEntries(rawVault) {
+      const attrOrder = { "黃昏": 0, "黎明": 1, "末日": 2, "生命": 3 };
+      const jobOrder = Object.fromEntries(VALID_JOBS.map((j, idx) => [j, idx]));
+      const partOrder = Object.fromEntries(VALID_PARTS.map((p, idx) => [p, idx]));
+
+      return Object.entries(rawVault || {}).sort(([, a], [, b]) => {
+        const attrA = normalizeAttr(a.combo) || "黃昏";
+        const attrB = normalizeAttr(b.combo) || "黃昏";
+        const diffAttr = (attrOrder[attrA] ?? 99) - (attrOrder[attrB] ?? 99);
+        if (diffAttr !== 0) return diffAttr;
+
+        const jobA = mapJobName(a.job) || "";
+        const jobB = mapJobName(b.job) || "";
+        const idxJobA = jobA ? (jobOrder[jobA] ?? 98) : 99;
+        const idxJobB = jobB ? (jobOrder[jobB] ?? 98) : 99;
+        if (idxJobA !== idxJobB) return idxJobA - idxJobB;
+
+        const partA = normalizePart(a.part);
+        const partB = normalizePart(b.part);
+        const diffPart = (partOrder[partA] ?? 99) - (partOrder[partB] ?? 99);
+        if (diffPart !== 0) return diffPart;
+
+        return partA.localeCompare(partB, "zh-Hant");
+      });
     }
 
     let appData = {
@@ -688,9 +737,12 @@
       }
     }
 
-    function unlockAdmin() {
+    async function unlockAdmin() {
       const input = document.getElementById("adminPwdInput");
-      if (input.value === ADMIN_PASSWORD) {
+      const rawPwd = input.value;
+      if (!rawPwd) return;
+      const digest = await hashPassword(rawPwd);
+      if (digest === ADMIN_PASSWORD_HASH) {
         isAdminUnlocked = true;
         sessionStorage.setItem(AUTH_SESSION_KEY, "true");
         input.value = "";
@@ -749,7 +801,7 @@
     function exportBackup() {
       const payload = {
         app: "simple_raid_tracker_cloud",
-        version: 8,
+        version: 11,
         exportedAt: new Date().toISOString(),
         data: appData
       };
@@ -1078,6 +1130,17 @@
       await saveDataToCloud();
     }
 
+    async function resetLootOnly() {
+      if (!requireAdmin()) return;
+      if (!confirm("确定要「只重置掉落物品」吗？\n\n・会清空道具法柜与各场次的掉落明细\n・会完整保留成员名单、职业／主攻属性与副本出勤场次")) return;
+      appData.vault = {};
+      appData.raids = appData.raids.map(r => ({
+        ...r,
+        loots: []
+      }));
+      await saveDataToCloud();
+    }
+
     async function deleteRaid(id) {
       if (!requireAdmin()) return;
       if (!confirm("确定要删除这一场云端纪录吗？")) return;
@@ -1158,7 +1221,7 @@
         return `<strong>${escapeHtml(c.name)}</strong>（${tags.join("・")}）`;
       });
 
-      hintEl.innerHTML = `针对 <strong>${escapeHtml(item.part)}</strong>・<strong>${escapeHtml(targetAttr)}</strong>${item.job ? `・<strong>${escapeHtml(item.job)}</strong>` : ""} 的顺位参考：<br/>` + topList.join(" ＞ ");
+      hintEl.innerHTML = `针对 <strong>${escapeHtml(targetAttr)}</strong>${item.job ? `・<strong>${escapeHtml(item.job)}</strong>` : ""}・<strong>${escapeHtml(item.part)}部</strong> 的顺位参考：<br/>` + topList.join(" ＞ ");
     }
 
     function renderCalendar() {
@@ -1230,7 +1293,7 @@
     }
 
     function renderVault() {
-      const entries = Object.entries(appData.vault || {});
+      const entries = getSortedVaultEntries(appData.vault);
       const tbody = document.getElementById("vaultInventoryTable");
       const select = document.getElementById("vaultItemSelect");
 
@@ -1238,8 +1301,9 @@
       const prevVal = select.value;
       select.innerHTML = availableItems.length
         ? availableItems.map(([key, v]) => {
-            const meta = `${normalizeAttr(v.combo) || "黃昏"}${v.job ? "・" + v.job : ""}`;
-            return `<option value="${escapeAttr(key)}">[${escapeHtml(v.part)}] ${escapeHtml(meta)}（剩 ${v.remaining}/${v.totalQty}）</option>`;
+            const attrLabel = normalizeAttr(v.combo) || "黃昏";
+            const meta = `${v.job ? v.job + "・" : ""}${v.part}部`;
+            return `<option value="${escapeAttr(key)}">[${escapeHtml(attrLabel)}] ${escapeHtml(meta)}（剩 ${v.remaining}/${v.totalQty}）</option>`;
           }).join("")
         : `<option value="">目前法柜无剩馀库存</option>`;
       if (availableItems.some(([k]) => k === prevVal)) {
@@ -1251,6 +1315,9 @@
             const rem = v.remaining || 0;
             const total = v.totalQty || rem;
             const attrLabel = normalizeAttr(v.combo) || "黃昏";
+            const subParts = [];
+            if (v.job) subParts.push(v.job);
+            subParts.push(`${v.part}部`);
             const distList = v.distributed || [];
             const distHtml = distList.length
               ? distList.map(d => `<span class="taken-tag">${escapeHtml(d.recipient)} 拿走 ${d.qty} 件</span>`).join("")
@@ -1258,8 +1325,8 @@
             return `
               <tr>
                 <td>
-                  <strong>${escapeHtml(v.part)}部</strong>
-                  <div style="font-size:11px; color:#94a3b8;">${escapeHtml(attrLabel)}${v.job ? ` ・ ${escapeHtml(v.job)}` : ""}</div>
+                  <div class="vault-attr-title">${escapeHtml(attrLabel)}</div>
+                  <div class="vault-sub-meta">${escapeHtml(subParts.join(" ・ "))}</div>
                 </td>
                 <td>
                   <span class="${rem > 0 ? "badge-gold" : "badge"}">剩 ${rem} 件</span>
@@ -1294,7 +1361,7 @@
         text += `${item.name}${jobStr}：${item.count} 场（出勤率 ${rate}%｜份额 ${item.sharePct}%${prefStr}）\n`;
       });
 
-      const vaultEntries = Object.values(appData.vault || {});
+      const vaultEntries = getSortedVaultEntries(appData.vault).map(([, v]) => v);
       if (vaultEntries.length > 0) {
         text += `\n【道具法柜库存与领走明细】\n`;
         vaultEntries.forEach(v => {
@@ -1302,7 +1369,7 @@
           const takenStr = (v.distributed || []).length
             ? (v.distributed || []).map(d => `${d.recipient}×${d.qty}`).join("、")
             : "无";
-          text += `${v.part}部[${attrLabel}${v.job ? "・" + v.job : ""}]：剩 ${v.remaining} / 共 ${v.totalQty} 件｜已领走：${takenStr}\n`;
+          text += `${attrLabel}[${v.job ? v.job + "・" : ""}${v.part}部]：剩 ${v.remaining} / 共 ${v.totalQty} 件｜已领走：${takenStr}\n`;
         });
       }
 
@@ -1443,6 +1510,7 @@
     window.addRaid = addRaid;
     window.distributeFromVault = distributeFromVault;
     window.renderVaultCandidates = renderVaultCandidates;
+    window.resetLootOnly = resetLootOnly;
     window.deleteRaid = deleteRaid;
     window.clearAllData = clearAllData;
     window.copyReport = copyReport;
