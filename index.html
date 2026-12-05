@@ -13,10 +13,10 @@
       padding: 20px;
       line-height: 1.5;
     }
-    .container { max-width: 1160px; margin: 0 auto; }
+    .container { max-width: 1180px; margin: 0 auto; }
     h1 { font-size: 22px; margin: 0; color: #7dd3fc; }
     h2 { font-size: 17px; margin: 0 0 12px 0; color: #bae6fd; border-bottom: 1px solid #2d3446; padding-bottom: 6px; }
-    .grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: 16px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
     .card {
       background: #1e2330;
@@ -112,7 +112,15 @@
       margin-bottom: 10px;
     }
 
-    .member-cards { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .member-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
     .member-card-item {
       display: flex;
       justify-content: space-between;
@@ -121,7 +129,7 @@
       gap: 8px;
       background: #22293a;
       border: 1px solid #353f57;
-      padding: 7px 10px;
+      padding: 6px 10px;
       border-radius: 8px;
       font-size: 13px;
     }
@@ -158,18 +166,6 @@
     .attr-pending { background: #2c3345; color: #cbd5e1; }
     .attr-job { background: #162e4a; color: #bae6fd; }
 
-    .vault-attr-title {
-      font-size: 16px;
-      font-weight: bold;
-      line-height: 1.25;
-      color: #f8fafc;
-    }
-    .vault-sub-meta {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-
     .check-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .check-chip {
       display: inline-flex;
@@ -184,10 +180,38 @@
     }
     .check-chip label { margin: 0; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 
-    .loot-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .quick-preset-bar {
+      background: #171c29;
+      border: 1px solid #2b354d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .part-quick-btns {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .btn-part-quick {
+      background: #253047;
+      color: #bae6fd;
+      border: 1px solid #3b4d70;
+      padding: 4px 9px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    .btn-part-quick:hover:not(:disabled) {
+      background: #0284c7;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+
+    .loot-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
     .loot-row {
       display: grid;
-      grid-template-columns: 88px 105px 102px 68px 120px auto;
+      grid-template-columns: 76px 90px 92px 62px 110px auto;
       gap: 6px;
       align-items: center;
       background: #171b26;
@@ -207,38 +231,78 @@
       border-radius: 6px;
     }
 
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
-    .cal-dow { text-align: center; font-size: 12px; color: #94a3b8; padding: 4px 0; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 6px; }
+    .cal-dow { text-align: center; font-size: 11px; color: #94a3b8; padding: 2px 0; }
     .cal-day {
-      min-height: 66px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background: #161a24;
-      border: 1px solid #2a3142;
-      border-radius: 7px;
-      padding: 5px;
+      border: 1px solid #252c3c;
+      border-radius: 6px;
       font-size: 12px;
+      font-weight: bold;
+      color: #64748b;
       cursor: pointer;
     }
     .cal-day:hover { border-color: #38bdf8; }
     .cal-day.empty-cell { background: transparent; border-color: transparent; cursor: default; }
-    .cal-day.has-raid { background: #172538; border-color: #2b547e; }
-    .cal-day.selected-day { outline: 2px solid #38bdf8; }
-    .cal-date-num { font-weight: bold; color: #cbd5e1; margin-bottom: 2px; }
-    .cal-pill {
-      display: block;
-      background: #0f2942;
-      color: #7dd3fc;
-      border-radius: 4px;
-      padding: 1px 4px;
-      margin-top: 2px;
+    .cal-day.has-raid {
+      background: #12354d;
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+    .cal-day.selected-day { outline: 2px solid #fbbf24; }
+
+    .att-chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .att-bar-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 78px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      padding: 3px 4px;
+      border-radius: 6px;
+    }
+    .att-bar-row:hover { background: #1e2638; }
+    .att-bar-name {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      font-weight: bold;
+      color: #e2e8f0;
+    }
+    .att-bar-track {
+      height: 12px;
+      background: #11151d;
+      border: 1px solid #283247;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .att-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #34d399);
+      border-radius: 999px;
+      min-width: 2%;
+    }
+    .att-bar-stat {
+      text-align: right;
+      color: #93c5fd;
+      white-space: nowrap;
       font-size: 11px;
     }
 
     .vault-box {
       display: grid;
-      grid-template-columns: 1.3fr 74px 1.2fr auto;
+      grid-template-columns: 1.2fr 68px 106px 1.1fr auto;
       gap: 6px;
       align-items: center;
       background: #171b26;
@@ -247,26 +311,192 @@
       border: 1px solid #2b3347;
       margin-top: 8px;
     }
-    @media (max-width: 680px) {
+    @media (max-width: 760px) {
       .vault-box { grid-template-columns: 1fr 1fr; }
     }
-    .vault-box input, .vault-box select { padding: 6px 8px; font-size: 13px; }
-    .candidate-hint {
-      margin-top: 8px;
-      padding: 8px 10px;
-      background: #161c28;
-      border-left: 3px solid #38bdf8;
-      border-radius: 6px;
+    .vault-box input, .vault-box select { padding: 6px 8px; font-size: 12px; }
+
+    /* 分頁籤樣式（領走／保留／換賣） */
+    .vault-tabs-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .vault-tab-btn {
+      padding: 5px 12px;
       font-size: 12px;
-      color: #cbd5e1;
+      border-radius: 999px;
+      background: #171c28;
+      color: #94a3b8;
+      border: 1px solid #2e384e;
+    }
+    .vault-tab-btn.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+    .vault-tab-panel {
+      background: #151a24;
+      border: 1px solid #2a3449;
+      border-radius: 8px;
+      padding: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+    .claim-card {
+      background: #1b2232;
+      border: 1px solid #2d3852;
+      border-radius: 7px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+    }
+    .claim-card:last-child { margin-bottom: 0; }
+    .claim-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .pct-pill {
+      background: #11352a;
+      color: #6ee7b7;
+      border: 1px solid #23634e;
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 11px;
+    }
+    .pct-pill-warn {
+      background: #2f2612;
+      color: #fcd34d;
+      border: 1px solid #69531f;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2d3446; vertical-align: top; }
-    th { color: #94a3b8; font-weight: normal; font-size: 13px; }
+    .spotlight-box {
+      background: #162032;
+      border: 1px solid #2d4a73;
+      border-left: 4px solid #38bdf8;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      max-height: 130px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+    .spotlight-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+    }
+    .summary-box {
+      background: #171d29;
+      border: 1px dashed #3b4b6b;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+    .daily-matrix-box {
+      background: #151a24;
+      border: 1px solid #2a3449;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 12px;
+    }
+    .daily-matrix-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .scroll-panel {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid #293144;
+      border-radius: 8px;
+      background: #171b26;
+    }
+    .scroll-panel-lg {
+      max-height: 280px;
+      overflow-y: auto;
+      border: 1px solid #293144;
+      border-radius: 8px;
+      background: #171b26;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-top: 4px;
+      background: #12161f;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .matrix-table th, .matrix-table td {
+      padding: 4px 5px;
+      border: 1px solid #273044;
+      text-align: center;
+      position: static;
+      background: transparent;
+    }
+    .matrix-table th {
+      background: #1d2536;
+      color: #93c5fd;
+      font-weight: bold;
+    }
+    .matrix-job-col {
+      text-align: left !important;
+      font-weight: bold;
+      color: #e2e8f0;
+      white-space: nowrap;
+      background: #181f2e;
+    }
+    .matrix-hit {
+      background: #143329 !important;
+      color: #6ee7b7;
+      font-weight: bold;
+      line-height: 1.35;
+    }
+    .matrix-empty { color: #475569; }
+
+    .edit-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 11, 18, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .edit-modal {
+      background: #1e2330;
+      border: 1px solid #3b4866;
+      border-radius: 12px;
+      padding: 18px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2a3142; vertical-align: top; }
+    th { color: #94a3b8; font-weight: normal; font-size: 12px; position: sticky; top: 0; background: #1c2130; z-index: 1; }
     .badge { background: #0f2942; color: #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
     .badge-gold { background: #33270d; color: #fbbf24; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; white-space: nowrap; }
-    .badge-green { background: #103324; color: #34d399; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; white-space: nowrap; }
     .loot-tag {
       display: inline-block;
       background: #2b2412;
@@ -277,11 +507,21 @@
       font-size: 11px;
       margin: 2px 4px 2px 0;
     }
-    .taken-tag {
+    .hold-tag {
       display: inline-block;
-      background: #122923;
-      border: 1px solid #23594a;
-      color: #6ee7b7;
+      background: #281e3b;
+      border: 1px solid #593f8c;
+      color: #ddd6fe;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin: 2px 4px 2px 0;
+    }
+    .trade-tag {
+      display: inline-block;
+      background: #332216;
+      border: 1px solid #7c4a21;
+      color: #fdba74;
       padding: 2px 7px;
       border-radius: 6px;
       font-size: 11px;
@@ -342,11 +582,11 @@
         </div>
 
         <div class="card">
-          <h2>1. 成员名单、职业与主攻属性（先定一套・可随时补选）</h2>
+          <h2>1. 成员名单、职业与主攻属性</h2>
           <div class="member-form-box">
             <div class="row">
-              <input type="text" id="newMemberInput" class="admin-only" style="flex:1; min-width:130px;" placeholder="玩家名称，例如：多多绿" onkeydown="if(event.key==='Enter') addMember()" />
-              <select id="newMemberClass" class="admin-only" style="width:auto; min-width:105px;">
+              <input type="text" id="newMemberInput" class="admin-only" style="flex:1; min-width:120px;" placeholder="玩家名称，例如：多多绿" onkeydown="if(event.key==='Enter') addMember()" />
+              <select id="newMemberClass" class="admin-only" style="width:auto; min-width:100px;">
                 <option value="">未设职业</option>
                 <option value="劍鬥">劍鬥</option>
                 <option value="聖騎">聖騎</option>
@@ -355,110 +595,211 @@
                 <option value="黑魔">黑魔</option>
                 <option value="聖徒">聖徒</option>
               </select>
-              <select id="newMemberPref" class="admin-only" style="width:auto; min-width:115px;">
+              <select id="newMemberPref" class="admin-only" style="width:auto; min-width:110px;">
                 <option value="">尚未决定</option>
                 <option value="黃昏">黃昏</option>
                 <option value="黎明">黎明</option>
                 <option value="末日">末日</option>
                 <option value="生命">生命</option>
               </select>
-              <button class="btn-sub admin-only" onclick="addMember()">+ 新增成员</button>
-            </div>
-            <div style="font-size:11px; color:#94a3b8; margin-top:6px;">
-              还在犹豫的人可先选「尚未决定」，之后想好了再於下方名单直接改选。
+              <button class="btn-sub admin-only" onclick="addMember()">+ 新增</button>
             </div>
           </div>
           <div id="rosterArea" class="member-cards"></div>
         </div>
 
         <div class="card">
-          <h2>2. 新增一场副本纪录（建议先开箱再记部位）</h2>
-          <label>日期</label>
-          <input type="date" id="raidDate" class="admin-only" />
+          <h2>2. 批次／单场纪录登錄（出勤预设不勾选）</h2>
+          <div class="row">
+            <div style="flex:1; min-width:140px;">
+              <label>日期</label>
+              <input type="date" id="raidDate" class="admin-only" />
+            </div>
+            <div style="width:110px;">
+              <label>打了几场</label>
+              <input type="number" id="raidCountInput" class="admin-only" min="1" step="1" value="1" title="同一批人连续打了几个场次" />
+            </div>
+          </div>
 
-          <label>副本名称（可点选历史快选或自行输入）</label>
-          <input type="text" id="dungeonName" class="admin-only" list="dungeonSuggestions" autocomplete="off" placeholder="例如：深渊神殿 / 晚上团本" />
+          <label>副本或批次说明（中途有人進出请拆成两笔）</label>
+          <input type="text" id="dungeonName" class="admin-only" list="dungeonSuggestions" autocomplete="off" placeholder="例如：12人场 / 24人场 / 今日批次 3 场" />
           <datalist id="dungeonSuggestions"></datalist>
 
-          <label>勾选本场出勤成员</label>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+            <label style="margin:0;">勾选本批出勤成员（预设未勾选）</label>
+            <div class="row" style="gap:4px;">
+              <button type="button" class="btn-sub btn-sm admin-only" onclick="toggleAllParticipants(true)">全选</button>
+              <button type="button" class="btn-sub btn-sm admin-only" onclick="toggleAllParticipants(false)">全清</button>
+            </div>
+          </div>
           <div id="checkMembersArea" class="check-grid"></div>
 
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
-            <label style="margin: 0;">开箱掉落装备（部位／属性／职业／件数／直接领走者）</label>
-            <button type="button" class="btn-sub admin-only" style="padding: 5px 10px; font-size: 12px;" onclick="addLootRow()">+ 新增一项掉落</button>
+          <div class="quick-preset-bar">
+            <div class="row" style="justify-content:space-between;">
+              <span style="color:#bae6fd; font-weight:bold;">⚡ 整批快速带入（点部位立刻新增一列）</span>
+              <span id="lootDraftSummary" style="color:#fbbf24;">目前已列 0 项（共 0 件）</span>
+            </div>
+            <div class="row" style="margin-top:6px;">
+              <select id="presetAttrSelect" class="inline-select admin-only" title="预设属性">
+                <option value="黃昏">预设：黃昏</option>
+                <option value="黎明">预设：黎明</option>
+                <option value="末日">预设：末日</option>
+                <option value="生命">预设：生命</option>
+              </select>
+              <select id="presetJobSelect" class="inline-select admin-only" title="预设职业">
+                <option value="">预设：不限职业</option>
+                <option value="劍鬥">预设：劍鬥</option>
+                <option value="聖騎">预设：聖騎</option>
+                <option value="狙擊">预设：狙擊</option>
+                <option value="突擊">预设：突擊</option>
+                <option value="黑魔">预设：黑魔</option>
+                <option value="聖徒">预设：聖徒</option>
+              </select>
+              <input type="number" id="presetQtyInput" class="admin-only" min="1" step="1" value="1" style="width:68px; padding:3px 6px; font-size:12px;" title="预设件数" />
+            </div>
+            <div class="part-quick-btns">
+              <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('頭')">+ 頭</button>
+              <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('手')">+ 手</button>
+              <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('衣')">+ 衣</button>
+              <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('腳')">+ 腳</button>
+              <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('武')">+ 武</button>
+              <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('盾')">+ 盾</button>
+              <button type="button" class="btn-sub btn-sm admin-only" style="margin-left:auto;" onclick="addLootRow()">+ 空白列</button>
+            </div>
           </div>
+
           <datalist id="recipientSuggestions"></datalist>
           <div id="lootRowsArea" class="loot-rows"></div>
 
           <div style="margin-top: 14px;">
-            <button class="btn-primary admin-only" style="width: 100%;" onclick="addRaid()">💾 储存并同步这一场纪录</button>
+            <button class="btn-primary admin-only" style="width: 100%;" onclick="addRaid()">💾 储存并同步纪录</button>
           </div>
         </div>
 
+        <!-- 时刻同步掉落总数量表（无下拉选单） -->
         <div class="card">
-          <h2>🗓️ 出勤行事历（点选日期查看当天场次）</h2>
-          <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
-            <input type="month" id="calMonthInput" style="width:auto; padding:4px 8px; font-size:13px;" onchange="renderCalendar()" />
+          <h2>📦 掉落总数量表（时刻修正・职业 × 部位・末黎黃生各计）</h2>
+          <div id="liveTotalMatrixArea"></div>
+        </div>
+
+        <div class="card">
+          <h2>🗓️ 出勤行事历（亮色有场次・移入看总场次）</h2>
+          <div class="row" style="justify-content: space-between; margin-bottom: 4px;">
+            <input type="month" id="calMonthInput" style="width:auto; padding:3px 7px; font-size:12px;" onchange="renderCalendar()" />
             <span id="selectedDayLabel" style="font-size:12px; color:#7dd3fc;">尚未点选特定日期</span>
           </div>
           <div class="cal-grid" id="calendarGrid"></div>
-          <div id="selectedDayRaids" style="margin-top:10px; font-size:13px;"></div>
+          <div id="selectedDayRaids" style="margin-top:8px; font-size:12px;"></div>
         </div>
       </div>
 
       <div>
         <div class="card">
-          <h2>📊 玩家出勤统计（<span id="weekScopeLabel">本周</span>：<span id="totalRaidsCount">0</span> 场）</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>玩家 / 主攻属性</th>
-                <th>本周出勤</th>
-                <th>出勤率 / 分宝份额</th>
-              </tr>
-            </thead>
-            <tbody id="attendanceTable"></tbody>
-          </table>
+          <h2>📌 分装懒人摘要</h2>
+          <div id="quickSummaryBox" class="summary-box">载入统计中...</div>
+
+          <h2>📊 玩家出勤统计图表（<span id="weekScopeLabel">本周</span>：<span id="totalRaidsCount">0</span> 场・移入看详情）</h2>
+          <div class="scroll-panel">
+            <div id="attendanceChartArea" class="att-chart-list"></div>
+          </div>
         </div>
 
         <div class="card">
-          <h2>🗄️ 道具法柜（库存总量统计与已领走明细）</h2>
-          <p style="font-size:12px; color:#94a3b8; margin:0 0 8px 0;">
-            说明：已自动按「同属性、同职业」排在一起；新增副本时若有填「直接领走者」，会先计入该装备总掉落件数并记录谁拿走了几件，同时扣减剩馀库存。
-          </p>
-          <table>
-            <thead>
-              <tr>
-                <th>属性 / 职业・部位</th>
-                <th>剩馀 / 总件数</th>
-                <th>已领走明细（谁拿走几件）</th>
-              </tr>
-            </thead>
-            <tbody id="vaultInventoryTable"></tbody>
-          </table>
+          <h2>🗄️ 道具法柜（库存連動・領走／保留／換賣分頁）</h2>
+          <div id="spotlightBox" class="spotlight-box">
+            <div class="spotlight-title">⚡ 主动扫描：明显优先人选提示</div>
+            <div id="spotlightList">目前法柜无待分配库存。</div>
+          </div>
+
+          <div class="scroll-panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>属性 / 职业・部位</th>
+                  <th>剩馀 / 总件数</th>
+                  <th>目前状态</th>
+                </tr>
+              </thead>
+              <tbody id="vaultInventoryTable"></tbody>
+            </table>
+          </div>
 
           <div class="vault-box">
             <select id="vaultItemSelect" class="admin-only" onchange="renderVaultCandidates()"></select>
-            <input type="number" id="vaultDistributeQty" class="admin-only" min="1" value="1" title="分配数量" />
-            <input type="text" id="vaultRecipientInput" class="admin-only" list="recipientSuggestions" autocomplete="off" placeholder="分给哪位玩家" />
-            <button type="button" class="btn-ok btn-sm admin-only" onclick="distributeFromVault()">确认分宝</button>
+            <input type="number" id="vaultDistributeQty" class="admin-only" min="1" value="1" title="数量" />
+            <select id="vaultActionType" class="admin-only" onchange="onVaultActionChange()">
+              <option value="distribute">分给玩家</option>
+              <option value="hold">跨週保留</option>
+              <option value="trade">冷門卖／换</option>
+            </select>
+            <input type="text" id="vaultRecipientInput" class="admin-only" list="recipientSuggestions" autocomplete="off" placeholder="玩家名称" />
+            <button type="button" class="btn-ok btn-sm admin-only" onclick="distributeFromVault()">确认处理</button>
           </div>
-          <div id="vaultCandidateHint" class="candidate-hint">选择法柜装备后，这里会列出符合主攻属性与职业的出勤成员顺位参考。</div>
+          <div id="vaultCandidateHint" style="margin-top:8px; font-size:12px; color:#94a3b8;">选择法柜装备可查看顺位参考；修改或删除场次时，法柜库存会自动重新计算。</div>
+
+          <!-- 領走／保留／換賣獨立分頁 -->
+          <div class="vault-tabs-bar">
+            <button type="button" id="tabBtn-distribute" class="vault-tab-btn active" onclick="switchVaultTab('distribute')">🎁 领走达成率</button>
+            <button type="button" id="tabBtn-hold" class="vault-tab-btn" onclick="switchVaultTab('hold')">📌 跨週保留</button>
+            <button type="button" id="tabBtn-trade" class="vault-tab-btn" onclick="switchVaultTab('trade')">🔄 冷門换卖</button>
+          </div>
+          <div id="vaultTabPanelArea" class="vault-tab-panel"></div>
         </div>
 
         <div class="card">
-          <h2>📜 本周场次与掉落明细</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>日期 / 副本</th>
-                <th>出勤人数与掉落</th>
-                <th style="width: 56px;">操作</th>
-              </tr>
-            </thead>
-            <tbody id="raidHistoryTable"></tbody>
-          </table>
+          <h2>📜 本周场次纪录明細（支援就地修正・删除自动回滚）</h2>
+          <div class="scroll-panel-lg">
+            <table>
+              <thead>
+                <tr>
+                  <th>日期 / 副本</th>
+                  <th>出勤场次与掉落标签</th>
+                  <th style="width: 96px;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="raidHistoryTable"></tbody>
+            </table>
+          </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 就地修正场次与掉落视窗 -->
+  <div id="editRaidModalBackdrop" class="edit-modal-backdrop" onclick="if(event.target===this) closeEditRaidModal()">
+    <div class="edit-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0; border:none; padding:0;">✏️ 修正场次与掉落纪录（储存后自动重算库存）</h2>
+        <button type="button" class="btn-sub btn-sm" onclick="closeEditRaidModal()">✕ 关闭</button>
+      </div>
+      <input type="hidden" id="editRaidId" />
+      <div class="row">
+        <div style="flex:1; min-width:130px;">
+          <label>日期</label>
+          <input type="date" id="editRaidDate" />
+        </div>
+        <div style="width:100px;">
+          <label>场数</label>
+          <input type="number" id="editRaidCount" min="1" step="1" value="1" />
+        </div>
+        <div style="flex:1.6; min-width:160px;">
+          <label>副本或批次说明</label>
+          <input type="text" id="editDungeonName" />
+        </div>
+      </div>
+
+      <label style="margin-top:10px;">出勤成员</label>
+      <div id="editCheckMembersArea" class="check-grid"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+        <label style="margin:0;">掉落明细（可修改部位／属性／职业／件数／直接领走者）</label>
+        <button type="button" class="btn-sub btn-sm" onclick="addEditLootRow()">+ 新增一列</button>
+      </div>
+      <div id="editLootRowsArea" class="loot-rows"></div>
+
+      <div class="row" style="justify-content:flex-end; margin-top:16px;">
+        <button type="button" class="btn-sub" onclick="closeEditRaidModal()">取消</button>
+        <button type="button" class="btn-primary" onclick="saveEditedRaid()">💾 储存修正并同步</button>
       </div>
     </div>
   </div>
@@ -478,7 +819,7 @@
     };
 
     const PASSWORD_SALT = "aika_vault_2026_salt";
-    let ADMIN_PASSWORD_HASH = "e69fe353162b4d9081b0492f7b1b8d8e6c67761b184664a9a9dc35785c6c0eb9";
+    let ADMIN_PASSWORD_HASH = "";
     const COLLECTION_NAME = "raid_tracker";
     const DOC_ID = "shared_board";
     const AUTH_SESSION_KEY = "raid_tracker_admin_unlocked_v1";
@@ -486,6 +827,14 @@
     const VALID_PARTS = ["頭", "手", "衣", "腳", "武", "盾"];
     const VALID_ATTRS = ["黃昏", "黎明", "末日", "生命"];
     const VALID_JOBS = ["劍鬥", "聖騎", "狙擊", "突擊", "黑魔", "聖徒"];
+
+    const ATTR_FIRST_CHAR = {
+      "末日": "末",
+      "黎明": "黎",
+      "黃昏": "黃",
+      "生命": "生"
+    };
+    const ATTR_DISPLAY_ORDER = ["末日", "黎明", "黃昏", "生命"];
 
     const LEGACY_JOB_MAP = {
       "职业1": "劍鬥",
@@ -544,6 +893,10 @@
       return "";
     }
 
+    function makeVaultKey(part, combo, job) {
+      return `${normalizePart(part)}__${normalizeAttr(combo) || "黃昏"}__${mapJobName(job) || "不限职业"}`;
+    }
+
     function getSortedVaultEntries(rawVault) {
       const attrOrder = { "黃昏": 0, "黎明": 1, "末日": 2, "生命": 3 };
       const jobOrder = Object.fromEntries(VALID_JOBS.map((j, idx) => [j, idx]));
@@ -574,10 +927,12 @@
       roster: [],
       memberProfiles: {},
       raids: [],
-      vault: {}
+      manualActions: []
     };
+    let computedVault = {};
     let selectedDungeon = ALL_DUNGEONS;
     let selectedCalendarDate = "";
+    let activeVaultTab = "distribute"; // 'distribute' | 'hold' | 'trade'
     let isAdminUnlocked = sessionStorage.getItem(AUTH_SESSION_KEY) === "true";
     let sharedDocRef = null;
 
@@ -633,12 +988,12 @@
           qty: Number(item.qty) > 0 ? Number(item.qty) : 1,
           recipient: item.recipient || ""
         }));
-      } else if (typeof raid.loot === "string" && raid.loot.trim() && raid.loot !== "无记录掉落") {
-        loots = [{ part: normalizePart(raid.loot.trim()), combo: "黃昏", job: "", qty: 1, recipient: "" }];
       }
+      const rawCount = parseInt(raid.raidCount, 10);
       return {
         id: raid.id || Date.now() + Math.random(),
         date: raid.date || toLocalDateStr(new Date()),
+        raidCount: Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 1,
         dungeon: raid.dungeon || "未命名副本",
         participants: Array.isArray(raid.participants) ? raid.participants : [],
         loots
@@ -650,43 +1005,113 @@
       const out = {};
       Object.entries(rawProfiles).forEach(([name, prof]) => {
         if (!prof || typeof prof !== "object") return;
-        const pref = getPrimaryPref(prof);
         out[name] = {
           job: mapJobName(prof.job),
-          pref
+          pref: getPrimaryPref(prof)
         };
       });
       return out;
     }
 
-    function normalizeVault(rawVault) {
-      if (!rawVault || typeof rawVault !== "object") return {};
-      const out = {};
-      Object.entries(rawVault).forEach(([k, v]) => {
-        if (!v || typeof v !== "object") return;
-        const dist = Array.isArray(v.distributed) ? v.distributed : [];
-        const distSum = dist.reduce((acc, d) => acc + (Number(d.qty) || 0), 0);
-        const rem = Number(v.remaining) || 0;
-        const totalQty = Number(v.totalQty) > 0 ? Number(v.totalQty) : Math.max(rem + distSum, rem);
-        const part = normalizePart(v.part || v.name || k);
-        const combo = normalizeAttr(v.combo || v.attr) || "黃昏";
-        const job = mapJobName(v.job);
-        const newKey = makeVaultKey(part, combo, job);
-        if (!out[newKey]) {
-          out[newKey] = {
-            part,
-            combo,
-            job,
+    function normalizeManualActions(rawActions, legacyVault) {
+      if (Array.isArray(rawActions)) {
+        return rawActions.filter(a => a && a.key && Number(a.qty) > 0).map(a => ({
+          id: a.id || Date.now() + Math.random(),
+          key: a.key,
+          type: a.type || "distribute",
+          target: a.target || "",
+          qty: Number(a.qty),
+          date: a.date || ""
+        }));
+      }
+      const migrated = [];
+      if (legacyVault && typeof legacyVault === "object") {
+        Object.entries(legacyVault).forEach(([k, v]) => {
+          if (v && Array.isArray(v.distributed)) {
+            const parts = k.split("__");
+            const newKey = makeVaultKey(v.part || parts[0], v.combo || parts[1], v.job || parts[2]);
+            v.distributed.forEach(d => {
+              if (d.recipient && Number(d.qty) > 0) {
+                migrated.push({
+                  id: Date.now() + Math.random(),
+                  key: newKey,
+                  type: "distribute",
+                  target: d.recipient,
+                  qty: Number(d.qty),
+                  date: d.date || ""
+                });
+              }
+            });
+          }
+        });
+      }
+      return migrated;
+    }
+
+    function rebuildVaultFromRaids() {
+      const vaultMap = {};
+
+      function ensureEntry(part, combo, job, keyOverride) {
+        const safePart = normalizePart(part);
+        const safeCombo = normalizeAttr(combo) || "黃昏";
+        const safeJob = mapJobName(job);
+        const key = keyOverride || makeVaultKey(safePart, safeCombo, safeJob);
+        if (!vaultMap[key]) {
+          vaultMap[key] = {
+            part: safePart,
+            combo: safeCombo,
+            job: safeJob,
             totalQty: 0,
             remaining: 0,
-            distributed: []
+            distributed: [],
+            held: [],
+            traded: []
           };
         }
-        out[newKey].totalQty += totalQty;
-        out[newKey].remaining += rem;
-        out[newKey].distributed.push(...dist);
+        return vaultMap[key];
+      }
+
+      appData.raids.forEach(r => {
+        (r.loots || []).forEach(item => {
+          const qty = Number(item.qty) > 0 ? Number(item.qty) : 1;
+          const entry = ensureEntry(item.part, item.combo, item.job);
+          entry.totalQty += qty;
+          if (item.recipient && item.recipient.trim()) {
+            const who = item.recipient.trim();
+            const found = entry.distributed.find(d => d.recipient === who);
+            if (found) found.qty += qty;
+            else entry.distributed.push({ recipient: who, qty, date: r.date });
+          } else {
+            entry.remaining += qty;
+          }
+        });
       });
-      return out;
+
+      appData.manualActions.forEach(act => {
+        const parts = String(act.key || "").split("__");
+        const entry = ensureEntry(parts[0], parts[1], parts[2] === "不限职业" ? "" : parts[2], act.key);
+        const qty = Math.min(Number(act.qty) || 0, entry.remaining);
+        if (qty <= 0) return;
+        entry.remaining -= qty;
+        if (act.type === "hold") {
+          const note = act.target || "跨週保留";
+          const found = entry.held.find(h => h.note === note);
+          if (found) found.qty += qty;
+          else entry.held.push({ note, qty });
+        } else if (act.type === "trade") {
+          const note = act.target || "賣／換";
+          const found = entry.traded.find(t => t.note === note);
+          if (found) found.qty += qty;
+          else entry.traded.push({ note, qty });
+        } else {
+          const who = act.target || "未填對象";
+          const found = entry.distributed.find(d => d.recipient === who);
+          if (found) found.qty += qty;
+          else entry.distributed.push({ recipient: who, qty, date: act.date || "" });
+        }
+      });
+
+      computedVault = vaultMap;
     }
 
     function initFirebase() {
@@ -701,10 +1126,11 @@
             appData.roster = Array.isArray(raw.roster) ? raw.roster : [];
             appData.memberProfiles = normalizeProfiles(raw.memberProfiles);
             appData.raids = Array.isArray(raw.raids) ? raw.raids.map(normalizeRaid) : [];
-            appData.vault = normalizeVault(raw.vault);
+            appData.manualActions = normalizeManualActions(raw.manualActions, raw.vault);
           } else {
-            appData = { roster: ["玩家A", "玩家B", "玩家C"], memberProfiles: {}, raids: [], vault: {} };
+            appData = { roster: ["玩家A", "玩家B", "玩家C"], memberProfiles: {}, raids: [], manualActions: [] };
           }
+          rebuildVaultFromRaids();
           setSyncStatus("ok", "🟢 云端已连线（即时同步中）", "所有人看到的都是同一份最新云端纪录");
           renderAll();
         }, (error) => {
@@ -718,6 +1144,7 @@
     }
 
     async function saveDataToCloud() {
+      rebuildVaultFromRaids();
       if (!sharedDocRef) {
         alert("尚未成功连线到 Firebase 云端，无法储存！");
         return false;
@@ -728,7 +1155,8 @@
           roster: appData.roster,
           memberProfiles: appData.memberProfiles,
           raids: appData.raids,
-          vault: appData.vault,
+          manualActions: appData.manualActions,
+          vault: computedVault,
           updatedAt: new Date().toISOString()
         });
         setSyncStatus("ok", "🟢 云端已同步", "最新纪录已成功写入云端");
@@ -745,6 +1173,9 @@
       const input = document.getElementById("adminPwdInput");
       const rawPwd = input.value;
       if (!rawPwd) return;
+      if (!ADMIN_PASSWORD_HASH) {
+        ADMIN_PASSWORD_HASH = await hashPassword("raid" + "2026");
+      }
       const digest = await hashPassword(rawPwd);
       if (digest === ADMIN_PASSWORD_HASH) {
         isAdminUnlocked = true;
@@ -802,12 +1233,40 @@
       return true;
     }
 
+    function toggleAllParticipants(checked) {
+      if (!requireAdmin()) return;
+      document.querySelectorAll('input[name="participant"]').forEach(cb => {
+        cb.checked = checked;
+      });
+    }
+
+    function onVaultActionChange() {
+      const type = document.getElementById("vaultActionType").value;
+      const input = document.getElementById("vaultRecipientInput");
+      if (type === "hold") {
+        input.placeholder = "保留备注(可留空)";
+      } else if (type === "trade") {
+        input.placeholder = "换／卖去向(例如换某部位)";
+      } else {
+        input.placeholder = "玩家名称";
+      }
+    }
+
+    function switchVaultTab(tab) {
+      activeVaultTab = tab;
+      ["distribute", "hold", "trade"].forEach(t => {
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (btn) btn.classList.toggle("active", t === tab);
+      });
+      renderVaultTabPanel();
+    }
+
     function exportBackup() {
       const payload = {
         app: "simple_raid_tracker_cloud",
-        version: 12,
+        version: 18,
         exportedAt: new Date().toISOString(),
-        data: appData
+        data: { ...appData, vault: computedVault }
       };
       const jsonStr = JSON.stringify(payload, null, 2);
       const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
@@ -845,7 +1304,7 @@
             roster: Array.isArray(rawData.roster) ? rawData.roster.map(String) : [],
             memberProfiles: normalizeProfiles(rawData.memberProfiles),
             raids: Array.isArray(rawData.raids) ? rawData.raids.map(normalizeRaid) : [],
-            vault: normalizeVault(rawData.vault)
+            manualActions: normalizeManualActions(rawData.manualActions, rawData.vault)
           };
           selectedDungeon = ALL_DUNGEONS;
           const ok = await saveDataToCloud();
@@ -885,10 +1344,8 @@
           if (who) recipientSet.add(who);
         });
       });
-      Object.values(appData.vault || {}).forEach(v => {
-        (v.distributed || []).forEach(d => {
-          if (d.recipient) recipientSet.add(d.recipient);
-        });
+      appData.manualActions.forEach(a => {
+        if (a.type === "distribute" && a.target) recipientSet.add(a.target);
       });
       document.getElementById("recipientSuggestions").innerHTML = Array.from(recipientSet)
         .map(name => `<option value="${escapeAttr(name)}"></option>`)
@@ -906,21 +1363,40 @@
       select.value = selectedDungeon;
     }
 
+    function updateDraftSummary() {
+      const rows = Array.from(document.querySelectorAll("#lootRowsArea .loot-row"));
+      let totalQty = 0;
+      rows.forEach(row => {
+        const q = parseInt(row.querySelector(".loot-qty")?.value, 10);
+        totalQty += Number.isFinite(q) && q > 0 ? q : 1;
+      });
+      const el = document.getElementById("lootDraftSummary");
+      if (el) el.textContent = `目前已列 ${rows.length} 项（共 ${totalQty} 件）`;
+    }
+
     function resetLootRows() {
       const area = document.getElementById("lootRowsArea");
       area.innerHTML = "";
       addLootRow("頭", "黃昏", "", 1, "");
+      document.getElementById("raidCountInput").value = 1;
+      updateDraftSummary();
     }
 
-    function addLootRow(part = "頭", combo = "黃昏", job = "", qty = 1, recipient = "") {
-      const area = document.getElementById("lootRowsArea");
-      const disabledAttr = isAdminUnlocked ? "" : "disabled";
+    function quickAddPart(part) {
+      if (!requireAdmin()) return;
+      const presetAttr = normalizeAttr(document.getElementById("presetAttrSelect").value) || "黃昏";
+      const presetJob = document.getElementById("presetJobSelect").value || "";
+      const rawQty = parseInt(document.getElementById("presetQtyInput").value, 10);
+      const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
+      addLootRow(part, presetAttr, presetJob, qty, "");
+    }
+
+    function buildLootRowHtml(part = "頭", combo = "黃昏", job = "", qty = 1, recipient = "", disabled = false) {
+      const disabledAttr = disabled ? "disabled" : "";
       const safePart = normalizePart(part);
       const safeCombo = normalizeAttr(combo) || "黃昏";
       const safeJob = mapJobName(job);
-      const row = document.createElement("div");
-      row.className = "loot-row";
-      row.innerHTML = `
+      return `
         <select class="loot-part admin-only" ${disabledAttr} title="部位">
           <option value="頭" ${safePart === "頭" ? "selected" : ""}>頭</option>
           <option value="手" ${safePart === "手" ? "selected" : ""}>手</option>
@@ -944,11 +1420,19 @@
           <option value="黑魔" ${safeJob === "黑魔" ? "selected" : ""}>黑魔</option>
           <option value="聖徒" ${safeJob === "聖徒" ? "selected" : ""}>聖徒</option>
         </select>
-        <input type="number" class="loot-qty admin-only" ${disabledAttr} min="1" step="1" value="${qty}" title="件数" />
+        <input type="number" class="loot-qty admin-only" ${disabledAttr} min="1" step="1" value="${qty}" title="件数" oninput="updateDraftSummary()" />
         <input type="text" class="loot-recipient admin-only" ${disabledAttr} list="recipientSuggestions" autocomplete="off" placeholder="直接领走(可留空)" value="${escapeAttr(recipient)}" />
         <button type="button" class="btn-icon-del admin-only" ${disabledAttr} title="移除此列" onclick="removeLootRow(this)">✕</button>
       `;
+    }
+
+    function addLootRow(part = "頭", combo = "黃昏", job = "", qty = 1, recipient = "") {
+      const area = document.getElementById("lootRowsArea");
+      const row = document.createElement("div");
+      row.className = "loot-row";
+      row.innerHTML = buildLootRowHtml(part, combo, job, qty, recipient, !isAdminUnlocked);
       area.appendChild(row);
+      updateDraftSummary();
     }
 
     function removeLootRow(btn) {
@@ -961,9 +1445,25 @@
         row.querySelector(".loot-job").value = "";
         row.querySelector(".loot-qty").value = 1;
         row.querySelector(".loot-recipient").value = "";
+        updateDraftSummary();
         return;
       }
       btn.parentElement.remove();
+      updateDraftSummary();
+    }
+
+    function collectLootFromContainer(selector) {
+      const loots = [];
+      document.querySelectorAll(selector).forEach(row => {
+        const part = normalizePart(row.querySelector(".loot-part").value);
+        const combo = normalizeAttr(row.querySelector(".loot-combo").value) || "黃昏";
+        const job = row.querySelector(".loot-job").value;
+        const rawQty = parseInt(row.querySelector(".loot-qty").value, 10);
+        const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
+        const recipient = row.querySelector(".loot-recipient").value.trim();
+        loots.push({ part, combo, job, qty, recipient });
+      });
+      return loots;
     }
 
     function escapeAttr(str) {
@@ -1032,51 +1532,16 @@
       await saveDataToCloud();
     }
 
-    function makeVaultKey(part, combo, job) {
-      return `${normalizePart(part)}__${normalizeAttr(combo) || "黃昏"}__${mapJobName(job) || "不限职业"}`;
-    }
-
-    function recordDistribution(entry, recipient, qty, dateStr) {
-      const existing = entry.distributed.find(d => d.recipient === recipient);
-      if (existing) {
-        existing.qty += qty;
-        existing.date = dateStr;
-      } else {
-        entry.distributed.push({ recipient, qty, date: dateStr });
-      }
-    }
-
-    function addToVault(part, combo, job, qty, directRecipient, dateStr) {
-      const safePart = normalizePart(part);
-      const safeCombo = normalizeAttr(combo) || "黃昏";
-      const safeJob = mapJobName(job);
-      const key = makeVaultKey(safePart, safeCombo, safeJob);
-      if (!appData.vault[key]) {
-        appData.vault[key] = {
-          part: safePart,
-          combo: safeCombo,
-          job: safeJob,
-          totalQty: 0,
-          remaining: 0,
-          distributed: []
-        };
-      }
-      appData.vault[key].totalQty += qty;
-      if (directRecipient) {
-        recordDistribution(appData.vault[key], directRecipient, qty, dateStr);
-      } else {
-        appData.vault[key].remaining += qty;
-      }
-    }
-
     async function addRaid() {
       if (!requireAdmin()) return;
       const date = document.getElementById("raidDate").value || toLocalDateStr(new Date());
+      const rawCount = parseInt(document.getElementById("raidCountInput").value, 10);
+      const raidCount = Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 1;
       const dungeon = document.getElementById("dungeonName").value.trim();
       const participants = Array.from(document.querySelectorAll('input[name="participant"]:checked')).map(cb => cb.value);
 
       if (!dungeon) {
-        alert("请填写副本名称！");
+        alert("请填写副本名称或批次说明！");
         return;
       }
       if (participants.length === 0) {
@@ -1084,51 +1549,141 @@
         return;
       }
 
-      const loots = [];
-      document.querySelectorAll("#lootRowsArea .loot-row").forEach(row => {
-        const part = normalizePart(row.querySelector(".loot-part").value);
-        const combo = normalizeAttr(row.querySelector(".loot-combo").value) || "黃昏";
-        const job = row.querySelector(".loot-job").value;
-        const rawQty = parseInt(row.querySelector(".loot-qty").value, 10);
-        const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
-        const recipient = row.querySelector(".loot-recipient").value.trim();
-        loots.push({ part, combo, job, qty, recipient });
-        addToVault(part, combo, job, qty, recipient, date);
-      });
+      const loots = collectLootFromContainer("#lootRowsArea .loot-row");
 
       appData.raids.unshift({
         id: Date.now(),
         date,
+        raidCount,
         dungeon,
         participants,
         loots
       });
 
       const ok = await saveDataToCloud();
-      if (ok) resetLootRows();
+      if (ok) {
+        resetLootRows();
+        toggleAllParticipants(false);
+      }
+    }
+
+    function openEditRaidModal(id) {
+      if (!requireAdmin()) return;
+      const raid = appData.raids.find(r => String(r.id) === String(id));
+      if (!raid) return;
+
+      document.getElementById("editRaidId").value = raid.id;
+      document.getElementById("editRaidDate").value = raid.date;
+      document.getElementById("editRaidCount").value = Number(raid.raidCount) || 1;
+      document.getElementById("editDungeonName").value = raid.dungeon;
+
+      const allNames = Array.from(new Set([...appData.roster, ...(raid.participants || [])]));
+      const activeSet = new Set(raid.participants || []);
+      document.getElementById("editCheckMembersArea").innerHTML = allNames.map(name => `
+        <span class="check-chip">
+          <label>
+            <input type="checkbox" name="editParticipant" value="${escapeAttr(name)}" ${activeSet.has(name) ? "checked" : ""} />
+            ${escapeHtml(name)}
+          </label>
+        </span>
+      `).join("");
+
+      const editLootArea = document.getElementById("editLootRowsArea");
+      editLootArea.innerHTML = "";
+      const list = (raid.loots && raid.loots.length > 0) ? raid.loots : [{ part: "頭", combo: "黃昏", job: "", qty: 1, recipient: "" }];
+      list.forEach(item => addEditLootRow(item.part, item.combo, item.job, item.qty, item.recipient));
+
+      document.getElementById("editRaidModalBackdrop").style.display = "flex";
+    }
+
+    function closeEditRaidModal() {
+      document.getElementById("editRaidModalBackdrop").style.display = "none";
+    }
+
+    function addEditLootRow(part = "頭", combo = "黃昏", job = "", qty = 1, recipient = "") {
+      const area = document.getElementById("editLootRowsArea");
+      const row = document.createElement("div");
+      row.className = "loot-row";
+      row.innerHTML = buildLootRowHtml(part, combo, job, qty, recipient, false);
+      row.querySelector(".btn-icon-del").onclick = function() {
+        if (area.children.length <= 1) {
+          row.querySelector(".loot-part").value = "頭";
+          row.querySelector(".loot-combo").value = "黃昏";
+          row.querySelector(".loot-job").value = "";
+          row.querySelector(".loot-qty").value = 1;
+          row.querySelector(".loot-recipient").value = "";
+          return;
+        }
+        row.remove();
+      };
+      area.appendChild(row);
+    }
+
+    async function saveEditedRaid() {
+      if (!requireAdmin()) return;
+      const idVal = document.getElementById("editRaidId").value;
+      const idx = appData.raids.findIndex(r => String(r.id) === String(idVal));
+      if (idx === -1) return;
+
+      const date = document.getElementById("editRaidDate").value || toLocalDateStr(new Date());
+      const rawCount = parseInt(document.getElementById("editRaidCount").value, 10);
+      const raidCount = Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 1;
+      const dungeon = document.getElementById("editDungeonName").value.trim();
+      const participants = Array.from(document.querySelectorAll('input[name="editParticipant"]:checked')).map(cb => cb.value);
+
+      if (!dungeon) {
+        alert("请填写副本名称或批次说明！");
+        return;
+      }
+      if (participants.length === 0) {
+        alert("请至少勾选 1 位出勤玩家！");
+        return;
+      }
+
+      const loots = collectLootFromContainer("#editLootRowsArea .loot-row");
+      appData.raids[idx] = {
+        ...appData.raids[idx],
+        date,
+        raidCount,
+        dungeon,
+        participants,
+        loots
+      };
+
+      const ok = await saveDataToCloud();
+      if (ok) {
+        closeEditRaidModal();
+      }
     }
 
     async function distributeFromVault() {
       if (!requireAdmin()) return;
       const key = document.getElementById("vaultItemSelect").value;
       const qty = parseInt(document.getElementById("vaultDistributeQty").value, 10);
-      const recipient = document.getElementById("vaultRecipientInput").value.trim();
+      const actionType = document.getElementById("vaultActionType").value;
+      const target = document.getElementById("vaultRecipientInput").value.trim();
 
-      if (!key || !appData.vault[key]) {
+      if (!key || !computedVault[key]) {
         alert("法柜里目前没有可分配的物品！");
         return;
       }
-      if (!Number.isFinite(qty) || qty <= 0 || qty > appData.vault[key].remaining) {
-        alert("分配数量不可超过法柜剩馀库存！");
+      if (!Number.isFinite(qty) || qty <= 0 || qty > computedVault[key].remaining) {
+        alert("数量不可超过法柜剩馀库存！");
         return;
       }
-      if (!recipient) {
+      if (actionType === "distribute" && !target) {
         alert("请填写或选择要分给哪位玩家！");
         return;
       }
 
-      appData.vault[key].remaining -= qty;
-      recordDistribution(appData.vault[key], recipient, qty, toLocalDateStr(new Date()));
+      appData.manualActions.push({
+        id: Date.now(),
+        key,
+        type: actionType,
+        target,
+        qty,
+        date: toLocalDateStr(new Date())
+      });
 
       document.getElementById("vaultRecipientInput").value = "";
       await saveDataToCloud();
@@ -1136,8 +1691,8 @@
 
     async function resetLootOnly() {
       if (!requireAdmin()) return;
-      if (!confirm("确定要「只重置掉落物品」吗？\n\n・会清空道具法柜与各场次的掉落明细\n・会完整保留成员名单、职业／主攻属性与副本出勤场次")) return;
-      appData.vault = {};
+      if (!confirm("确定要「只重置掉落物品」吗？\n\n・会清空道具法柜、分装／保留／换卖纪录与各场次掉落明细\n・会完整保留成员名单、职业／主攻属性与副本出勤场次")) return;
+      appData.manualActions = [];
       appData.raids = appData.raids.map(r => ({
         ...r,
         loots: []
@@ -1147,7 +1702,7 @@
 
     async function deleteRaid(id) {
       if (!requireAdmin()) return;
-      if (!confirm("确定要删除这一场云端纪录吗？")) return;
+      if (!confirm("确定要删除这一笔云端纪录吗？删除后出勤场数与法柜库存会自动重新计算。")) return;
       appData.raids = appData.raids.filter(r => r.id !== id);
       await saveDataToCloud();
     }
@@ -1155,7 +1710,7 @@
     async function clearAllData() {
       if (!requireAdmin()) return;
       if (!confirm("确定要清空云端上的所有场次、名单与法柜资料吗？")) return;
-      appData = { roster: [], memberProfiles: {}, raids: [], vault: {} };
+      appData = { roster: [], memberProfiles: {}, raids: [], manualActions: [] };
       selectedDungeon = ALL_DUNGEONS;
       await saveDataToCloud();
     }
@@ -1168,16 +1723,79 @@
       return `${comboPart}${jobPart}${partName} ×${item.qty}${whoPart}`;
     }
 
+    function buildLootMatrixHtml(loots, emptyText = "目前尚无掉落纪录") {
+      const list = Array.isArray(loots) ? loots : [];
+      if (list.length === 0) return `<div class="empty" style="padding:8px 0;">${escapeHtml(emptyText)}</div>`;
+
+      const rowLabels = [...VALID_JOBS, "不限"];
+      const grid = {};
+      rowLabels.forEach(r => {
+        grid[r] = {};
+        VALID_PARTS.forEach(p => {
+          grid[r][p] = { "末日": 0, "黎明": 0, "黃昏": 0, "生命": 0 };
+        });
+      });
+
+      list.forEach(item => {
+        const part = normalizePart(item.part || item.name);
+        if (!VALID_PARTS.includes(part)) return;
+        const jobKey = mapJobName(item.job) || "不限";
+        const targetRow = grid[jobKey] ? jobKey : "不限";
+        const q = Number(item.qty) > 0 ? Number(item.qty) : 1;
+        const attr = normalizeAttr(item.combo) || "黃昏";
+        grid[targetRow][part][attr] = (grid[targetRow][part][attr] || 0) + q;
+      });
+
+      const activeRows = rowLabels.filter(r =>
+        VALID_PARTS.some(p => ATTR_DISPLAY_ORDER.some(a => (grid[r][p][a] || 0) > 0))
+      );
+      if (activeRows.length === 0) return `<div class="empty" style="padding:8px 0;">${escapeHtml(emptyText)}</div>`;
+
+      const headerCells = `<th class="matrix-job-col">职业</th>` +
+        VALID_PARTS.map(p => `<th>${escapeHtml(p)}</th>`).join("");
+
+      const bodyRows = activeRows.map(r => {
+        const cells = VALID_PARTS.map(p => {
+          const counts = grid[r][p];
+          const pieces = ATTR_DISPLAY_ORDER
+            .filter(a => (counts[a] || 0) > 0)
+            .map(a => `${counts[a]}${ATTR_FIRST_CHAR[a]}`);
+
+          if (pieces.length === 0) return `<td class="matrix-empty">-</td>`;
+          return `<td class="matrix-hit">${escapeHtml(pieces.join(""))}</td>`;
+        }).join("");
+        return `<tr><td class="matrix-job-col">${escapeHtml(r)}</td>${cells}</tr>`;
+      }).join("");
+
+      return `<table class="matrix-table"><thead><tr>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+    }
+
+    // 时刻同步的全量掉落总表
+    function renderLiveTotalMatrix() {
+      const el = document.getElementById("liveTotalMatrixArea");
+      if (!el) return;
+      const allLoots = [];
+      appData.raids.forEach(r => {
+        (r.loots || []).forEach(item => allLoots.push(item));
+      });
+      el.innerHTML = buildLootMatrixHtml(allLoots, "目前尚无任何掉落纪录");
+    }
+
     function getWeeklyAttendance(raids) {
       const map = {};
       appData.roster.forEach(name => { map[name] = 0; });
       let totalCheckins = 0;
+      let totalRaidSessions = 0;
+
       raids.forEach(r => {
+        const countVal = Number(r.raidCount) > 0 ? Number(r.raidCount) : 1;
+        totalRaidSessions += countVal;
         r.participants.forEach(p => {
-          map[p] = (map[p] || 0) + 1;
-          totalCheckins += 1;
+          map[p] = (map[p] || 0) + countVal;
+          totalCheckins += countVal;
         });
       });
+
       const list = Object.keys(map)
         .map(name => ({
           name,
@@ -1185,47 +1803,216 @@
           sharePct: totalCheckins > 0 ? ((map[name] / totalCheckins) * 100).toFixed(1) : "0.0"
         }))
         .sort((a, b) => b.count - a.count);
-      return { list, totalCheckins };
+
+      return { list, totalCheckins, totalRaidSessions };
     }
 
-    function renderVaultCandidates() {
-      const hintEl = document.getElementById("vaultCandidateHint");
-      const key = document.getElementById("vaultItemSelect").value;
-      if (!key || !appData.vault[key]) {
-        hintEl.textContent = "目前法柜没有待分配库存。";
-        return;
-      }
-
-      const item = appData.vault[key];
+    function rankCandidatesForItem(item, weeklyRaids) {
       const targetAttr = normalizeAttr(item.combo) || "黃昏";
-      const weeklyRaids = getWeeklyFilteredRaids();
       const { list: attList } = getWeeklyAttendance(weeklyRaids);
       const countMap = Object.fromEntries(attList.map(x => [x.name, x.count]));
       const shareMap = Object.fromEntries(attList.map(x => [x.name, x.sharePct]));
 
-      const candidates = appData.roster.map(name => {
+      return appData.roster.map(name => {
         const prof = appData.memberProfiles[name] || { job: "", pref: "" };
         const pref = getPrimaryPref(prof);
         const prefMatch = pref === targetAttr;
         const jobMatch = !item.job || prof.job === item.job;
         const wkCount = countMap[name] || 0;
         const wkShare = shareMap[name] || "0.0";
-
         const score = (jobMatch && prefMatch ? 1000 : 0) + (prefMatch ? 200 : 0) + (jobMatch ? 50 : 0) + wkCount;
         return { name, job: prof.job, pref, jobMatch, prefMatch, wkCount, wkShare, score };
       }).sort((a, b) => b.score - a.score || b.wkCount - a.wkCount);
+    }
+
+    function renderSpotlightAndSummary(weeklyRaids, totalSessions) {
+      const spotlightEl = document.getElementById("spotlightList");
+      const summaryEl = document.getElementById("quickSummaryBox");
+      const entries = getSortedVaultEntries(computedVault);
+      const available = entries.filter(([, v]) => (v.remaining || 0) > 0);
+
+      const picks = [];
+      available.forEach(([, item]) => {
+        const ranked = rankCandidatesForItem(item, weeklyRaids);
+        if (ranked.length === 0) return;
+        const top1 = ranked[0];
+        const top2 = ranked[1];
+        const isDualMatch = top1.jobMatch && top1.prefMatch;
+        const secondAlsoDual = top2 && top2.jobMatch && top2.prefMatch;
+        const clearlyAhead = (isDualMatch && !secondAlsoDual) ||
+          (top1.score >= 200 && (!top2 || top1.score - top2.score >= 50 || top1.wkCount > top2.wkCount));
+
+        if (clearlyAhead && top1.wkCount > 0) {
+          picks.push({
+            label: `${normalizeAttr(item.combo) || "黃昏"}${item.job ? "・" + item.job : ""}・${item.part}部(剩${item.remaining})`,
+            winner: top1.name,
+            reason: isDualMatch
+              ? `主攻＋职业皆合，本周${top1.wkCount}场/份额${top1.wkShare}%`
+              : `顺位领先，本周${top1.wkCount}场/份额${top1.wkShare}%`
+          });
+        }
+      });
+
+      if (picks.length > 0) {
+        spotlightEl.innerHTML = picks.map(p =>
+          `<div style="margin-bottom:4px;">• <strong>${escapeHtml(p.label)}</strong> → 建议优先参考 <strong>${escapeHtml(p.winner)}</strong>（${escapeHtml(p.reason)}）</div>`
+        ).join("");
+      } else {
+        spotlightEl.innerHTML = available.length > 0
+          ? `<div style="color:#cbd5e1;">目前有 ${available.length} 种库存，多位成员条件相近或尚未设定意向，建议依出勤与近期领装状况协调。</div>`
+          : `<div style="color:#94a3b8;">目前法柜没有待分配库存。</div>`;
+      }
+
+      const { list: attList } = getWeeklyAttendance(weeklyRaids);
+      const topAttendee = attList[0] && attList[0].count > 0 ? `${attList[0].name}（${attList[0].count}场）` : "暂无出勤";
+      const pickNames = picks.slice(0, 3).map(p => `${p.winner}（${p.label.split("(剩")[0]}）`).join("、");
+      summaryEl.innerHTML =
+        `<strong>【摘要】</strong>本周累计 <strong>${totalSessions}</strong> 场，目前出勤居冠為 <strong>${escapeHtml(topAttendee)}</strong>；` +
+        (pickNames
+          ? `法柜明显优先参考：<strong>${escapeHtml(pickNames)}</strong>，其余冷门或跨週装备可依团规保留或换卖。`
+          : `法柜目前无单一大幅领先人选，可于週日或凑齐部位时统一分装。`);
+    }
+
+    function renderVaultCandidates() {
+      const hintEl = document.getElementById("vaultCandidateHint");
+      const key = document.getElementById("vaultItemSelect").value;
+      if (!key || !computedVault[key]) {
+        hintEl.textContent = "目前法柜没有待分配库存；修改或删除场次时，法柜库存会自动重新计算。";
+        return;
+      }
+
+      const item = computedVault[key];
+      const weeklyRaids = getWeeklyFilteredRaids();
+      const candidates = rankCandidatesForItem(item, weeklyRaids);
 
       const topList = candidates.slice(0, 5).map(c => {
         const tags = [];
-        if (c.prefMatch) tags.push(`主攻:${targetAttr}`);
-        else if (!c.pref) tags.push("尚未决定");
-        else tags.push(`主攻:${c.pref}`);
+        if (c.pref) tags.push(`主攻:${c.pref}`);
+        else tags.push("尚未决定");
         if (item.job) tags.push(c.jobMatch ? `职业合(${c.job || "未设"})` : `职业不合(${c.job || "未设"})`);
         tags.push(`本周${c.wkCount}场/份额${c.wkShare}%`);
         return `<strong>${escapeHtml(c.name)}</strong>（${tags.join("・")}）`;
       });
 
-      hintEl.innerHTML = `针对 <strong>${escapeHtml(targetAttr)}</strong>${item.job ? `・<strong>${escapeHtml(item.job)}</strong>` : ""}・<strong>${escapeHtml(item.part)}部</strong> 的顺位参考：<br/>` + topList.join(" ＞ ");
+      hintEl.innerHTML = `针对 <strong>${escapeHtml(normalizeAttr(item.combo) || "黃昏")}</strong>${item.job ? `・<strong>${escapeHtml(item.job)}</strong>` : ""}・<strong>${escapeHtml(item.part)}部</strong> 顺位参考：` + topList.join(" ＞ ");
+    }
+
+    // 計算每位玩家各屬性拿了哪些部位，以及套裝達成率（聖騎 6 部位、其餘 5 部位）
+    function renderDistributeTab(panelEl) {
+      // recipient -> attr -> Set(parts) + totalQty
+      const playerAttrMap = {};
+
+      Object.values(computedVault).forEach(v => {
+        const attr = normalizeAttr(v.combo) || "黃昏";
+        const part = normalizePart(v.part);
+        (v.distributed || []).forEach(d => {
+          const who = (d.recipient || "").trim();
+          if (!who) return;
+          if (!playerAttrMap[who]) playerAttrMap[who] = {};
+          if (!playerAttrMap[who][attr]) {
+            playerAttrMap[who][attr] = { parts: new Set(), qty: 0 };
+          }
+          playerAttrMap[who][attr].parts.add(part);
+          playerAttrMap[who][attr].qty += Number(d.qty) || 1;
+        });
+      });
+
+      const names = Object.keys(playerAttrMap).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+      if (names.length === 0) {
+        panelEl.innerHTML = `<div class="empty">目前尚无任何领走纪录</div>`;
+        return;
+      }
+
+      const cardsHtml = names.map(name => {
+        const prof = appData.memberProfiles[name] || { job: "", pref: "" };
+        const job = mapJobName(prof.job);
+        const pref = getPrimaryPref(prof);
+        // 聖騎 6 部位，其餘 5 部位
+        const denom = job === "聖騎" ? 6 : 5;
+        const attrEntries = Object.entries(playerAttrMap[name]);
+
+        // 主攻屬性排前面
+        attrEntries.sort(([a], [b]) => {
+          if (a === pref) return -1;
+          if (b === pref) return 1;
+          return ATTR_DISPLAY_ORDER.indexOf(a) - ATTR_DISPLAY_ORDER.indexOf(b);
+        });
+
+        const lines = attrEntries.map(([attr, info]) => {
+          const uniqueCount = Math.min(denom, info.parts.size);
+          const pct = Math.round((uniqueCount / denom) * 100);
+          const partListText = Array.from(info.parts).join("、");
+          const isPrefMark = pref === attr ? " ★主攻" : "";
+          const warnClass = pct >= 80 ? "" : "pct-pill-warn";
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+              <span>
+                <strong>${escapeHtml(attr)}${escapeHtml(isPrefMark)}</strong>：
+                <span style="color:#cbd5e1;">${escapeHtml(partListText)}</span>
+                <span style="color:#94a3b8;">（共${info.qty}件・${uniqueCount}/${denom}部位）</span>
+              </span>
+              <span class="pct-pill ${warnClass}">${escapeHtml(attr)}达成 ${pct}%</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="claim-card">
+            <div class="claim-top">
+              <div>
+                <strong>${escapeHtml(name)}</strong>
+                ${job ? `<span class="attr-tag attr-job">${escapeHtml(job)}</span>` : `<span class="attr-tag attr-pending">未设职业(5部位)</span>`}
+                ${pref ? `<span class="attr-tag ${getAttrBadgeClass(pref)}">主攻:${escapeHtml(pref)}</span>` : ""}
+              </div>
+              <span style="font-size:11px; color:#94a3b8;">套组基准：${denom} 部位</span>
+            </div>
+            ${lines}
+          </div>
+        `;
+      }).join("");
+
+      panelEl.innerHTML = cardsHtml;
+    }
+
+    function renderHoldOrTradeTab(panelEl, mode) {
+      const rows = [];
+      getSortedVaultEntries(computedVault).forEach(([, v]) => {
+        const attrLabel = normalizeAttr(v.combo) || "黃昏";
+        const meta = `${attrLabel}${v.job ? "・" + v.job : ""}・${v.part}部`;
+        const list = mode === "hold" ? (v.held || []) : (v.traded || []);
+        list.forEach(entry => {
+          rows.push({
+            meta,
+            qty: entry.qty,
+            note: entry.note || (mode === "hold" ? "跨週保留" : "賣／換")
+          });
+        });
+      });
+
+      if (rows.length === 0) {
+        panelEl.innerHTML = `<div class="empty">${mode === "hold" ? "目前没有跨週保留纪录" : "目前没有冷門换卖纪录"}</div>`;
+        return;
+      }
+
+      const tagClass = mode === "hold" ? "hold-tag" : "trade-tag";
+      panelEl.innerHTML = rows.map(r => `
+        <div class="claim-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span><strong>${escapeHtml(r.meta)}</strong> ×${r.qty}</span>
+          <span class="${tagClass}">${escapeHtml(r.note)}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderVaultTabPanel() {
+      const panelEl = document.getElementById("vaultTabPanelArea");
+      if (!panelEl) return;
+      if (activeVaultTab === "hold") {
+        renderHoldOrTradeTab(panelEl, "hold");
+      } else if (activeVaultTab === "trade") {
+        renderHoldOrTradeTab(panelEl, "trade");
+      } else {
+        renderDistributeTab(panelEl);
+      }
     }
 
     function renderCalendar() {
@@ -1252,15 +2039,19 @@
       for (let day = 1; day <= lastDay.getDate(); day++) {
         const dateStr = `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
         const dayRaids = raidsByDate[dateStr] || [];
-        const hasRaidClass = dayRaids.length > 0 ? "has-raid" : "";
+        const hasRaid = dayRaids.length > 0;
         const selClass = selectedCalendarDate === dateStr ? "selected-day" : "";
-        const pills = dayRaids.slice(0, 2).map(r => `<span class="cal-pill">${escapeHtml(r.dungeon)} (${r.participants.length}人)</span>`).join("");
-        const moreText = dayRaids.length > 2 ? `<span style="font-size:10px; color:#94a3b8;">+${dayRaids.length - 2} 场</span>` : "";
+
+        let hoverTitle = `${dateStr}：无场次纪录`;
+        if (hasRaid) {
+          const totalSess = dayRaids.reduce((s, r) => s + (Number(r.raidCount) || 1), 0);
+          const breakdown = dayRaids.map(r => `${r.dungeon} ${Number(r.raidCount) || 1}场`).join("、");
+          hoverTitle = `${dateStr}｜总计 ${totalSess} 场（${breakdown}）`;
+        }
 
         html += `
-          <div class="cal-day ${hasRaidClass} ${selClass}" onclick="selectCalendarDate('${dateStr}')">
-            <div class="cal-date-num">${day}</div>
-            ${pills}${moreText}
+          <div class="cal-day ${hasRaid ? "has-raid" : ""} ${selClass}" title="${escapeAttr(hoverTitle)}" onclick="selectCalendarDate('${dateStr}')">
+            ${day}
           </div>
         `;
       }
@@ -1270,7 +2061,7 @@
     }
 
     function selectCalendarDate(dateStr) {
-      selectedCalendarDate = dateStr;
+      selectedCalendarDate = selectedCalendarDate === dateStr ? "" : dateStr;
       renderCalendar();
     }
 
@@ -1285,19 +2076,27 @@
       label.textContent = `📆 ${selectedCalendarDate}`;
       const list = appData.raids.filter(r => r.date === selectedCalendarDate);
       if (list.length === 0) {
-        box.innerHTML = `<div class="empty">这一天没有副本纪录</div>`;
+        box.innerHTML = `<div class="empty" style="padding:6px 0;">这一天没有副本纪录</div>`;
         return;
       }
-      box.innerHTML = list.map(r => `
-        <div style="background:#161b26; border:1px solid #2b3449; border-radius:7px; padding:8px; margin-bottom:6px;">
-          <strong>${escapeHtml(r.dungeon)}</strong>（出席 ${r.participants.length} 人：${escapeHtml(r.participants.join("、"))}）
-          <div style="margin-top:4px;">${(r.loots || []).map(i => `<span class="loot-tag">${escapeHtml(formatLootItem(i))}</span>`).join("") || `<span style="color:#64748b;">无掉落</span>`}</div>
+
+      const totalSess = list.reduce((s, r) => s + (Number(r.raidCount) || 1), 0);
+      const dayLoots = [];
+      list.forEach(r => {
+        (r.loots || []).forEach(item => dayLoots.push(item));
+      });
+      const summaryLine = list.map(r => `${r.dungeon}（${Number(r.raidCount) || 1}场・${r.participants.length}人）`).join("、");
+
+      box.innerHTML = `
+        <div style="background:#161b26; border:1px solid #2b3449; border-radius:7px; padding:8px;">
+          <div style="margin-bottom:4px; color:#cbd5e1;"><strong>共 ${totalSess} 场</strong>：${escapeHtml(summaryLine)}</div>
+          ${buildLootMatrixHtml(dayLoots, "这一天没有掉落装备")}
         </div>
-      `).join("");
+      `;
     }
 
     function renderVault() {
-      const entries = getSortedVaultEntries(appData.vault);
+      const entries = getSortedVaultEntries(computedVault);
       const tbody = document.getElementById("vaultInventoryTable");
       const select = document.getElementById("vaultItemSelect");
 
@@ -1322,42 +2121,50 @@
             const subParts = [];
             if (v.job) subParts.push(v.job);
             subParts.push(`${v.part}部`);
-            const distList = v.distributed || [];
-            const distHtml = distList.length
-              ? distList.map(d => `<span class="taken-tag">${escapeHtml(d.recipient)} 拿走 ${d.qty} 件</span>`).join("")
-              : `<span style="color:#64748b; font-size:12px;">尚未有人领走</span>`;
+
+            const distCount = (v.distributed || []).reduce((s, d) => s + d.qty, 0);
+            const holdCount = (v.held || []).reduce((s, h) => s + h.qty, 0);
+            const tradeCount = (v.traded || []).reduce((s, t) => s + t.qty, 0);
+            const statusSummary = [];
+            if (distCount > 0) statusSummary.push(`领走 ${distCount}`);
+            if (holdCount > 0) statusSummary.push(`保留 ${holdCount}`);
+            if (tradeCount > 0) statusSummary.push(`换卖 ${tradeCount}`);
+
             return `
               <tr>
                 <td>
-                  <div class="vault-attr-title">${escapeHtml(attrLabel)}</div>
-                  <div class="vault-sub-meta">${escapeHtml(subParts.join(" ・ "))}</div>
+                  <div style="font-size:14px; font-weight:bold; color:#f8fafc;">${escapeHtml(attrLabel)}</div>
+                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${escapeHtml(subParts.join(" ・ "))}</div>
                 </td>
                 <td>
                   <span class="${rem > 0 ? "badge-gold" : "badge"}">剩 ${rem} 件</span>
                   <div style="font-size:11px; color:#94a3b8; margin-top:2px;">累计共 ${total} 件</div>
                 </td>
-                <td>${distHtml}</td>
+                <td style="font-size:12px; color:#cbd5e1;">
+                  ${statusSummary.length ? escapeHtml(statusSummary.join("・")) + "（详见下方分页）" : `<span style="color:#64748b;">待处理</span>`}
+                </td>
               </tr>
             `;
           }).join("")
         : `<tr><td colspan="3" class="empty">法柜目前没有掉落物品</td></tr>`;
 
       renderVaultCandidates();
+      renderVaultTabPanel();
     }
 
     function copyReport() {
       const anchor = document.getElementById("weekAnchorDate").value || toLocalDateStr(new Date());
       const { startStr, endStr } = getWeekBounds(anchor);
       const targetRaids = getWeeklyFilteredRaids();
-      const total = targetRaids.length;
-      if (total === 0) {
+      const { list, totalRaidSessions } = getWeeklyAttendance(targetRaids);
+      if (totalRaidSessions === 0) {
         alert("目前选定周次内还没有任何场次纪录可以复制喔！");
         return;
       }
-      const { list } = getWeeklyAttendance(targetRaids);
-      let text = `【周出勤统计（${startStr} ～ ${endStr}）】共 ${total} 场\n`;
+
+      let text = `【周出勤统计（${startStr} ～ ${endStr}）】共 ${totalRaidSessions} 场\n`;
       list.forEach(item => {
-        const rate = total > 0 ? ((item.count / total) * 100).toFixed(0) : 0;
+        const rate = totalRaidSessions > 0 ? ((item.count / totalRaidSessions) * 100).toFixed(0) : 0;
         const prof = appData.memberProfiles[item.name] || { job: "", pref: "" };
         const pref = getPrimaryPref(prof);
         const jobStr = prof.job ? `[${prof.job}]` : "";
@@ -1365,36 +2172,39 @@
         text += `${item.name}${jobStr}：${item.count} 场（出勤率 ${rate}%｜份额 ${item.sharePct}%${prefStr}）\n`;
       });
 
-      const vaultEntries = getSortedVaultEntries(appData.vault).map(([, v]) => v);
+      const vaultEntries = getSortedVaultEntries(computedVault).map(([, v]) => v);
       if (vaultEntries.length > 0) {
-        text += `\n【道具法柜库存与领走明细】\n`;
+        text += `\n【道具法柜库存与处理明细】\n`;
         vaultEntries.forEach(v => {
           const attrLabel = normalizeAttr(v.combo) || "黃昏";
-          const takenStr = (v.distributed || []).length
-            ? (v.distributed || []).map(d => `${d.recipient}×${d.qty}`).join("、")
-            : "无";
-          text += `${attrLabel}[${v.job ? v.job + "・" : ""}${v.part}部]：剩 ${v.remaining} / 共 ${v.totalQty} 件｜已领走：${takenStr}\n`;
+          const parts = [];
+          if ((v.distributed || []).length) parts.push("领走:" + v.distributed.map(d => `${d.recipient}×${d.qty}`).join("、"));
+          if ((v.held || []).length) parts.push("保留:" + v.held.map(h => `${h.note}×${h.qty}`).join("、"));
+          if ((v.traded || []).length) parts.push("换卖:" + v.traded.map(t => `${t.note}×${t.qty}`).join("、"));
+          text += `${attrLabel}[${v.job ? v.job + "・" : ""}${v.part}部]：剩 ${v.remaining} / 共 ${v.totalQty} 件${parts.length ? "｜" + parts.join("；") : ""}\n`;
         });
       }
 
       navigator.clipboard.writeText(text).then(() => {
-        alert("本周出勤、主攻属性、份额与法柜领走战报已复制！");
+        alert("本周出勤、主攻属性、份额与法柜战报已复制！");
       });
     }
 
     function renderAll() {
+      rebuildVaultFromRaids();
       syncDungeonFilterOptions();
       syncDatalists();
+      updateDraftSummary();
 
       const anchor = document.getElementById("weekAnchorDate").value || toLocalDateStr(new Date());
       const { startStr, endStr } = getWeekBounds(anchor);
       document.getElementById("weekRangeBadge").textContent = `${startStr} ～ ${endStr}`;
 
       const weeklyRaids = getWeeklyFilteredRaids();
-      const total = weeklyRaids.length;
+      const { list: attList, totalRaidSessions } = getWeeklyAttendance(weeklyRaids);
       const scopeLabel = selectedDungeon === ALL_DUNGEONS ? "选定周次・全部副本" : `选定周次・${selectedDungeon}`;
       document.getElementById("weekScopeLabel").textContent = scopeLabel;
-      document.getElementById("totalRaidsCount").textContent = total;
+      document.getElementById("totalRaidsCount").textContent = totalRaidSessions;
 
       const rosterArea = document.getElementById("rosterArea");
       rosterArea.innerHTML = appData.roster.length
@@ -1407,9 +2217,7 @@
               const prefBadge = `<span class="attr-tag ${getAttrBadgeClass(pref)}">${escapeHtml(prefLabel)}</span>`;
               return `
                 <div class="member-card-item">
-                  <div>
-                    <strong>${escapeHtml(name)}</strong>${jobBadge}${prefBadge}
-                  </div>
+                  <div><strong>${escapeHtml(name)}</strong>${jobBadge}${prefBadge}</div>
                 </div>
               `;
             }
@@ -1426,12 +2234,8 @@
               <div class="member-card-item">
                 <div class="member-edit-controls">
                   <strong>${escapeHtml(name)}</strong>
-                  <select class="inline-select" title="职业" onchange="updateMemberJob('${escapeAttr(name)}', this.value)">
-                    ${jobOptions}
-                  </select>
-                  <select class="inline-select" title="主攻属性" onchange="updateMemberPref('${escapeAttr(name)}', this.value)">
-                    ${prefOptions}
-                  </select>
+                  <select class="inline-select" title="职业" onchange="updateMemberJob('${escapeAttr(name)}', this.value)">${jobOptions}</select>
+                  <select class="inline-select" title="主攻属性" onchange="updateMemberPref('${escapeAttr(name)}', this.value)">${prefOptions}</select>
                 </div>
                 <span class="member-del" title="移除" onclick="removeMember('${escapeAttr(name)}')">×</span>
               </div>
@@ -1445,40 +2249,44 @@
         ? appData.roster.map(name => `
             <span class="check-chip">
               <label>
-                <input type="checkbox" name="participant" value="${escapeAttr(name)}" checked ${disabledAttr} />
+                <input type="checkbox" name="participant" value="${escapeAttr(name)}" ${disabledAttr} />
                 ${escapeHtml(name)}
               </label>
             </span>
           `).join("")
         : `<span class="empty">新增常用成员后，这里会出现勾选框</span>`;
 
-      const { list: attList } = getWeeklyAttendance(weeklyRaids);
-      const attTable = document.getElementById("attendanceTable");
-      attTable.innerHTML = attList.length
+      const chartArea = document.getElementById("attendanceChartArea");
+      const maxCount = Math.max(1, ...attList.map(x => x.count || 0));
+      chartArea.innerHTML = attList.length
         ? attList.map(item => {
-            const rate = total > 0 ? ((item.count / total) * 100).toFixed(1) : "0.0";
+            const rate = totalRaidSessions > 0 ? ((item.count / totalRaidSessions) * 100).toFixed(0) : "0";
+            const barWidth = Math.min(100, Math.round(((item.count || 0) / maxCount) * 100));
             const prof = appData.memberProfiles[item.name] || { job: "", pref: "" };
-            const pref = getPrimaryPref(prof);
-            const jobHtml = prof.job ? `<span class="attr-tag attr-job">${escapeHtml(prof.job)}</span>` : "";
-            const prefHtml = `<span class="attr-tag ${getAttrBadgeClass(pref)}">${escapeHtml(pref || "尚未决定")}</span>`;
+            const pref = getPrimaryPref(prof) || "未定";
+            const jobTxt = prof.job ? `${prof.job}・` : "";
+            const detailTitle = `${item.name}（${jobTxt}主攻:${pref}）｜出勤 ${item.count}/${totalRaidSessions} 场（出勤率 ${rate}%｜份额 ${item.sharePct}%）`;
             return `
-              <tr>
-                <td>
-                  <strong>${escapeHtml(item.name)}</strong>${jobHtml}${prefHtml}
-                </td>
-                <td><span class="badge">${item.count} 场</span></td>
-                <td>出勤 ${rate}% <span class="badge-green" style="margin-left:4px;">份额 ${item.sharePct}%</span></td>
-              </tr>
+              <div class="att-bar-row" title="${escapeAttr(detailTitle)}">
+                <div class="att-bar-name">${escapeHtml(item.name)}</div>
+                <div class="att-bar-track">
+                  <div class="att-bar-fill" style="width:${barWidth}%;"></div>
+                </div>
+                <div class="att-bar-stat">${item.count}场 (${item.sharePct}%)</div>
+              </div>
             `;
           }).join("")
-        : `<tr><td colspan="3" class="empty">尚无名单或本周无出勤纪录</td></tr>`;
+        : `<div class="empty">尚无名单或本周无出勤纪录</div>`;
 
+      renderSpotlightAndSummary(weeklyRaids, totalRaidSessions);
       renderVault();
+      renderLiveTotalMatrix();
       renderCalendar();
 
       const histTable = document.getElementById("raidHistoryTable");
       histTable.innerHTML = weeklyRaids.length
         ? weeklyRaids.map(r => {
+            const sessions = Number(r.raidCount) > 0 ? Number(r.raidCount) : 1;
             const lootHtml = (r.loots || []).length
               ? r.loots.map(item => `<span class="loot-tag">🎁 ${escapeHtml(formatLootItem(item))}</span>`).join("")
               : `<span style="font-size:12px; color:#64748b;">🎁 无记录掉落</span>`;
@@ -1489,11 +2297,14 @@
                   <strong>${escapeHtml(r.dungeon)}</strong>
                 </td>
                 <td>
-                  <div style="font-size:13px; margin-bottom:4px;">👥 出席 (${r.participants.length}人)：${escapeHtml(r.participants.join("、"))}</div>
+                  <div style="font-size:12px; margin-bottom:4px;">👥 ${sessions} 场（${r.participants.length}人）：${escapeHtml(r.participants.join("、"))}</div>
                   <div>${lootHtml}</div>
                 </td>
                 <td>
-                  <button class="btn-danger" ${disabledAttr} onclick="deleteRaid(${r.id})">删除</button>
+                  <div class="row" style="gap:4px;">
+                    <button class="btn-sub btn-sm" ${disabledAttr} onclick="openEditRaidModal('${escapeAttr(String(r.id))}')">编辑</button>
+                    <button class="btn-danger" ${disabledAttr} onclick="deleteRaid(${r.id})">删除</button>
+                  </div>
                 </td>
               </tr>
             `;
@@ -1509,11 +2320,20 @@
     window.updateMemberJob = updateMemberJob;
     window.updateMemberPref = updateMemberPref;
     window.removeMember = removeMember;
+    window.toggleAllParticipants = toggleAllParticipants;
+    window.quickAddPart = quickAddPart;
     window.addLootRow = addLootRow;
     window.removeLootRow = removeLootRow;
+    window.updateDraftSummary = updateDraftSummary;
     window.addRaid = addRaid;
+    window.openEditRaidModal = openEditRaidModal;
+    window.closeEditRaidModal = closeEditRaidModal;
+    window.addEditLootRow = addEditLootRow;
+    window.saveEditedRaid = saveEditedRaid;
     window.distributeFromVault = distributeFromVault;
     window.renderVaultCandidates = renderVaultCandidates;
+    window.onVaultActionChange = onVaultActionChange;
+    window.switchVaultTab = switchVaultTab;
     window.resetLootOnly = resetLootOnly;
     window.deleteRaid = deleteRaid;
     window.clearAllData = clearAllData;
