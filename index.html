@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>副本掉落与出勤统计（云端同步版）</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Microsoft JhengHei", sans-serif; }
+    body {
+      background: #14171f;
+      color: #e6e9ef;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1060px; margin: 0 auto; }
+    h1 { font-size: 22px; margin: 0; color: #7dd3fc; }
+    h2 { font-size: 17px; margin: 0 0 12px 0; color: #bae6fd; border-bottom: 1px solid #2d3446; padding-bottom: 6px; }
+    .grid { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: #1e2330;
+      border: 1px solid #2d3446;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    label { display: block; font-size: 13px; color: #94a3b8; margin: 8px 0 4px; }
+    input[type="text"], input[type="password"], input[type="date"], input[type="number"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #3b445c;
+      background: #14171f;
+      color: #fff;
+      font-size: 14px;
+    }
+    input:disabled, button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #182030;
+      border: 1px solid #2f3e5c;
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .sync-ok { background: #103324; color: #34d399; border: 1px solid #1f5c42; }
+    .sync-wait { background: #33270d; color: #fbbf24; border: 1px solid #66521e; }
+    .sync-err { background: #3f1d24; color: #fca5a5; border: 1px solid #7f1d1d; }
+
+    .auth-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .auth-box input {
+      width: 150px;
+      padding: 5px 9px;
+      font-size: 13px;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #1a2030;
+      border: 1px solid #2f3b54;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .filter-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+      max-width: 420px;
+    }
+    .filter-control label { margin: 0; white-space: nowrap; color: #bae6fd; font-weight: bold; }
+    .filter-hint { font-size: 12px; color: #94a3b8; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #0369a1; }
+    .btn-sub { background: #334155; color: #e2e8f0; }
+    .btn-sub:hover:not(:disabled) { background: #475569; }
+    .btn-warn { background: #b45309; color: #fef3c7; }
+    .btn-warn:hover:not(:disabled) { background: #92400e; }
+    .btn-danger { background: #991b1b; color: #fecaca; padding: 5px 9px; font-size: 12px; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+
+    .readonly-banner {
+      background: #272215;
+      border: 1px dashed #785a1c;
+      color: #fcd34d;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .member-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #283042;
+      border: 1px solid #3b445c;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .member-chip input { cursor: pointer; }
+    .member-del { color: #f87171; font-weight: bold; margin-left: 4px; cursor: pointer; }
+
+    .loot-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .loot-row {
+      display: grid;
+      grid-template-columns: 1fr 78px 115px auto;
+      gap: 6px;
+      align-items: center;
+      background: #171b26;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #2b3347;
+    }
+    @media (max-width: 560px) {
+      .loot-row { grid-template-columns: 1fr 76px auto; }
+      .loot-recipient { grid-column: 1 / -2; }
+    }
+    .loot-row input { padding: 6px 8px; font-size: 13px; }
+    .btn-icon-del {
+      background: #3f1d24;
+      color: #fca5a5;
+      padding: 6px 9px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    .btn-icon-del:hover:not(:disabled) { background: #7f1d1d; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2d3446; vertical-align: top; }
+    th { color: #94a3b8; font-weight: normal; font-size: 13px; }
+    .badge {
+      background: #0f2942;
+      color: #38bdf8;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .badge-gold {
+      background: #33270d;
+      color: #fbbf24;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .badge-green {
+      background: #103324;
+      color: #34d399;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .loot-tag {
+      display: inline-block;
+      background: #2b2412;
+      border: 1px solid #66521e;
+      color: #fbbf24;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin: 2px 4px 2px 0;
+    }
+    .empty { color: #64748b; text-align: center; padding: 16px 0; font-size: 13px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="toolbar">
+      <h1>⚔️ 副本掉落与出勤统计（云端同步版）</h1>
+      <div class="row">
+        <button class="btn-sub" onclick="copyReport()">📋 复制文字战报</button>
+        <button class="btn-sub" onclick="exportBackup()">⬇️ 导出备份档</button>
+        <button class="btn-sub admin-only" onclick="triggerImportBackup()">⬆️ 汇入还原</button>
+        <button class="btn-sub admin-only" onclick="clearAllData()">🗑️ 清空全部资料</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" onchange="handleImportFile(event)" />
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="row">
+        <span id="syncStatusPill" class="sync-pill sync-wait">⏳ 正在连线云端...</span>
+        <span id="syncHintText" style="color:#94a3b8;">资料修改后将自动同步给所有人</span>
+      </div>
+      <div class="auth-box" id="authBox">
+        <span id="roleBadge" style="color:#fbbf24; font-weight:bold;">🔒 目前：唯读检视模式</span>
+        <input type="password" id="adminPwdInput" placeholder="输入管理密码解锁" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+        <button class="btn-primary btn-sm" id="unlockBtn" onclick="unlockAdmin()">解锁编辑</button>
+        <button class="btn-warn btn-sm" id="lockBtn" style="display:none;" onclick="lockAdmin()">锁定唯读</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-control">
+        <label for="dungeonFilter">🎯 依副本名称筛选：</label>
+        <select id="dungeonFilter" onchange="onFilterChange()">
+          <option value="__ALL__">全部副本</option>
+        </select>
+      </div>
+      <div class="filter-hint" id="filterStatusText">目前显示：全部副本（共 0 场）</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div id="readonlyBanner" class="readonly-banner">
+          💡 目前为<strong>唯读检视模式</strong>，大家都可以自由查看统计与复制战报；若要新增或删除纪录，请在上方输入<strong>管理密码</strong>解锁。
+        </div>
+
+        <div class="card">
+          <h2>1. 常用成员名单（点选新增/移除）</h2>
+          <div class="row">
+            <input type="text" id="newMemberInput" class="admin-only" placeholder="输入玩家名称，例如：多多绿" onkeydown="if(event.key==='Enter') addMember()" />
+            <button class="btn-sub admin-only" onclick="addMember()">+ 新增</button>
+          </div>
+          <div id="rosterArea" class="member-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>2. 新增一场副本纪录</h2>
+          <label>日期</label>
+          <input type="date" id="raidDate" class="admin-only" />
+
+          <label>副本名称</label>
+          <input type="text" id="dungeonName" class="admin-only" placeholder="例如：深渊神殿 / 晚上团本" />
+
+          <label>勾选本场出勤成员</label>
+          <div id="checkMembersArea" class="member-list"></div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+            <label style="margin: 0;">掉落物品（可逐项新增、填写数量）</label>
+            <button type="button" class="btn-sub admin-only" style="padding: 5px 10px; font-size: 12px;" onclick="addLootRow()">+ 新增一项掉落</button>
+          </div>
+          <div id="lootRowsArea" class="loot-rows"></div>
+
+          <div style="margin-top: 14px;">
+            <button class="btn-primary admin-only" style="width: 100%;" onclick="addRaid()">💾 储存并同步这一场纪录</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>📊 玩家出勤统计（<span id="attendanceScopeLabel">全部副本</span>：<span id="totalRaidsCount">0</span> 场）</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>玩家名称</th>
+                <th>出勤场次</th>
+                <th>出勤率</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTable"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>🏆 玩家获得掉落统计（共 <span id="recipientCount">0</span> 位得宝）</h2>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 110px;">获得者 / 去向</th>
+                <th style="width: 96px;">累计件数</th>
+                <th>获得物品明细</th>
+              </tr>
+            </thead>
+            <tbody id="playerLootTable"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>🎁 掉落物品累计统计（共 <span id="uniqueLootCount">0</span> 种）</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>物品名称</th>
+                <th>累计数量</th>
+                <th>出现场次 / 掉率</th>
+              </tr>
+            </thead>
+            <tbody id="lootSummaryTable"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>📜 场次与掉落明细</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>日期 / 副本</th>
+                <th>出勤人数与掉落</th>
+                <th style="width: 56px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="raidHistoryTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDIhFvHVyHLzwwUSJsaq9lXl7EHNFm9gKs",
+      authDomain: "project-3085765030698594987.firebaseapp.com",
+      projectId: "project-3085765030698594987",
+      storageBucket: "project-3085765030698594987.firebasestorage.app",
+      messagingSenderId: "517933600812",
+      appId: "1:517933600812:web:c975a4a20bb92a86344189",
+      measurementId: "G-0GN1XC33NL"
+    };
+
+    const ADMIN_PASSWORD = "raid2026";
+
+    const COLLECTION_NAME = "raid_tracker";
+    const DOC_ID = "shared_board";
+    const AUTH_SESSION_KEY = "raid_tracker_admin_unlocked_v1";
+
+    const ALL_DUNGEONS = "__ALL__";
+    const UNASSIGNED_LABEL = "未指定获得者";
+
+    let appData = {
+      roster: [],
+      raids: []
+    };
+    let selectedDungeon = ALL_DUNGEONS;
+    let isAdminUnlocked = sessionStorage.getItem(AUTH_SESSION_KEY) === "true";
+    let db = null;
+    let sharedDocRef = null;
+    let isCloudReady = false;
+
+    function setSyncStatus(type, pillText, hintText) {
+      const pill = document.getElementById("syncStatusPill");
+      const hint = document.getElementById("syncHintText");
+      pill.className = "sync-pill " + (type === "ok" ? "sync-ok" : type === "err" ? "sync-err" : "sync-wait");
+      pill.textContent = pillText;
+      if (hintText) hint.textContent = hintText;
+    }
+
+    function initFirebase() {
+      if (!firebaseConfig.projectId || firebaseConfig.projectId.includes("请贴上")) {
+        setSyncStatus("err", "⚠️ 尚未填入 Firebase 设定码", "请先在 HTML 程式码中填入你的 firebaseConfig 再重新整理");
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        sharedDocRef = doc(db, COLLECTION_NAME, DOC_ID);
+
+        onSnapshot(sharedDocRef, (snapshot) => {
+          isCloudReady = true;
+          if (snapshot.exists()) {
+            const raw = snapshot.data();
+            appData.roster = Array.isArray(raw.roster) ? raw.roster : [];
+            appData.raids = Array.isArray(raw.raids) ? raw.raids.map(normalizeRaid) : [];
+          } else {
+            appData = { roster: ["玩家A", "玩家B", "玩家C"], raids: [] };
+          }
+          setSyncStatus("ok", "🟢 云端已连线（即时同步中）", "所有人看到的都是同一份最新云端纪录");
+          renderAll();
+        }, (error) => {
+          console.error("Firestore 监听错误：", error);
+          setSyncStatus("err", "🔴 云端连线失败", "请检查 Firebase 设定码或 Firestore 安全性规则是否已开启");
+        });
+      } catch (err) {
+        console.error("Firebase 初始化错误：", err);
+        setSyncStatus("err", "🔴 Firebase 初始化失败", err.message);
+      }
+    }
+
+    async function saveDataToCloud() {
+      if (!sharedDocRef) {
+        alert("尚未成功连线到 Firebase 云端，无法储存！请先确认 firebaseConfig 是否已正确填入。");
+        return false;
+      }
+      setSyncStatus("wait", "⏳ 正在同步到云端...", "资料上传中，请稍候");
+      try {
+        await setDoc(sharedDocRef, {
+          roster: appData.roster,
+          raids: appData.raids,
+          updatedAt: new Date().toISOString()
+        });
+        setSyncStatus("ok", "🟢 云端已同步", "最新纪录已成功写入云端");
+        return true;
+      } catch (err) {
+        console.error("写入 Firestore 失败：", err);
+        setSyncStatus("err", "🔴 写入云端失败", "请检查 Firestore 安全性规则或网路连线");
+        alert("写入云端失败：" + err.message);
+        return false;
+      }
+    }
+
+    function unlockAdmin() {
+      const input = document.getElementById("adminPwdInput");
+      if (input.value === ADMIN_PASSWORD) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem(AUTH_SESSION_KEY, "true");
+        input.value = "";
+        applyAuthUI();
+        renderAll();
+      } else {
+        alert("管理密码不正确喔！");
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    function lockAdmin() {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      applyAuthUI();
+      renderAll();
+    }
+
+    function applyAuthUI() {
+      const roleBadge = document.getElementById("roleBadge");
+      const pwdInput = document.getElementById("adminPwdInput");
+      const unlockBtn = document.getElementById("unlockBtn");
+      const lockBtn = document.getElementById("lockBtn");
+      const banner = document.getElementById("readonlyBanner");
+
+      if (isAdminUnlocked) {
+        roleBadge.textContent = "🔓 目前：管理者编辑模式";
+        roleBadge.style.color = "#34d399";
+        pwdInput.style.display = "none";
+        unlockBtn.style.display = "none";
+        lockBtn.style.display = "inline-block";
+        banner.style.display = "none";
+      } else {
+        roleBadge.textContent = "🔒 目前：唯读检视模式";
+        roleBadge.style.color = "#fbbf24";
+        pwdInput.style.display = "inline-block";
+        unlockBtn.style.display = "inline-block";
+        lockBtn.style.display = "none";
+        banner.style.display = "block";
+      }
+
+      document.querySelectorAll(".admin-only").forEach(el => {
+        el.disabled = !isAdminUnlocked;
+      });
+    }
+
+    function requireAdmin() {
+      if (!isAdminUnlocked) {
+        alert("目前是唯读检视模式，请先在上方输入管理密码解锁后再操作！");
+        return false;
+      }
+      return true;
+    }
+
+    function normalizeRaid(raid) {
+      let loots = [];
+      if (Array.isArray(raid.loots)) {
+        loots = raid.loots;
+      } else if (typeof raid.loot === "string" && raid.loot.trim() && raid.loot !== "无记录掉落") {
+        loots = [{ name: raid.loot.trim(), qty: 1, recipient: "" }];
+      }
+      return {
+        id: raid.id || Date.now() + Math.random(),
+        date: raid.date || "未填日期",
+        dungeon: raid.dungeon || "未命名副本",
+        participants: Array.isArray(raid.participants) ? raid.participants : [],
+        loots: loots
+      };
+    }
+
+    function exportBackup() {
+      const payload = {
+        app: "simple_raid_tracker_cloud",
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        data: appData
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+
+      const today = new Date().toISOString().slice(0, 10);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `raid-tracker-cloud-backup-${today}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImportBackup() {
+      if (!requireAdmin()) return;
+      const input = document.getElementById("importFileInput");
+      input.value = "";
+      input.click();
+    }
+
+    function handleImportFile(event) {
+      if (!requireAdmin()) return;
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const rawData = parsed && parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
+
+          if (!rawData || (!Array.isArray(rawData.raids) && !Array.isArray(rawData.roster))) {
+            alert("这个 JSON 档案格式不符合副本统计备份档喔！");
+            return;
+          }
+
+          const nextRoster = Array.isArray(rawData.roster) ? rawData.roster.map(String) : [];
+          const nextRaids = Array.isArray(rawData.raids) ? rawData.raids.map(normalizeRaid) : [];
+
+          if (!confirm(`确定要以备份档还原并同步到云端吗？\n（备份档包含 ${nextRoster.length} 位成员、${nextRaids.length} 场纪录，目前云端上的资料会被取代）`)) {
+            return;
+          }
+
+          appData = { roster: nextRoster, raids: nextRaids };
+          selectedDungeon = ALL_DUNGEONS;
+          const ok = await saveDataToCloud();
+          if (ok) alert("资料已还原并同步到云端！");
+        } catch (err) {
+          alert("无法解析这个备份档，请确认是否为正确的 .json 档案。");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function onFilterChange() {
+      selectedDungeon = document.getElementById("dungeonFilter").value;
+      renderAll();
+    }
+
+    function getFilteredRaids() {
+      if (selectedDungeon === ALL_DUNGEONS) return appData.raids;
+      return appData.raids.filter(r => r.dungeon === selectedDungeon);
+    }
+
+    function syncDungeonFilterOptions() {
+      const select = document.getElementById("dungeonFilter");
+      const names = Array.from(new Set(appData.raids.map(r => r.dungeon).filter(Boolean)));
+      if (selectedDungeon !== ALL_DUNGEONS && !names.includes(selectedDungeon)) {
+        selectedDungeon = ALL_DUNGEONS;
+      }
+      select.innerHTML = `<option value="${ALL_DUNGEONS}">全部副本</option>` +
+        names.map(name => `<option value="${escapeAttr(name)}">${escapeHtml(name)}</option>`).join("");
+      select.value = selectedDungeon;
+    }
+
+    function resetLootRows() {
+      const area = document.getElementById("lootRowsArea");
+      area.innerHTML = "";
+      addLootRow("", 1, "");
+    }
+
+    function addLootRow(name = "", qty = 1, recipient = "") {
+      const area = document.getElementById("lootRowsArea");
+      const disabledAttr = isAdminUnlocked ? "" : "disabled";
+      const row = document.createElement("div");
+      row.className = "loot-row";
+      row.innerHTML = `
+        <input type="text" class="loot-name admin-only" ${disabledAttr} placeholder="物品名称，例如：强化石" value="${escapeAttr(name)}" />
+        <input type="number" class="loot-qty admin-only" ${disabledAttr} min="1" step="1" value="${qty}" title="数量" />
+        <input type="text" class="loot-recipient admin-only" ${disabledAttr} placeholder="获得者(选填)" value="${escapeAttr(recipient)}" />
+        <button type="button" class="btn-icon-del admin-only" ${disabledAttr} title="移除此列" onclick="removeLootRow(this)">✕</button>
+      `;
+      area.appendChild(row);
+    }
+
+    function removeLootRow(btn) {
+      if (!requireAdmin()) return;
+      const area = document.getElementById("lootRowsArea");
+      if (area.children.length <= 1) {
+        const row = area.children[0];
+        row.querySelector(".loot-name").value = "";
+        row.querySelector(".loot-qty").value = 1;
+        row.querySelector(".loot-recipient").value = "";
+        return;
+      }
+      btn.parentElement.remove();
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    async function addMember() {
+      if (!requireAdmin()) return;
+      const input = document.getElementById("newMemberInput");
+      const name = input.value.trim();
+      if (!name) return;
+      if (appData.roster.includes(name)) {
+        alert("这个名字已经在名单里啰！");
+        return;
+      }
+      appData.roster.push(name);
+      input.value = "";
+      await saveDataToCloud();
+    }
+
+    async function removeMember(name) {
+      if (!requireAdmin()) return;
+      appData.roster = appData.roster.filter(m => m !== name);
+      await saveDataToCloud();
+    }
+
+    async function addRaid() {
+      if (!requireAdmin()) return;
+      const date = document.getElementById("raidDate").value;
+      const dungeon = document.getElementById("dungeonName").value.trim();
+
+      const checkedBoxes = document.querySelectorAll('input[name="participant"]:checked');
+      const participants = Array.from(checkedBoxes).map(cb => cb.value);
+
+      if (!dungeon) {
+        alert("请填写副本名称！");
+        return;
+      }
+      if (participants.length === 0) {
+        alert("请至少勾选 1 位出勤玩家！");
+        return;
+      }
+
+      const loots = [];
+      document.querySelectorAll("#lootRowsArea .loot-row").forEach(row => {
+        const name = row.querySelector(".loot-name").value.trim();
+        const rawQty = parseInt(row.querySelector(".loot-qty").value, 10);
+        const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
+        const recipient = row.querySelector(".loot-recipient").value.trim();
+        if (name) {
+          loots.push({ name, qty, recipient });
+        }
+      });
+
+      appData.raids.unshift({
+        id: Date.now(),
+        date: date || "未填日期",
+        dungeon: dungeon,
+        participants: participants,
+        loots: loots
+      });
+
+      const ok = await saveDataToCloud();
+      if (ok) {
+        resetLootRows();
+      }
+    }
+
+    async function deleteRaid(id) {
+      if (!requireAdmin()) return;
+      if (!confirm("确定要删除这一场云端纪录吗？所有人画面上的统计都会同步更新。")) return;
+      appData.raids = appData.raids.filter(r => r.id !== id);
+      await saveDataToCloud();
+    }
+
+    async function clearAllData() {
+      if (!requireAdmin()) return;
+      if (!confirm("确定要清空云端上的所有场次与名单资料吗？此动作无法复原！")) return;
+      appData = { roster: [], raids: [] };
+      selectedDungeon = ALL_DUNGEONS;
+      await saveDataToCloud();
+    }
+
+    function formatLootItem(item) {
+      const who = item.recipient ? ` → ${item.recipient}` : "";
+      return `${item.name} ×${item.qty}${who}`;
+    }
+
+    function getPlayerLootSummary(raids) {
+      const map = {};
+      raids.forEach(r => {
+        if (!Array.isArray(r.loots)) return;
+        const seenPlayerInRaid = new Set();
+        r.loots.forEach(item => {
+          const itemName = (item.name || "").trim();
+          if (!itemName) return;
+          const qty = Number.isFinite(Number(item.qty)) && Number(item.qty) > 0 ? Number(item.qty) : 1;
+          const who = (item.recipient || "").trim() || UNASSIGNED_LABEL;
+
+          if (!map[who]) {
+            map[who] = {
+              recipient: who,
+              isUnassigned: who === UNASSIGNED_LABEL,
+              totalQty: 0,
+              raidHits: 0,
+              itemsMap: {}
+            };
+          }
+          map[who].totalQty += qty;
+          map[who].itemsMap[itemName] = (map[who].itemsMap[itemName] || 0) + qty;
+          if (!seenPlayerInRaid.has(who)) {
+            map[who].raidHits += 1;
+            seenPlayerInRaid.add(who);
+          }
+        });
+      });
+
+      return Object.values(map)
+        .map(entry => ({
+          recipient: entry.recipient,
+          isUnassigned: entry.isUnassigned,
+          totalQty: entry.totalQty,
+          raidHits: entry.raidHits,
+          items: Object.entries(entry.itemsMap)
+            .map(([name, qty]) => ({ name, qty }))
+            .sort((a, b) => b.qty - a.qty)
+        }))
+        .sort((a, b) => {
+          if (a.isUnassigned !== b.isUnassigned) return a.isUnassigned ? 1 : -1;
+          return b.totalQty - a.totalQty || b.raidHits - a.raidHits;
+        });
+    }
+
+    function getLootSummary(raids) {
+      const map = {};
+      raids.forEach(r => {
+        if (!Array.isArray(r.loots)) return;
+        const seenInThisRaid = new Set();
+        r.loots.forEach(item => {
+          const itemName = (item.name || "").trim();
+          if (!itemName) return;
+          const qty = Number.isFinite(Number(item.qty)) && Number(item.qty) > 0 ? Number(item.qty) : 1;
+          if (!map[itemName]) {
+            map[itemName] = { name: itemName, totalQty: 0, raidHits: 0 };
+          }
+          map[itemName].totalQty += qty;
+          if (!seenInThisRaid.has(itemName)) {
+            map[itemName].raidHits += 1;
+            seenInThisRaid.add(itemName);
+          }
+        });
+      });
+      return Object.values(map).sort((a, b) => b.totalQty - a.totalQty || b.raidHits - a.raidHits);
+    }
+
+    function getAttendanceCounts(raids) {
+      const map = {};
+      appData.roster.forEach(name => { map[name] = 0; });
+      raids.forEach(r => {
+        r.participants.forEach(p => {
+          map[p] = (map[p] || 0) + 1;
+        });
+      });
+      return Object.keys(map)
+        .map(name => ({ name, count: map[name] }))
+        .sort((a, b) => b.count - a.count);
+    }
+
+    function copyReport() {
+      const targetRaids = getFilteredRaids();
+      const total = targetRaids.length;
+      if (total === 0) {
+        alert("目前这个筛选条件下还没有任何场次纪录可以复制喔！");
+        return;
+      }
+      const counts = getAttendanceCounts(targetRaids);
+      const playerLoots = getPlayerLootSummary(targetRaids);
+      const lootSummary = getLootSummary(targetRaids);
+      const scopeLabel = selectedDungeon === ALL_DUNGEONS ? "全部副本" : selectedDungeon;
+
+      let text = `【副本出勤与掉落统计｜${scopeLabel}】总场次：${total} 场\n`;
+      text += `--- 出勤排行 ---\n`;
+      counts.forEach(item => {
+        const rate = ((item.count / total) * 100).toFixed(0);
+        text += `${item.name}：${item.count} 场 (${rate}%)\n`;
+      });
+
+      if (playerLoots.length > 0) {
+        text += `\n--- 玩家获得掉落 ---\n`;
+        playerLoots.forEach(p => {
+          const detail = p.items.map(i => `${i.name} ×${i.qty}`).join("、");
+          text += `${p.recipient}（共 ${p.totalQty} 件）：${detail}\n`;
+        });
+      }
+
+      if (lootSummary.length > 0) {
+        text += `\n--- 掉落物品累计 ---\n`;
+        lootSummary.forEach(l => {
+          const dropRate = ((l.raidHits / total) * 100).toFixed(0);
+          text += `${l.name}：共 ${l.totalQty} 个（${l.raidHits}/${total} 场，${dropRate}%）\n`;
+        });
+      }
+
+      text += `\n--- 近期场次 ---\n`;
+      targetRaids.slice(0, 10).forEach(r => {
+        const lootText = r.loots && r.loots.length > 0
+          ? r.loots.map(formatLootItem).join("、")
+          : "无记录掉落";
+        text += `[${r.date}] ${r.dungeon}｜出席(${r.participants.length}人)：${r.participants.join("、")}｜掉落：${lootText}\n`;
+      });
+
+      navigator.clipboard.writeText(text).then(() => {
+        alert("战报已复制！可以直接去群组贴上啰。");
+      });
+    }
+
+    function renderAll() {
+      syncDungeonFilterOptions();
+      const filteredRaids = getFilteredRaids();
+      const total = filteredRaids.length;
+      const scopeLabel = selectedDungeon === ALL_DUNGEONS ? "全部副本" : selectedDungeon;
+
+      document.getElementById("filterStatusText").textContent =
+        `目前显示：${scopeLabel}（共 ${total} 场 / 全部纪录 ${appData.raids.length} 场）`;
+      document.getElementById("attendanceScopeLabel").textContent = scopeLabel;
+      document.getElementById("totalRaidsCount").textContent = total;
+
+      const rosterArea = document.getElementById("rosterArea");
+      rosterArea.innerHTML = appData.roster.length
+        ? appData.roster.map(name => `
+            <span class="member-chip">
+              ${escapeHtml(name)}
+              ${isAdminUnlocked ? `<span class="member-del" title="移除" onclick="removeMember('${escapeAttr(name)}')">×</span>` : ""}
+            </span>
+          `).join("")
+        : `<span class="empty">尚无常用玩家名单</span>`;
+
+      const checkArea = document.getElementById("checkMembersArea");
+      const disabledAttr = isAdminUnlocked ? "" : "disabled";
+      checkArea.innerHTML = appData.roster.length
+        ? appData.roster.map(name => `
+            <label class="member-chip">
+              <input type="checkbox" name="participant" value="${escapeAttr(name)}" checked ${disabledAttr} />
+              ${escapeHtml(name)}
+            </label>
+          `).join("")
+        : `<span class="empty">新增常用成员后，这里会出现勾选框</span>`;
+
+      document.querySelectorAll("#lootRowsArea .admin-only").forEach(el => {
+        el.disabled = !isAdminUnlocked;
+      });
+
+      const counts = getAttendanceCounts(filteredRaids);
+      const attTable = document.getElementById("attendanceTable");
+      attTable.innerHTML = counts.length
+        ? counts.map(item => {
+            const rate = total > 0 ? ((item.count / total) * 100).toFixed(1) : "0.0";
+            return `
+              <tr>
+                <td><strong>${escapeHtml(item.name)}</strong></td>
+                <td><span class="badge">${item.count} 场</span></td>
+                <td>${rate}%</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="3" class="empty">尚无统计资料</td></tr>`;
+
+      const playerLoots = getPlayerLootSummary(filteredRaids);
+      const namedRecipients = playerLoots.filter(p => !p.isUnassigned).length;
+      document.getElementById("recipientCount").textContent = namedRecipients;
+      const playerLootTable = document.getElementById("playerLootTable");
+      playerLootTable.innerHTML = playerLoots.length
+        ? playerLoots.map(p => {
+            const itemsHtml = p.items
+              .map(i => `<span class="loot-tag">${escapeHtml(i.name)} ×${i.qty}</span>`)
+              .join("");
+            const nameStyle = p.isUnassigned ? `style="color:#94a3b8; font-style:italic;"` : "";
+            return `
+              <tr>
+                <td ${nameStyle}><strong>${escapeHtml(p.recipient)}</strong></td>
+                <td>
+                  <span class="badge-green">共 ${p.totalQty} 件</span>
+                  <div style="font-size:11px; color:#94a3b8; margin-top:3px;">${p.raidHits} 场获得</div>
+                </td>
+                <td>${itemsHtml}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="3" class="empty">尚无玩家得宝纪录</td></tr>`;
+
+      const lootSummary = getLootSummary(filteredRaids);
+      document.getElementById("uniqueLootCount").textContent = lootSummary.length;
+      const lootTable = document.getElementById("lootSummaryTable");
+      lootTable.innerHTML = lootSummary.length
+        ? lootSummary.map(item => {
+            const dropRate = total > 0 ? ((item.raidHits / total) * 100).toFixed(1) : "0.0";
+            return `
+              <tr>
+                <td><strong>${escapeHtml(item.name)}</strong></td>
+                <td><span class="badge-gold">共 ${item.totalQty} 个</span></td>
+                <td>${item.raidHits} / ${total} 场 (${dropRate}%)</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="3" class="empty">尚无掉落纪录</td></tr>`;
+
+      const histTable = document.getElementById("raidHistoryTable");
+      histTable.innerHTML = filteredRaids.length
+        ? filteredRaids.map(r => {
+            const lootHtml = r.loots && r.loots.length > 0
+              ? r.loots.map(item => `<span class="loot-tag">🎁 ${escapeHtml(formatLootItem(item))}</span>`).join("")
+              : `<span style="font-size:12px; color:#64748b;">🎁 无记录掉落</span>`;
+            return `
+              <tr>
+                <td>
+                  <div style="font-size:12px; color:#94a3b8;">${escapeHtml(r.date)}</div>
+                  <strong>${escapeHtml(r.dungeon)}</strong>
+                </td>
+                <td>
+                  <div style="font-size:13px; margin-bottom:4px;">👥 出席 (${r.participants.length}人)：${escapeHtml(r.participants.join("、"))}</div>
+                  <div>${lootHtml}</div>
+                </td>
+                <td>
+                  <button class="btn-danger" ${disabledAttr} onclick="deleteRaid(${r.id})">删除</button>
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="3" class="empty">目前筛选条件下没有符合的场次</td></tr>`;
+    }
+
+    window.unlockAdmin = unlockAdmin;
+    window.lockAdmin = lockAdmin;
+    window.addMember = addMember;
+    window.removeMember = removeMember;
+    window.addLootRow = addLootRow;
+    window.removeLootRow = removeLootRow;
+    window.addRaid = addRaid;
+    window.deleteRaid = deleteRaid;
+    window.clearAllData = clearAllData;
+    window.copyReport = copyReport;
+    window.exportBackup = exportBackup;
+    window.triggerImportBackup = triggerImportBackup;
+    window.handleImportFile = handleImportFile;
+    window.onFilterChange = onFilterChange;
+
+    document.getElementById("raidDate").valueAsDate = new Date();
+    resetLootRows();
+    applyAuthUI();
+    renderAll();
+    initFirebase();
+  </script>
+</body>
+</html>
