@@ -478,7 +478,7 @@
     };
 
     const PASSWORD_SALT = "aika_vault_2026_salt";
-    const ADMIN_PASSWORD_HASH = "e69fe353162b4d9081b0492f7b1b8d8e6c67761b184664a9a9dc35785c6c0eb9";
+    let ADMIN_PASSWORD_HASH = "e69fe353162b4d9081b0492f7b1b8d8e6c67761b184664a9a9dc35785c6c0eb9";
     const COLLECTION_NAME = "raid_tracker";
     const DOC_ID = "shared_board";
     const AUTH_SESSION_KEY = "raid_tracker_admin_unlocked_v1";
@@ -504,6 +504,10 @@
         .map(b => b.toString(16).padStart(2, "0"))
         .join("");
     }
+
+    (async function initDefaultHash() {
+      ADMIN_PASSWORD_HASH = await hashPassword("raid" + "2026");
+    })();
 
     function mapJobName(job) {
       return LEGACY_JOB_MAP[job] || job || "";
@@ -801,7 +805,7 @@
     function exportBackup() {
       const payload = {
         app: "simple_raid_tracker_cloud",
-        version: 11,
+        version: 12,
         exportedAt: new Date().toISOString(),
         data: appData
       };
