@@ -111,14 +111,6 @@
       padding: 10px;
       margin-bottom: 10px;
     }
-    .pref-checks {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 6px;
-      font-size: 12px;
-    }
-    .pref-checks label { margin: 0; display: inline-flex; align-items: center; gap: 4px; color: #cbd5e1; cursor: pointer; }
 
     .member-cards { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .member-card-item {
@@ -126,12 +118,30 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       background: #22293a;
       border: 1px solid #353f57;
-      padding: 6px 10px;
+      padding: 7px 10px;
       border-radius: 8px;
       font-size: 13px;
+    }
+    .member-edit-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .inline-select {
+      width: auto !important;
+      padding: 3px 7px !important;
+      font-size: 12px !important;
+      background: #14171f;
+    }
+    .member-del {
+      color: #fca5a5;
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0 4px;
     }
     .attr-tag {
       display: inline-block;
@@ -145,6 +155,7 @@
     .attr-dawn { background: #4a2c0a; color: #fde68a; }
     .attr-doomsday { background: #4a151b; color: #fecdd3; }
     .attr-life { background: #0f3829; color: #a7f3d0; }
+    .attr-pending { background: #2c3345; color: #cbd5e1; }
     .attr-job { background: #162e4a; color: #bae6fd; }
 
     .check-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
@@ -314,15 +325,15 @@
     <div class="grid">
       <div>
         <div id="readonlyBanner" class="readonly-banner">
-          💡 目前为<strong>唯读检视模式</strong>，大家都可以自由查看统计与复制战报；若要新增、分宝或删除纪录，请在上方输入<strong>管理密码</strong>解锁。
+          💡 目前为<strong>唯读检视模式</strong>，大家都可以自由查看统计与复制战报；若要新增、补选或修改意向、分宝或删除纪录，请在上方输入<strong>管理密码</strong>解锁。
         </div>
 
         <div class="card">
-          <h2>1. 成员名单、职业与属性意向（黄昏/黎明/末日/生命）</h2>
+          <h2>1. 成员名单、职业与主攻属性（先定一套・可随时补选）</h2>
           <div class="member-form-box">
             <div class="row">
-              <input type="text" id="newMemberInput" class="admin-only" style="flex:1; min-width:140px;" placeholder="玩家名称，例如：多多绿" onkeydown="if(event.key==='Enter') addMember()" />
-              <select id="newMemberClass" class="admin-only" style="width:auto; min-width:115px;">
+              <input type="text" id="newMemberInput" class="admin-only" style="flex:1; min-width:130px;" placeholder="玩家名称，例如：多多绿" onkeydown="if(event.key==='Enter') addMember()" />
+              <select id="newMemberClass" class="admin-only" style="width:auto; min-width:105px;">
                 <option value="">未设职业</option>
                 <option value="劍鬥">劍鬥</option>
                 <option value="聖騎">聖騎</option>
@@ -331,13 +342,17 @@
                 <option value="黑魔">黑魔</option>
                 <option value="聖徒">聖徒</option>
               </select>
+              <select id="newMemberPref" class="admin-only" style="width:auto; min-width:115px;">
+                <option value="">尚未决定</option>
+                <option value="黃昏">黃昏</option>
+                <option value="黎明">黎明</option>
+                <option value="末日">末日</option>
+                <option value="生命">生命</option>
+              </select>
               <button class="btn-sub admin-only" onclick="addMember()">+ 新增成员</button>
             </div>
-            <div class="pref-checks" id="newMemberPrefs">
-              <label><input type="checkbox" class="admin-only pref-cb" value="黃昏" /> 黃昏</label>
-              <label><input type="checkbox" class="admin-only pref-cb" value="黎明" /> 黎明</label>
-              <label><input type="checkbox" class="admin-only pref-cb" value="末日" /> 末日</label>
-              <label><input type="checkbox" class="admin-only pref-cb" value="生命" /> 生命</label>
+            <div style="font-size:11px; color:#94a3b8; margin-top:6px;">
+              还在犹豫的人可先选「尚未决定」，之后想好了再於下方名单直接改选。
             </div>
           </div>
           <div id="rosterArea" class="member-cards"></div>
@@ -384,7 +399,7 @@
           <table>
             <thead>
               <tr>
-                <th>玩家 / 意向</th>
+                <th>玩家 / 主攻属性</th>
                 <th>本周出勤</th>
                 <th>出勤率 / 分宝份额</th>
               </tr>
@@ -415,7 +430,7 @@
             <input type="text" id="vaultRecipientInput" class="admin-only" list="recipientSuggestions" autocomplete="off" placeholder="分给哪位玩家" />
             <button type="button" class="btn-ok btn-sm admin-only" onclick="distributeFromVault()">确认分宝</button>
           </div>
-          <div id="vaultCandidateHint" class="candidate-hint">选择法柜装备后，这里会列出符合意向与职业的出勤成员顺位参考。</div>
+          <div id="vaultCandidateHint" class="candidate-hint">选择法柜装备后，这里会列出符合主攻属性与职业的出勤成员顺位参考。</div>
         </div>
 
         <div class="card">
@@ -456,6 +471,7 @@
     const ALL_DUNGEONS = "__ALL__";
     const VALID_PARTS = ["頭", "手", "衣", "腳", "武", "盾"];
     const VALID_ATTRS = ["黃昏", "黎明", "末日", "生命"];
+    const VALID_JOBS = ["劍鬥", "聖騎", "狙擊", "突擊", "黑魔", "聖徒"];
 
     const LEGACY_JOB_MAP = {
       "职业1": "劍鬥",
@@ -484,14 +500,21 @@
     }
 
     function normalizeAttr(attr) {
-      if (!attr) return "黃昏";
+      if (!attr) return "";
       const s = String(attr).trim();
       if (VALID_ATTRS.includes(s)) return s;
       if (s.includes("黃昏") || s.includes("黄昏")) return "黃昏";
       if (s.includes("黎明")) return "黎明";
       if (s.includes("末日")) return "末日";
       if (s.includes("生命")) return "生命";
-      return s;
+      return "";
+    }
+
+    function getPrimaryPref(prof) {
+      if (!prof || typeof prof !== "object") return "";
+      if (typeof prof.pref === "string") return normalizeAttr(prof.pref);
+      if (Array.isArray(prof.prefs) && prof.prefs.length > 0) return normalizeAttr(prof.prefs[0]);
+      return "";
     }
 
     let appData = {
@@ -552,7 +575,7 @@
       if (Array.isArray(raid.loots)) {
         loots = raid.loots.map(item => ({
           part: normalizePart(item.part || item.name),
-          combo: normalizeAttr(item.combo || item.attr),
+          combo: normalizeAttr(item.combo || item.attr) || "黃昏",
           job: mapJobName(item.job),
           qty: Number(item.qty) > 0 ? Number(item.qty) : 1,
           recipient: item.recipient || ""
@@ -574,9 +597,10 @@
       const out = {};
       Object.entries(rawProfiles).forEach(([name, prof]) => {
         if (!prof || typeof prof !== "object") return;
+        const pref = getPrimaryPref(prof);
         out[name] = {
           job: mapJobName(prof.job),
-          prefs: Array.isArray(prof.prefs) ? prof.prefs.map(normalizeAttr) : []
+          pref
         };
       });
       return out;
@@ -592,7 +616,7 @@
         const rem = Number(v.remaining) || 0;
         const totalQty = Number(v.totalQty) > 0 ? Number(v.totalQty) : Math.max(rem + distSum, rem);
         const part = normalizePart(v.part || v.name || k);
-        const combo = normalizeAttr(v.combo || v.attr);
+        const combo = normalizeAttr(v.combo || v.attr) || "黃昏";
         const job = mapJobName(v.job);
         const newKey = makeVaultKey(part, combo, job);
         if (!out[newKey]) {
@@ -725,7 +749,7 @@
     function exportBackup() {
       const payload = {
         app: "simple_raid_tracker_cloud",
-        version: 6,
+        version: 8,
         exportedAt: new Date().toISOString(),
         data: appData
       };
@@ -836,7 +860,7 @@
       const area = document.getElementById("lootRowsArea");
       const disabledAttr = isAdminUnlocked ? "" : "disabled";
       const safePart = normalizePart(part);
-      const safeCombo = normalizeAttr(combo);
+      const safeCombo = normalizeAttr(combo) || "黃昏";
       const safeJob = mapJobName(job);
       const row = document.createElement("div");
       row.className = "loot-row";
@@ -900,28 +924,48 @@
       if (norm === "黎明") return "attr-dawn";
       if (norm === "末日") return "attr-doomsday";
       if (norm === "生命") return "attr-life";
-      return "badge";
+      return "attr-pending";
     }
 
     async function addMember() {
       if (!requireAdmin()) return;
       const input = document.getElementById("newMemberInput");
       const jobSelect = document.getElementById("newMemberClass");
+      const prefSelect = document.getElementById("newMemberPref");
       const name = input.value.trim();
       if (!name) return;
       if (appData.roster.includes(name)) {
         alert("这个名字已经在名单里啰！");
         return;
       }
-      const prefs = Array.from(document.querySelectorAll("#newMemberPrefs .pref-cb:checked")).map(cb => cb.value);
       appData.roster.push(name);
       appData.memberProfiles[name] = {
         job: jobSelect.value,
-        prefs
+        pref: normalizeAttr(prefSelect.value)
       };
       input.value = "";
       jobSelect.value = "";
-      document.querySelectorAll("#newMemberPrefs .pref-cb").forEach(cb => { cb.checked = false; });
+      prefSelect.value = "";
+      await saveDataToCloud();
+    }
+
+    async function updateMemberJob(name, nextJob) {
+      if (!requireAdmin()) return;
+      const cur = appData.memberProfiles[name] || { job: "", pref: "" };
+      appData.memberProfiles[name] = {
+        job: nextJob,
+        pref: getPrimaryPref(cur)
+      };
+      await saveDataToCloud();
+    }
+
+    async function updateMemberPref(name, nextPref) {
+      if (!requireAdmin()) return;
+      const cur = appData.memberProfiles[name] || { job: "", pref: "" };
+      appData.memberProfiles[name] = {
+        job: cur.job || "",
+        pref: normalizeAttr(nextPref)
+      };
       await saveDataToCloud();
     }
 
@@ -933,7 +977,7 @@
     }
 
     function makeVaultKey(part, combo, job) {
-      return `${normalizePart(part)}__${normalizeAttr(combo)}__${mapJobName(job) || "不限职业"}`;
+      return `${normalizePart(part)}__${normalizeAttr(combo) || "黃昏"}__${mapJobName(job) || "不限职业"}`;
     }
 
     function recordDistribution(entry, recipient, qty, dateStr) {
@@ -948,7 +992,7 @@
 
     function addToVault(part, combo, job, qty, directRecipient, dateStr) {
       const safePart = normalizePart(part);
-      const safeCombo = normalizeAttr(combo);
+      const safeCombo = normalizeAttr(combo) || "黃昏";
       const safeJob = mapJobName(job);
       const key = makeVaultKey(safePart, safeCombo, safeJob);
       if (!appData.vault[key]) {
@@ -987,7 +1031,7 @@
       const loots = [];
       document.querySelectorAll("#lootRowsArea .loot-row").forEach(row => {
         const part = normalizePart(row.querySelector(".loot-part").value);
-        const combo = normalizeAttr(row.querySelector(".loot-combo").value);
+        const combo = normalizeAttr(row.querySelector(".loot-combo").value) || "黃昏";
         const job = row.querySelector(".loot-job").value;
         const rawQty = parseInt(row.querySelector(".loot-qty").value, 10);
         const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
@@ -1051,7 +1095,7 @@
 
     function formatLootItem(item) {
       const partName = normalizePart(item.part || item.name);
-      const comboPart = item.combo ? `[${normalizeAttr(item.combo)}]` : "";
+      const comboPart = item.combo ? `[${normalizeAttr(item.combo) || "黃昏"}]` : "";
       const jobPart = item.job ? `(${item.job})` : "";
       const whoPart = item.recipient ? ` → ${item.recipient} 拿走` : " [入法柜]";
       return `${comboPart}${jobPart}${partName} ×${item.qty}${whoPart}`;
@@ -1086,26 +1130,29 @@
       }
 
       const item = appData.vault[key];
-      const targetAttr = normalizeAttr(item.combo);
+      const targetAttr = normalizeAttr(item.combo) || "黃昏";
       const weeklyRaids = getWeeklyFilteredRaids();
       const { list: attList } = getWeeklyAttendance(weeklyRaids);
       const countMap = Object.fromEntries(attList.map(x => [x.name, x.count]));
       const shareMap = Object.fromEntries(attList.map(x => [x.name, x.sharePct]));
 
       const candidates = appData.roster.map(name => {
-        const prof = appData.memberProfiles[name] || { job: "", prefs: [] };
-        const prefMatch = (prof.prefs || []).map(normalizeAttr).includes(targetAttr);
+        const prof = appData.memberProfiles[name] || { job: "", pref: "" };
+        const pref = getPrimaryPref(prof);
+        const prefMatch = pref === targetAttr;
         const jobMatch = !item.job || prof.job === item.job;
         const wkCount = countMap[name] || 0;
         const wkShare = shareMap[name] || "0.0";
 
         const score = (jobMatch && prefMatch ? 1000 : 0) + (prefMatch ? 200 : 0) + (jobMatch ? 50 : 0) + wkCount;
-        return { name, job: prof.job, jobMatch, prefMatch, wkCount, wkShare, score };
+        return { name, job: prof.job, pref, jobMatch, prefMatch, wkCount, wkShare, score };
       }).sort((a, b) => b.score - a.score || b.wkCount - a.wkCount);
 
       const topList = candidates.slice(0, 5).map(c => {
         const tags = [];
-        if (c.prefMatch) tags.push(`意向:${targetAttr}`);
+        if (c.prefMatch) tags.push(`主攻:${targetAttr}`);
+        else if (!c.pref) tags.push("尚未决定");
+        else tags.push(`主攻:${c.pref}`);
         if (item.job) tags.push(c.jobMatch ? `职业合(${c.job || "未设"})` : `职业不合(${c.job || "未设"})`);
         tags.push(`本周${c.wkCount}场/份额${c.wkShare}%`);
         return `<strong>${escapeHtml(c.name)}</strong>（${tags.join("・")}）`;
@@ -1191,7 +1238,7 @@
       const prevVal = select.value;
       select.innerHTML = availableItems.length
         ? availableItems.map(([key, v]) => {
-            const meta = `${normalizeAttr(v.combo)}${v.job ? "・" + v.job : ""}`;
+            const meta = `${normalizeAttr(v.combo) || "黃昏"}${v.job ? "・" + v.job : ""}`;
             return `<option value="${escapeAttr(key)}">[${escapeHtml(v.part)}] ${escapeHtml(meta)}（剩 ${v.remaining}/${v.totalQty}）</option>`;
           }).join("")
         : `<option value="">目前法柜无剩馀库存</option>`;
@@ -1203,7 +1250,7 @@
         ? entries.map(([, v]) => {
             const rem = v.remaining || 0;
             const total = v.totalQty || rem;
-            const attrLabel = normalizeAttr(v.combo);
+            const attrLabel = normalizeAttr(v.combo) || "黃昏";
             const distList = v.distributed || [];
             const distHtml = distList.length
               ? distList.map(d => `<span class="taken-tag">${escapeHtml(d.recipient)} 拿走 ${d.qty} 件</span>`).join("")
@@ -1240,9 +1287,10 @@
       let text = `【周出勤统计（${startStr} ～ ${endStr}）】共 ${total} 场\n`;
       list.forEach(item => {
         const rate = total > 0 ? ((item.count / total) * 100).toFixed(0) : 0;
-        const prof = appData.memberProfiles[item.name] || { job: "", prefs: [] };
+        const prof = appData.memberProfiles[item.name] || { job: "", pref: "" };
+        const pref = getPrimaryPref(prof);
         const jobStr = prof.job ? `[${prof.job}]` : "";
-        const prefStr = prof.prefs && prof.prefs.length ? `｜意向:${prof.prefs.map(normalizeAttr).join("/")}` : "";
+        const prefStr = pref ? `｜主攻:${pref}` : "｜主攻:尚未决定";
         text += `${item.name}${jobStr}：${item.count} 场（出勤率 ${rate}%｜份额 ${item.sharePct}%${prefStr}）\n`;
       });
 
@@ -1250,7 +1298,7 @@
       if (vaultEntries.length > 0) {
         text += `\n【道具法柜库存与领走明细】\n`;
         vaultEntries.forEach(v => {
-          const attrLabel = normalizeAttr(v.combo);
+          const attrLabel = normalizeAttr(v.combo) || "黃昏";
           const takenStr = (v.distributed || []).length
             ? (v.distributed || []).map(d => `${d.recipient}×${d.qty}`).join("、")
             : "无";
@@ -1259,7 +1307,7 @@
       }
 
       navigator.clipboard.writeText(text).then(() => {
-        alert("本周出勤、意向、份额与法柜领走战报已复制！");
+        alert("本周出勤、主攻属性、份额与法柜领走战报已复制！");
       });
     }
 
@@ -1280,18 +1328,41 @@
       const rosterArea = document.getElementById("rosterArea");
       rosterArea.innerHTML = appData.roster.length
         ? appData.roster.map(name => {
-            const prof = appData.memberProfiles[name] || { job: "", prefs: [] };
-            const jobBadge = prof.job ? `<span class="attr-tag attr-job">${escapeHtml(prof.job)}</span>` : "";
-            const prefBadges = (prof.prefs || []).map(p => {
-              const norm = normalizeAttr(p);
-              return `<span class="attr-tag ${getAttrBadgeClass(norm)}">${escapeHtml(norm)}</span>`;
-            }).join("");
+            const prof = appData.memberProfiles[name] || { job: "", pref: "" };
+            const pref = getPrimaryPref(prof);
+            if (!isAdminUnlocked) {
+              const jobBadge = prof.job ? `<span class="attr-tag attr-job">${escapeHtml(prof.job)}</span>` : "";
+              const prefLabel = pref || "尚未决定";
+              const prefBadge = `<span class="attr-tag ${getAttrBadgeClass(pref)}">${escapeHtml(prefLabel)}</span>`;
+              return `
+                <div class="member-card-item">
+                  <div>
+                    <strong>${escapeHtml(name)}</strong>${jobBadge}${prefBadge}
+                  </div>
+                </div>
+              `;
+            }
+
+            const jobOptions = [`<option value="" ${!prof.job ? "selected" : ""}>未设职业</option>`]
+              .concat(VALID_JOBS.map(j => `<option value="${j}" ${prof.job === j ? "selected" : ""}>${j}</option>`))
+              .join("");
+
+            const prefOptions = [`<option value="" ${!pref ? "selected" : ""}>尚未决定</option>`]
+              .concat(VALID_ATTRS.map(a => `<option value="${a}" ${pref === a ? "selected" : ""}>${a}</option>`))
+              .join("");
+
             return `
               <div class="member-card-item">
-                <div>
-                  <strong>${escapeHtml(name)}</strong>${jobBadge}${prefBadges}
+                <div class="member-edit-controls">
+                  <strong>${escapeHtml(name)}</strong>
+                  <select class="inline-select" title="职业" onchange="updateMemberJob('${escapeAttr(name)}', this.value)">
+                    ${jobOptions}
+                  </select>
+                  <select class="inline-select" title="主攻属性" onchange="updateMemberPref('${escapeAttr(name)}', this.value)">
+                    ${prefOptions}
+                  </select>
                 </div>
-                ${isAdminUnlocked ? `<span class="member-del" title="移除" onclick="removeMember('${escapeAttr(name)}')">×</span>` : ""}
+                <span class="member-del" title="移除" onclick="removeMember('${escapeAttr(name)}')">×</span>
               </div>
             `;
           }).join("")
@@ -1315,16 +1386,14 @@
       attTable.innerHTML = attList.length
         ? attList.map(item => {
             const rate = total > 0 ? ((item.count / total) * 100).toFixed(1) : "0.0";
-            const prof = appData.memberProfiles[item.name] || { prefs: [] };
-            const prefHtml = (prof.prefs || []).map(p => {
-              const norm = normalizeAttr(p);
-              return `<span class="attr-tag ${getAttrBadgeClass(norm)}">${escapeHtml(norm)}</span>`;
-            }).join("");
+            const prof = appData.memberProfiles[item.name] || { job: "", pref: "" };
+            const pref = getPrimaryPref(prof);
+            const jobHtml = prof.job ? `<span class="attr-tag attr-job">${escapeHtml(prof.job)}</span>` : "";
+            const prefHtml = `<span class="attr-tag ${getAttrBadgeClass(pref)}">${escapeHtml(pref || "尚未决定")}</span>`;
             return `
               <tr>
                 <td>
-                  <strong>${escapeHtml(item.name)}</strong>
-                  <div>${prefHtml}</div>
+                  <strong>${escapeHtml(item.name)}</strong>${jobHtml}${prefHtml}
                 </td>
                 <td><span class="badge">${item.count} 场</span></td>
                 <td>出勤 ${rate}% <span class="badge-green" style="margin-left:4px;">份额 ${item.sharePct}%</span></td>
@@ -1366,6 +1435,8 @@
     window.unlockAdmin = unlockAdmin;
     window.lockAdmin = lockAdmin;
     window.addMember = addMember;
+    window.updateMemberJob = updateMemberJob;
+    window.updateMemberPref = updateMemberPref;
     window.removeMember = removeMember;
     window.addLootRow = addLootRow;
     window.removeLootRow = removeLootRow;
