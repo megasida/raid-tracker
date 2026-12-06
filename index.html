@@ -555,20 +555,24 @@
       background: #171b26;
     }
 
+    /* 外框维持固定标题，仅下方卡片列表 #vaultInfoLogArea 限制高度并滚动 */
     .summary-log-box {
       margin-top: 10px;
       border: 1px solid #2b354b;
       border-radius: 8px;
       background: #151a25;
       padding: 8px 10px;
-      max-height: 170px;
-      overflow-y: auto;
     }
     .summary-log-head {
       font-size: 12px;
       font-weight: bold;
       color: #93c5fd;
       margin-bottom: 6px;
+    }
+    #vaultInfoLogArea {
+      max-height: 150px;
+      overflow-y: auto;
+      padding-right: 2px;
     }
     .summary-log-card {
       background: #1b2232;
