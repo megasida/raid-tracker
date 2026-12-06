@@ -383,7 +383,6 @@
     }
     .vault-box input, .vault-box select { padding: 6px 8px; font-size: 12px; }
 
-    /* 法柜：屬性分頁 + 職業橫列徽章（寬敞不擠） */
     .vault-attr-tabs {
       display: flex;
       gap: 6px;
@@ -453,10 +452,6 @@
       background: #1b5240;
       color: #ecfdf5;
     }
-    .vault-none-hint {
-      font-size: 11px;
-      color: #64748b;
-    }
 
     .vault-tabs-bar {
       display: flex;
@@ -464,9 +459,10 @@
       margin-top: 12px;
       margin-bottom: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
     .vault-tab-btn {
-      padding: 5px 12px;
+      padding: 5px 11px;
       font-size: 12px;
       border-radius: 999px;
       background: #171c28;
@@ -483,7 +479,7 @@
       border: 1px solid #2a3449;
       border-radius: 8px;
       padding: 10px;
-      max-height: 220px;
+      max-height: 230px;
       overflow-y: auto;
       font-size: 12px;
     }
@@ -552,12 +548,74 @@
       background: #171b26;
     }
     .scroll-panel-lg {
-      max-height: 280px;
+      max-height: 220px;
       overflow-y: auto;
       border: 1px solid #293144;
       border-radius: 8px;
       background: #171b26;
     }
+
+    .summary-log-box {
+      margin-top: 10px;
+      border: 1px solid #2b354b;
+      border-radius: 8px;
+      background: #151a25;
+      padding: 8px 10px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+    .summary-log-head {
+      font-size: 12px;
+      font-weight: bold;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+    .summary-log-card {
+      background: #1b2232;
+      border: 1px solid #2c3852;
+      border-radius: 6px;
+      padding: 6px 9px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .summary-log-card:last-child { margin-bottom: 0; }
+    .summary-log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .summary-log-date {
+      color: #94a3b8;
+      font-family: monospace;
+      font-size: 11px;
+    }
+
+    .action-log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #1b2232;
+      border: 1px solid #2d3852;
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .action-log-item:last-child { margin-bottom: 0; }
+    .btn-undo {
+      background: #4c1d24;
+      color: #fecdd3;
+      border: 1px solid #881337;
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 5px;
+    }
+    .btn-undo:hover:not(:disabled) { background: #6b1d29; }
 
     .matrix-table {
       width: 100%;
@@ -646,6 +704,16 @@
       background: #332216;
       border: 1px solid #7c4a21;
       color: #fdba74;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin: 2px 4px 2px 0;
+    }
+    .dist-tag {
+      display: inline-block;
+      background: #103326;
+      border: 1px solid #1f6148;
+      color: #6ee7b7;
       padding: 2px 7px;
       border-radius: 6px;
       font-size: 11px;
@@ -845,7 +913,6 @@
             <div id="spotlightList">目前法柜无待分配库存。</div>
           </div>
 
-          <!-- 屬性分頁 + 職業橫列徽章 -->
           <div class="vault-attr-tabs">
             <button type="button" id="vAttrTab-黃昏" class="vault-attr-tab active" onclick="switchVaultAttrTab('黃昏')">黃昏</button>
             <button type="button" id="vAttrTab-黎明" class="vault-attr-tab" onclick="switchVaultAttrTab('黎明')">黎明</button>
@@ -871,6 +938,7 @@
             <button type="button" id="tabBtn-distribute" class="vault-tab-btn active" onclick="switchVaultTab('distribute')">🎁 领走达成率</button>
             <button type="button" id="tabBtn-hold" class="vault-tab-btn" onclick="switchVaultTab('hold')">📌 跨週保留</button>
             <button type="button" id="tabBtn-trade" class="vault-tab-btn" onclick="switchVaultTab('trade')">🔄 冷門换卖</button>
+            <button type="button" id="tabBtn-records" class="vault-tab-btn" style="margin-left:auto;" onclick="switchVaultTab('records')">📜 全部分装记录</button>
           </div>
           <div id="vaultTabPanelArea" class="vault-tab-panel"></div>
         </div>
@@ -888,6 +956,11 @@
               </thead>
               <tbody id="raidHistoryTable"></tbody>
             </table>
+          </div>
+
+          <div class="summary-log-box">
+            <div class="summary-log-head">🗒️ 法柜处理信息日志（按日统整・分装／保留／换卖）</div>
+            <div id="vaultInfoLogArea"></div>
           </div>
         </div>
       </div>
@@ -1027,6 +1100,20 @@
       return `${normalizePart(part)}__${normalizeAttr(combo) || "黃昏"}__${mapJobName(job) || "不限职业"}`;
     }
 
+    function parseVaultKey(key) {
+      const parts = String(key || "").split("__");
+      return {
+        part: normalizePart(parts[0]),
+        attr: normalizeAttr(parts[1]) || "黃昏",
+        job: parts[2] && parts[2] !== "不限职业" ? mapJobName(parts[2]) : ""
+      };
+    }
+
+    function formatVaultKeyLabel(key) {
+      const { part, attr, job } = parseVaultKey(key);
+      return `${attr}${job ? "・" + job : ""}・${part}部`;
+    }
+
     function getSortedVaultEntries(rawVault) {
       const attrOrder = { "黃昏": 0, "黎明": 1, "末日": 2, "生命": 3 };
       const jobOrder = Object.fromEntries(VALID_JOBS.map((j, idx) => [j, idx]));
@@ -1154,7 +1241,7 @@
           type: a.type || "distribute",
           target: a.target || "",
           qty: Number(a.qty),
-          date: a.date || ""
+          date: a.date || toLocalDateStr(new Date())
         }));
       }
       const migrated = [];
@@ -1171,7 +1258,7 @@
                   type: "distribute",
                   target: d.recipient,
                   qty: Number(d.qty),
-                  date: d.date || ""
+                  date: d.date || toLocalDateStr(new Date())
                 });
               }
             });
@@ -1396,7 +1483,7 @@
 
     function switchVaultTab(tab) {
       activeVaultTab = tab;
-      ["distribute", "hold", "trade"].forEach(t => {
+      ["distribute", "hold", "trade", "records"].forEach(t => {
         const btn = document.getElementById(`tabBtn-${t}`);
         if (btn) btn.classList.toggle("active", t === tab);
       });
@@ -1484,7 +1571,7 @@
     function exportBackup() {
       const payload = {
         app: "simple_raid_tracker_cloud",
-        version: 21,
+        version: 24,
         exportedAt: new Date().toISOString(),
         data: { ...appData, vault: computedVault }
       };
@@ -1548,6 +1635,15 @@
         const inWeek = r.date >= startStr && r.date <= endStr;
         const matchDungeon = selectedDungeon === ALL_DUNGEONS || r.dungeon === selectedDungeon;
         return inWeek && matchDungeon;
+      });
+    }
+
+    function getWeeklyManualActions() {
+      const anchor = document.getElementById("weekAnchorDate").value || toLocalDateStr(new Date());
+      const { startStr, endStr } = getWeekBounds(anchor);
+      return (appData.manualActions || []).filter(act => {
+        if (!act.date) return true;
+        return act.date >= startStr && act.date <= endStr;
       });
     }
 
@@ -1876,17 +1972,126 @@
         return;
       }
 
-      appData.manualActions.push({
+      const anchorDate = document.getElementById("weekAnchorDate").value || toLocalDateStr(new Date());
+      const { startStr, endStr } = getWeekBounds(anchorDate);
+      const todayStr = toLocalDateStr(new Date());
+      const actionDate = (todayStr >= startStr && todayStr <= endStr) ? todayStr : startStr;
+
+      appData.manualActions.unshift({
         id: Date.now(),
         key,
         type: actionType,
         target,
         qty,
-        date: toLocalDateStr(new Date())
+        date: actionDate
       });
 
       document.getElementById("vaultRecipientInput").value = "";
       await saveDataToCloud();
+    }
+
+    async function undoManualAction(actionId) {
+      if (!requireAdmin()) return;
+      const act = (appData.manualActions || []).find(a => String(a.id) === String(actionId));
+      if (!act) return;
+      const label = formatManualActionSummary(act);
+      if (!confirm(`确定要撤回这笔纪录吗？\n\n${label}\n\n撤回后装备数量会退回法柜重新计算。`)) return;
+      appData.manualActions = (appData.manualActions || []).filter(a => String(a.id) !== String(actionId));
+      await saveDataToCloud();
+    }
+
+    function formatManualActionSummary(act) {
+      const itemLabel = formatVaultKeyLabel(act.key);
+      if (act.type === "hold") {
+        return `跨週保留：${itemLabel} ×${act.qty}${act.target ? `（${act.target}）` : ""}`;
+      }
+      if (act.type === "trade") {
+        return `冷門换卖：${itemLabel} ×${act.qty}${act.target ? `（${act.target}）` : ""}`;
+      }
+      return `分给 ${act.target || "未填"}：${itemLabel} ×${act.qty}`;
+    }
+
+    function renderVaultInfoLog() {
+      const area = document.getElementById("vaultInfoLogArea");
+      if (!area) return;
+      const weekActions = getWeeklyManualActions();
+      if (!weekActions.length) {
+        area.innerHTML = `<div class="empty" style="padding:6px 0;">本周尚无分装／保留／换卖日志</div>`;
+        return;
+      }
+
+      const grouped = new Map();
+      weekActions.forEach(act => {
+        const d = act.date || "";
+        const type = act.type || "distribute";
+        const target = (act.target || "").trim();
+        const { part, attr, job } = parseVaultKey(act.key);
+        const groupKey = `${d}__${type}__${target}__${attr}__${job}`;
+
+        if (!grouped.has(groupKey)) {
+          grouped.set(groupKey, {
+            date: d,
+            type,
+            target,
+            attr,
+            job,
+            parts: [],
+            entryCount: 0,
+            totalQty: 0
+          });
+        }
+        const g = grouped.get(groupKey);
+        g.parts.push(part);
+        g.entryCount += 1;
+        g.totalQty += Number(act.qty) || 1;
+      });
+
+      area.innerHTML = Array.from(grouped.values()).map(g => {
+        const cls = g.type === "hold" ? "hold-tag" : g.type === "trade" ? "trade-tag" : "dist-tag";
+        const attrJobTxt = `${g.attr}${g.job ? "・" + g.job : ""}`;
+        const partsTxt = g.parts.join("、");
+        const countTxt = `共 ${g.entryCount} 项`;
+
+        let titleTxt = "";
+        if (g.type === "hold") {
+          titleTxt = `跨週保留${g.target ? "（" + g.target + "）" : ""} [${attrJobTxt}]：${partsTxt}（${countTxt}）`;
+        } else if (g.type === "trade") {
+          titleTxt = `冷門换卖${g.target ? "（" + g.target + "）" : ""} [${attrJobTxt}]：${partsTxt}（${countTxt}）`;
+        } else {
+          titleTxt = `分给 ${g.target || "未填"} [${attrJobTxt}]：${partsTxt}（${countTxt}）`;
+        }
+
+        return `
+          <div class="summary-log-card">
+            <div class="summary-log-top">
+              <span class="summary-log-date">${escapeHtml(g.date)}</span>
+              <span style="font-size:11px; color:#94a3b8;">累计 ${g.totalQty} 件</span>
+            </div>
+            <span class="${cls}" style="margin:0;">${escapeHtml(titleTxt)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAllRecordsTab(panelEl) {
+      const actions = appData.manualActions || [];
+      if (!actions.length) {
+        panelEl.innerHTML = `<div class="empty">目前尚无任何分装／保留／换卖记录</div>`;
+        return;
+      }
+      const disabledAttr = isAdminUnlocked ? "" : "disabled";
+      panelEl.innerHTML = actions.map(act => {
+        const cls = act.type === "hold" ? "hold-tag" : act.type === "trade" ? "trade-tag" : "dist-tag";
+        return `
+          <div class="action-log-item">
+            <div>
+              <span class="summary-log-date" style="margin-right:6px;">${escapeHtml(act.date || "")}</span>
+              <span class="${cls}" style="margin:0;">${escapeHtml(formatManualActionSummary(act))}</span>
+            </div>
+            <button type="button" class="btn-undo" ${disabledAttr} onclick="undoManualAction('${escapeAttr(String(act.id))}')">↩ 撤回</button>
+          </div>
+        `;
+      }).join("");
     }
 
     async function resetLootOnly() {
@@ -2201,7 +2406,9 @@
     function renderVaultTabPanel() {
       const panelEl = document.getElementById("vaultTabPanelArea");
       if (!panelEl) return;
-      if (activeVaultTab === "hold") {
+      if (activeVaultTab === "records") {
+        renderAllRecordsTab(panelEl);
+      } else if (activeVaultTab === "hold") {
         renderHoldOrTradeTab(panelEl, "hold");
       } else if (activeVaultTab === "trade") {
         renderHoldOrTradeTab(panelEl, "trade");
@@ -2301,7 +2508,6 @@
       }
     }
 
-    // 屬性分頁 + 六職業橫列徽章顯示
     function renderVaultJobBoard() {
       const area = document.getElementById("vaultJobBoardArea");
       if (!area) return;
@@ -2510,6 +2716,7 @@
             const lootHtml = (r.loots || []).length
               ? r.loots.map(item => `<span class="loot-tag">🎁 ${escapeHtml(formatLootItem(item))}</span>`).join("")
               : `<span style="font-size:12px; color:#64748b;">🎁 无记录掉落</span>`;
+
             return `
               <tr>
                 <td>
@@ -2531,6 +2738,7 @@
           }).join("")
         : `<tr><td colspan="3" class="empty">选定周次内没有符合的场次</td></tr>`;
 
+      renderVaultInfoLog();
       applyAuthUI();
     }
 
@@ -2553,6 +2761,7 @@
     window.addEditLootRow = addEditLootRow;
     window.saveEditedRaid = saveEditedRaid;
     window.distributeFromVault = distributeFromVault;
+    window.undoManualAction = undoManualAction;
     window.selectVaultByKey = selectVaultByKey;
     window.switchVaultAttrTab = switchVaultAttrTab;
     window.renderVaultCandidates = renderVaultCandidates;
