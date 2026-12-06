@@ -37,7 +37,7 @@
       margin-bottom: 16px;
     }
     label { display: block; font-size: 13px; color: #94a3b8; margin: 8px 0 4px; }
-    input[type="text"], input[type="password"], input[type="date"], input[type="number"], input[type="month"], select {
+    input[type="text"], input[type="password"], input[type="date"], input[type="number"], input[type="month"], select, textarea {
       width: 100%;
       padding: 8px 10px;
       border-radius: 6px;
@@ -46,7 +46,8 @@
       color: #fff;
       font-size: 14px;
     }
-    input:disabled, button:disabled, select:disabled {
+    textarea { resize: vertical; font-size: 12px; }
+    input:disabled, button:disabled, select:disabled, textarea:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
@@ -273,6 +274,11 @@
       background: #0284c7;
       color: #fff;
       border-color: #38bdf8;
+    }
+    .batch-paste-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #2d3952;
     }
 
     .loot-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
@@ -555,7 +561,6 @@
       background: #171b26;
     }
 
-    /* 外框维持固定标题，仅下方卡片列表 #vaultInfoLogArea 限制高度并滚动 */
     .summary-log-box {
       margin-top: 10px;
       border: 1px solid #2b354b;
@@ -873,6 +878,14 @@
               <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('盾')">+ 盾</button>
               <button type="button" class="btn-sub btn-sm admin-only" style="margin-left:auto;" onclick="addLootRow()">+ 空白列</button>
             </div>
+
+            <div class="batch-paste-box">
+              <div class="row" style="justify-content:space-between; margin-bottom:4px;">
+                <span style="color:#93c5fd; font-weight:bold;">📋 贴上清单批次带入（支援「属性,职业,部位,件数,领走人」）</span>
+                <button type="button" class="btn-ok btn-sm admin-only" onclick="parseAndAppendLootText()">⚡ 一键解析带入</button>
+              </div>
+              <textarea id="batchLootTextarea" class="admin-only" rows="2" placeholder="每行一笔，例如：&#10;黃昏,劍鬥,頭,2&#10;黎明,聖徒,衣,1,多多绿"></textarea>
+            </div>
           </div>
 
           <datalist id="recipientSuggestions"></datalist>
@@ -1078,7 +1091,7 @@
       if (trimmed.includes("衣")) return "衣";
       if (trimmed.includes("腳") || trimmed.includes("脚") || trimmed.includes("腿") || trimmed.includes("鞋")) return "腳";
       if (trimmed.includes("武")) return "武";
-      if (trimmed.includes("盾")) return "盾";
+      if (trimmed.includes("盾") || trimmed.includes("顿")) return "盾";
       return trimmed;
     }
 
@@ -1090,6 +1103,19 @@
       if (s.includes("黎明")) return "黎明";
       if (s.includes("末日")) return "末日";
       if (s.includes("生命")) return "生命";
+      return "";
+    }
+
+    function normalizeJobToken(token) {
+      if (!token) return "";
+      const s = String(token).trim();
+      if (VALID_JOBS.includes(s)) return s;
+      if (s.includes("劍") || s.includes("剑")) return "劍鬥";
+      if (s.includes("騎") || s.includes("骑")) return "聖騎";
+      if (s.includes("狙")) return "狙擊";
+      if (s.includes("突")) return "突擊";
+      if (s.includes("黑") || s.includes("魔")) return "黑魔";
+      if (s.includes("徒")) return "聖徒";
       return "";
     }
 
@@ -1470,7 +1496,7 @@
       if (type === "hold") {
         input.placeholder = "保留备注(可留空)";
       } else if (type === "trade") {
-        input.placeholder = "换／卖去向(例如换某部位)";
+        input.placeholder = "换／卖去向(例如丢商城)";
       } else {
         input.placeholder = "玩家名称";
       }
@@ -1575,7 +1601,7 @@
     function exportBackup() {
       const payload = {
         app: "simple_raid_tracker_cloud",
-        version: 24,
+        version: 25,
         exportedAt: new Date().toISOString(),
         data: { ...appData, vault: computedVault }
       };
@@ -1708,6 +1734,71 @@
       const rawQty = parseInt(document.getElementById("presetQtyInput").value, 10);
       const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
       addLootRow(part, presetAttr, presetJob, qty, "");
+    }
+
+    function parseAndAppendLootText() {
+      if (!requireAdmin()) return;
+      const box = document.getElementById("batchLootTextarea");
+      const rawText = (box.value || "").trim();
+      if (!rawText) {
+        alert("请先在输入框贴上装备清单喔！");
+        return;
+      }
+
+      const defaultAttr = normalizeAttr(document.getElementById("presetAttrSelect").value) || "黃昏";
+      const defaultJob = document.getElementById("presetJobSelect").value || "";
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let addedCount = 0;
+
+      lines.forEach(line => {
+        const cleaned = line
+          .replace(/^[-*•\d.)、\s]+/, "")
+          .replace(/[×xX*]\s*(\d+)/g, ",$1")
+          .replace(/[（()）\[\]【】]/g, ",");
+        const tokens = cleaned.split(/[,，、・/|\t\s]+/).map(t => t.trim()).filter(Boolean);
+
+        let attr = "";
+        let job = "";
+        let part = "";
+        let qty = 1;
+        let recipient = "";
+
+        tokens.forEach(tok => {
+          const maybeAttr = normalizeAttr(tok);
+          if (!attr && maybeAttr) {
+            attr = maybeAttr;
+            return;
+          }
+          const maybeJob = normalizeJobToken(tok);
+          if (!job && maybeJob) {
+            job = maybeJob;
+            return;
+          }
+          if (!part && (VALID_PARTS.includes(tok) || /^(頭|头|手|衣|腳|脚|武|盾|顿)(部|甲|盔|鞋|靴|器)?$/.test(tok))) {
+            part = normalizePart(tok);
+            return;
+          }
+          if (/^\d+$/.test(tok)) {
+            const n = parseInt(tok, 10);
+            if (n > 0) qty = n;
+            return;
+          }
+          if (!recipient && tok !== "不限" && tok !== "不限职业" && tok !== "件" && tok !== "个") {
+            recipient = tok.replace(/^→/, "");
+          }
+        });
+
+        if (part || attr || job) {
+          addLootRow(part || "頭", attr || defaultAttr, job || defaultJob, qty, recipient);
+          addedCount += 1;
+        }
+      });
+
+      if (addedCount === 0) {
+        alert("未能辨识到有效的装备格式，请确认包含部位（頭/手/衣/腳/武/盾）或属性（黃昏/黎明/末日/生命）！");
+        return;
+      }
+      box.value = "";
     }
 
     function buildLootRowHtml(part = "頭", combo = "黃昏", job = "", qty = 1, recipient = "", disabled = false) {
@@ -2756,6 +2847,7 @@
     window.selectAnalysisJob = selectAnalysisJob;
     window.toggleAllParticipants = toggleAllParticipants;
     window.quickAddPart = quickAddPart;
+    window.parseAndAppendLootText = parseAndAppendLootText;
     window.addLootRow = addLootRow;
     window.removeLootRow = removeLootRow;
     window.updateDraftSummary = updateDraftSummary;
