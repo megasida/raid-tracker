@@ -16,6 +16,17 @@
     .container { max-width: 1180px; margin: 0 auto; }
     h1 { font-size: 22px; margin: 0; color: #7dd3fc; }
     h2 { font-size: 17px; margin: 0 0 12px 0; color: #bae6fd; border-bottom: 1px solid #2d3446; padding-bottom: 6px; }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 12px 0;
+      border-bottom: 1px solid #2d3446;
+      padding-bottom: 6px;
+    }
+    .card-head h2 { margin: 0; border: none; padding: 0; }
     .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
     .card {
@@ -117,7 +128,7 @@
       flex-direction: column;
       gap: 6px;
       margin-top: 8px;
-      max-height: 220px;
+      max-height: 230px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -165,6 +176,62 @@
     .attr-life { background: #0f3829; color: #a7f3d0; }
     .attr-pending { background: #2c3345; color: #cbd5e1; }
     .attr-job { background: #162e4a; color: #bae6fd; }
+
+    .job-analysis-box {
+      background: #161b26;
+      border: 1px solid #2c3750;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 6px;
+    }
+    .job-tabs-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .job-tab-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #1e2536;
+      color: #94a3b8;
+      border: 1px solid #323e59;
+    }
+    .job-tab-btn.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+    .attr-group-card {
+      background: #1c2333;
+      border: 1px solid #2d3852;
+      border-radius: 7px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .attr-group-card:last-child { margin-bottom: 0; }
+    .attr-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+    .member-chip-list {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .who-chip {
+      background: #141923;
+      border: 1px solid #34415e;
+      color: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
 
     .check-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .check-chip {
@@ -316,7 +383,81 @@
     }
     .vault-box input, .vault-box select { padding: 6px 8px; font-size: 12px; }
 
-    /* 分頁籤樣式（領走／保留／換賣） */
+    /* 法柜：屬性分頁 + 職業橫列徽章（寬敞不擠） */
+    .vault-attr-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .vault-attr-tab {
+      padding: 4px 12px;
+      font-size: 12px;
+      border-radius: 7px;
+      background: #171c28;
+      color: #94a3b8;
+      border: 1px solid #2c374e;
+    }
+    .vault-attr-tab.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+    .vault-job-board {
+      border: 1px solid #293144;
+      border-radius: 8px;
+      background: #141822;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 225px;
+      overflow-y: auto;
+    }
+    .vault-job-line {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: #192030;
+      border: 1px solid #263147;
+    }
+    .vault-job-label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #bae6fd;
+    }
+    .vault-part-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .vault-part-chip {
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 5px;
+      background: #123328;
+      color: #6ee7b7;
+      border: 1px solid #225c48;
+      cursor: pointer;
+    }
+    .vault-part-chip:hover {
+      background: #184738;
+      border-color: #34d399;
+    }
+    .vault-part-chip.selected-chip {
+      outline: 2px solid #fbbf24;
+      background: #1b5240;
+      color: #ecfdf5;
+    }
+    .vault-none-hint {
+      font-size: 11px;
+      color: #64748b;
+    }
+
     .vault-tabs-bar {
       display: flex;
       gap: 6px;
@@ -403,22 +544,6 @@
       font-size: 12px;
       color: #e2e8f0;
     }
-    .daily-matrix-box {
-      background: #151a24;
-      border: 1px solid #2a3449;
-      border-radius: 8px;
-      padding: 10px;
-      margin-top: 12px;
-    }
-    .daily-matrix-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 6px;
-      font-size: 12px;
-    }
     .scroll-panel {
       max-height: 220px;
       overflow-y: auto;
@@ -496,7 +621,6 @@
     th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2a3142; vertical-align: top; }
     th { color: #94a3b8; font-weight: normal; font-size: 12px; position: sticky; top: 0; background: #1c2130; z-index: 1; }
     .badge { background: #0f2942; color: #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
-    .badge-gold { background: #33270d; color: #fbbf24; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; white-space: nowrap; }
     .loot-tag {
       display: inline-block;
       background: #2b2412;
@@ -582,30 +706,41 @@
         </div>
 
         <div class="card">
-          <h2>1. 成员名单、职业与主攻属性</h2>
-          <div class="member-form-box">
-            <div class="row">
-              <input type="text" id="newMemberInput" class="admin-only" style="flex:1; min-width:120px;" placeholder="玩家名称，例如：多多绿" onkeydown="if(event.key==='Enter') addMember()" />
-              <select id="newMemberClass" class="admin-only" style="width:auto; min-width:100px;">
-                <option value="">未设职业</option>
-                <option value="劍鬥">劍鬥</option>
-                <option value="聖騎">聖騎</option>
-                <option value="狙擊">狙擊</option>
-                <option value="突擊">突擊</option>
-                <option value="黑魔">黑魔</option>
-                <option value="聖徒">聖徒</option>
-              </select>
-              <select id="newMemberPref" class="admin-only" style="width:auto; min-width:110px;">
-                <option value="">尚未决定</option>
-                <option value="黃昏">黃昏</option>
-                <option value="黎明">黎明</option>
-                <option value="末日">末日</option>
-                <option value="生命">生命</option>
-              </select>
-              <button class="btn-sub admin-only" onclick="addMember()">+ 新增</button>
-            </div>
+          <div class="card-head">
+            <h2>1. 成员名单、职业与主攻属性</h2>
+            <button type="button" id="toggleJobAnalysisBtn" class="btn-sub btn-sm" onclick="toggleJobAnalysis()">📊 职业分析</button>
           </div>
-          <div id="rosterArea" class="member-cards"></div>
+
+          <div id="rosterNormalView">
+            <div class="member-form-box">
+              <div class="row">
+                <input type="text" id="newMemberInput" class="admin-only" style="flex:1; min-width:120px;" placeholder="玩家名称，例如：多多绿" onkeydown="if(event.key==='Enter') addMember()" />
+                <select id="newMemberClass" class="admin-only" style="width:auto; min-width:100px;">
+                  <option value="">未设职业</option>
+                  <option value="劍鬥">劍鬥</option>
+                  <option value="聖騎">聖騎</option>
+                  <option value="狙擊">狙擊</option>
+                  <option value="突擊">突擊</option>
+                  <option value="黑魔">黑魔</option>
+                  <option value="聖徒">聖徒</option>
+                </select>
+                <select id="newMemberPref" class="admin-only" style="width:auto; min-width:110px;">
+                  <option value="">尚未决定</option>
+                  <option value="黃昏">黃昏</option>
+                  <option value="黎明">黎明</option>
+                  <option value="末日">末日</option>
+                  <option value="生命">生命</option>
+                </select>
+                <button class="btn-sub admin-only" onclick="addMember()">+ 新增</button>
+              </div>
+            </div>
+            <div id="rosterArea" class="member-cards"></div>
+          </div>
+
+          <div id="jobAnalysisView" class="job-analysis-box" style="display:none;">
+            <div id="jobTabsRow" class="job-tabs-row"></div>
+            <div id="jobAnalysisContent"></div>
+          </div>
         </div>
 
         <div class="card">
@@ -676,7 +811,6 @@
           </div>
         </div>
 
-        <!-- 时刻同步掉落总数量表（无下拉选单） -->
         <div class="card">
           <h2>📦 掉落总数量表（时刻修正・职业 × 部位・末黎黃生各计）</h2>
           <div id="liveTotalMatrixArea"></div>
@@ -705,24 +839,20 @@
         </div>
 
         <div class="card">
-          <h2>🗄️ 道具法柜（库存連動・領走／保留／換賣分頁）</h2>
+          <h2>🗄️ 道具法柜（属性分页・职业部位徽章・領走／保留／換賣分頁）</h2>
           <div id="spotlightBox" class="spotlight-box">
             <div class="spotlight-title">⚡ 主动扫描：明显优先人选提示</div>
             <div id="spotlightList">目前法柜无待分配库存。</div>
           </div>
 
-          <div class="scroll-panel">
-            <table>
-              <thead>
-                <tr>
-                  <th>属性 / 职业・部位</th>
-                  <th>剩馀 / 总件数</th>
-                  <th>目前状态</th>
-                </tr>
-              </thead>
-              <tbody id="vaultInventoryTable"></tbody>
-            </table>
+          <!-- 屬性分頁 + 職業橫列徽章 -->
+          <div class="vault-attr-tabs">
+            <button type="button" id="vAttrTab-黃昏" class="vault-attr-tab active" onclick="switchVaultAttrTab('黃昏')">黃昏</button>
+            <button type="button" id="vAttrTab-黎明" class="vault-attr-tab" onclick="switchVaultAttrTab('黎明')">黎明</button>
+            <button type="button" id="vAttrTab-末日" class="vault-attr-tab" onclick="switchVaultAttrTab('末日')">末日</button>
+            <button type="button" id="vAttrTab-生命" class="vault-attr-tab" onclick="switchVaultAttrTab('生命')">生命</button>
           </div>
+          <div id="vaultJobBoardArea" class="vault-job-board"></div>
 
           <div class="vault-box">
             <select id="vaultItemSelect" class="admin-only" onchange="renderVaultCandidates()"></select>
@@ -735,9 +865,8 @@
             <input type="text" id="vaultRecipientInput" class="admin-only" list="recipientSuggestions" autocomplete="off" placeholder="玩家名称" />
             <button type="button" class="btn-ok btn-sm admin-only" onclick="distributeFromVault()">确认处理</button>
           </div>
-          <div id="vaultCandidateHint" style="margin-top:8px; font-size:12px; color:#94a3b8;">选择法柜装备可查看顺位参考；修改或删除场次时，法柜库存会自动重新计算。</div>
+          <div id="vaultCandidateHint" style="margin-top:8px; font-size:12px; color:#94a3b8;">点选上方部位徽章或下拉选单可查看顺位参考；修改或删除场次时，法柜库存会自动重新计算。</div>
 
-          <!-- 領走／保留／換賣獨立分頁 -->
           <div class="vault-tabs-bar">
             <button type="button" id="tabBtn-distribute" class="vault-tab-btn active" onclick="switchVaultTab('distribute')">🎁 领走达成率</button>
             <button type="button" id="tabBtn-hold" class="vault-tab-btn" onclick="switchVaultTab('hold')">📌 跨週保留</button>
@@ -835,6 +964,7 @@
       "生命": "生"
     };
     const ATTR_DISPLAY_ORDER = ["末日", "黎明", "黃昏", "生命"];
+    const VAULT_ATTR_TABS = ["黃昏", "黎明", "末日", "生命"];
 
     const LEGACY_JOB_MAP = {
       "职业1": "劍鬥",
@@ -932,7 +1062,10 @@
     let computedVault = {};
     let selectedDungeon = ALL_DUNGEONS;
     let selectedCalendarDate = "";
-    let activeVaultTab = "distribute"; // 'distribute' | 'hold' | 'trade'
+    let activeVaultAttrTab = "黃昏";
+    let activeVaultTab = "distribute";
+    let isJobAnalysisOpen = false;
+    let selectedAnalysisJob = "劍鬥";
     let isAdminUnlocked = sessionStorage.getItem(AUTH_SESSION_KEY) === "true";
     let sharedDocRef = null;
 
@@ -1252,6 +1385,15 @@
       }
     }
 
+    function switchVaultAttrTab(attr) {
+      activeVaultAttrTab = attr;
+      VAULT_ATTR_TABS.forEach(a => {
+        const btn = document.getElementById(`vAttrTab-${a}`);
+        if (btn) btn.classList.toggle("active", a === attr);
+      });
+      renderVaultJobBoard();
+    }
+
     function switchVaultTab(tab) {
       activeVaultTab = tab;
       ["distribute", "hold", "trade"].forEach(t => {
@@ -1261,10 +1403,88 @@
       renderVaultTabPanel();
     }
 
+    function toggleJobAnalysis() {
+      isJobAnalysisOpen = !isJobAnalysisOpen;
+      document.getElementById("rosterNormalView").style.display = isJobAnalysisOpen ? "none" : "block";
+      document.getElementById("jobAnalysisView").style.display = isJobAnalysisOpen ? "block" : "none";
+      const btn = document.getElementById("toggleJobAnalysisBtn");
+      if (btn) btn.textContent = isJobAnalysisOpen ? "↩ 返回名单" : "📊 职业分析";
+      if (isJobAnalysisOpen) renderJobAnalysis();
+    }
+
+    function selectAnalysisJob(job) {
+      selectedAnalysisJob = job;
+      renderJobAnalysis();
+    }
+
+    function renderJobAnalysis() {
+      if (!isJobAnalysisOpen) return;
+      const tabsEl = document.getElementById("jobTabsRow");
+      const contentEl = document.getElementById("jobAnalysisContent");
+      if (!tabsEl || !contentEl) return;
+
+      const jobList = [...VALID_JOBS, "未设职业"];
+      if (!jobList.includes(selectedAnalysisJob)) selectedAnalysisJob = VALID_JOBS[0];
+
+      tabsEl.innerHTML = jobList.map(j => {
+        const count = appData.roster.filter(name => {
+          const pJob = mapJobName((appData.memberProfiles[name] || {}).job) || "未设职业";
+          return pJob === j;
+        }).length;
+        const activeCls = j === selectedAnalysisJob ? "active" : "";
+        return `<button type="button" class="job-tab-btn ${activeCls}" onclick="selectAnalysisJob('${escapeAttr(j)}')">${escapeHtml(j)}（${count}）</button>`;
+      }).join("");
+
+      const membersInJob = appData.roster.filter(name => {
+        const pJob = mapJobName((appData.memberProfiles[name] || {}).job) || "未设职业";
+        return pJob === selectedAnalysisJob;
+      });
+
+      if (membersInJob.length === 0) {
+        contentEl.innerHTML = `<div class="empty" style="padding:10px 0;">目前「${escapeHtml(selectedAnalysisJob)}」下没有成员</div>`;
+        return;
+      }
+
+      const attrBuckets = {
+        "末日": [],
+        "黎明": [],
+        "黃昏": [],
+        "生命": [],
+        "尚未决定": []
+      };
+
+      membersInJob.forEach(name => {
+        const pref = getPrimaryPref(appData.memberProfiles[name] || {});
+        if (pref && attrBuckets[pref]) {
+          attrBuckets[pref].push(name);
+        } else {
+          attrBuckets["尚未决定"].push(name);
+        }
+      });
+
+      const order = ["末日", "黎明", "黃昏", "生命", "尚未决定"];
+      contentEl.innerHTML = order.map(attrKey => {
+        const list = attrBuckets[attrKey];
+        if (!list || list.length === 0) return "";
+        const badgeCls = attrKey === "尚未决定" ? "attr-pending" : getAttrBadgeClass(attrKey);
+        return `
+          <div class="attr-group-card">
+            <div class="attr-group-head">
+              <span class="attr-tag ${badgeCls}" style="margin:0;">${escapeHtml(attrKey)}</span>
+              <span style="color:#94a3b8; font-size:11px;">${list.length} 人</span>
+            </div>
+            <div class="member-chip-list">
+              ${list.map(n => `<span class="who-chip">${escapeHtml(n)}</span>`).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function exportBackup() {
       const payload = {
         app: "simple_raid_tracker_cloud",
-        version: 18,
+        version: 21,
         exportedAt: new Date().toISOString(),
         data: { ...appData, vault: computedVault }
       };
@@ -1377,7 +1597,6 @@
     function resetLootRows() {
       const area = document.getElementById("lootRowsArea");
       area.innerHTML = "";
-      addLootRow("頭", "黃昏", "", 1, "");
       document.getElementById("raidCountInput").value = 1;
       updateDraftSummary();
     }
@@ -1437,17 +1656,6 @@
 
     function removeLootRow(btn) {
       if (!requireAdmin()) return;
-      const area = document.getElementById("lootRowsArea");
-      if (area.children.length <= 1) {
-        const row = area.children[0];
-        row.querySelector(".loot-part").value = "頭";
-        row.querySelector(".loot-combo").value = "黃昏";
-        row.querySelector(".loot-job").value = "";
-        row.querySelector(".loot-qty").value = 1;
-        row.querySelector(".loot-recipient").value = "";
-        updateDraftSummary();
-        return;
-      }
       btn.parentElement.remove();
       updateDraftSummary();
     }
@@ -1590,7 +1798,7 @@
 
       const editLootArea = document.getElementById("editLootRowsArea");
       editLootArea.innerHTML = "";
-      const list = (raid.loots && raid.loots.length > 0) ? raid.loots : [{ part: "頭", combo: "黃昏", job: "", qty: 1, recipient: "" }];
+      const list = Array.isArray(raid.loots) ? raid.loots : [];
       list.forEach(item => addEditLootRow(item.part, item.combo, item.job, item.qty, item.recipient));
 
       document.getElementById("editRaidModalBackdrop").style.display = "flex";
@@ -1606,14 +1814,6 @@
       row.className = "loot-row";
       row.innerHTML = buildLootRowHtml(part, combo, job, qty, recipient, false);
       row.querySelector(".btn-icon-del").onclick = function() {
-        if (area.children.length <= 1) {
-          row.querySelector(".loot-part").value = "頭";
-          row.querySelector(".loot-combo").value = "黃昏";
-          row.querySelector(".loot-job").value = "";
-          row.querySelector(".loot-qty").value = 1;
-          row.querySelector(".loot-recipient").value = "";
-          return;
-        }
         row.remove();
       };
       area.appendChild(row);
@@ -1770,7 +1970,6 @@
       return `<table class="matrix-table"><thead><tr>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
     }
 
-    // 时刻同步的全量掉落总表
     function renderLiveTotalMatrix() {
       const el = document.getElementById("liveTotalMatrixArea");
       if (!el) return;
@@ -1897,9 +2096,7 @@
       hintEl.innerHTML = `针对 <strong>${escapeHtml(normalizeAttr(item.combo) || "黃昏")}</strong>${item.job ? `・<strong>${escapeHtml(item.job)}</strong>` : ""}・<strong>${escapeHtml(item.part)}部</strong> 顺位参考：` + topList.join(" ＞ ");
     }
 
-    // 計算每位玩家各屬性拿了哪些部位，以及套裝達成率（聖騎 6 部位、其餘 5 部位）
     function renderDistributeTab(panelEl) {
-      // recipient -> attr -> Set(parts) + totalQty
       const playerAttrMap = {};
 
       Object.values(computedVault).forEach(v => {
@@ -1927,11 +2124,9 @@
         const prof = appData.memberProfiles[name] || { job: "", pref: "" };
         const job = mapJobName(prof.job);
         const pref = getPrimaryPref(prof);
-        // 聖騎 6 部位，其餘 5 部位
         const denom = job === "聖騎" ? 6 : 5;
         const attrEntries = Object.entries(playerAttrMap[name]);
 
-        // 主攻屬性排前面
         attrEntries.sort(([a], [b]) => {
           if (a === pref) return -1;
           if (b === pref) return 1;
@@ -2095,9 +2290,66 @@
       `;
     }
 
+    function selectVaultByKey(key) {
+      const select = document.getElementById("vaultItemSelect");
+      if (!select) return;
+      const optionExists = Array.from(select.options).some(opt => opt.value === key);
+      if (optionExists) {
+        select.value = key;
+        renderVaultJobBoard();
+        renderVaultCandidates();
+      }
+    }
+
+    // 屬性分頁 + 六職業橫列徽章顯示
+    function renderVaultJobBoard() {
+      const area = document.getElementById("vaultJobBoardArea");
+      if (!area) return;
+
+      const rows = [...VALID_JOBS, "不限"];
+      const byJob = {};
+      rows.forEach(r => { byJob[r] = []; });
+
+      getSortedVaultEntries(computedVault).forEach(([key, v]) => {
+        const rem = v.remaining || 0;
+        if (rem <= 0) return;
+        const attrKey = normalizeAttr(v.combo) || "黃昏";
+        if (attrKey !== activeVaultAttrTab) return;
+        const jobKey = mapJobName(v.job) || "不限";
+        const targetRow = byJob[jobKey] ? jobKey : "不限";
+        byJob[targetRow].push({
+          key,
+          part: normalizePart(v.part),
+          rem
+        });
+      });
+
+      const activeRows = rows.filter(r => byJob[r].length > 0);
+      if (activeRows.length === 0) {
+        area.innerHTML = `<div class="empty" style="padding:12px 0;">「${escapeHtml(activeVaultAttrTab)}」属性目前无剩馀库存</div>`;
+        return;
+      }
+
+      const currentSelectedKey = document.getElementById("vaultItemSelect")?.value || "";
+
+      area.innerHTML = activeRows.map(jobLabel => {
+        const chipsHtml = byJob[jobLabel].map(it => {
+          const isSel = it.key === currentSelectedKey ? "selected-chip" : "";
+          const labelTxt = it.rem > 1 ? `${it.part}部 ×${it.rem}` : `${it.part}部`;
+          return `<button type="button" class="vault-part-chip ${isSel}" onclick="selectVaultByKey('${escapeAttr(it.key)}')">${escapeHtml(labelTxt)}</button>`;
+        }).join("");
+
+        return `
+          <div class="vault-job-line">
+            <div class="vault-job-label">${escapeHtml(jobLabel)}</div>
+            <div class="vault-part-chips">${chipsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderVault() {
       const entries = getSortedVaultEntries(computedVault);
-      const tbody = document.getElementById("vaultInventoryTable");
       const select = document.getElementById("vaultItemSelect");
 
       const availableItems = entries.filter(([, v]) => (v.remaining || 0) > 0);
@@ -2113,41 +2365,7 @@
         select.value = prevVal;
       }
 
-      tbody.innerHTML = entries.length
-        ? entries.map(([, v]) => {
-            const rem = v.remaining || 0;
-            const total = v.totalQty || rem;
-            const attrLabel = normalizeAttr(v.combo) || "黃昏";
-            const subParts = [];
-            if (v.job) subParts.push(v.job);
-            subParts.push(`${v.part}部`);
-
-            const distCount = (v.distributed || []).reduce((s, d) => s + d.qty, 0);
-            const holdCount = (v.held || []).reduce((s, h) => s + h.qty, 0);
-            const tradeCount = (v.traded || []).reduce((s, t) => s + t.qty, 0);
-            const statusSummary = [];
-            if (distCount > 0) statusSummary.push(`领走 ${distCount}`);
-            if (holdCount > 0) statusSummary.push(`保留 ${holdCount}`);
-            if (tradeCount > 0) statusSummary.push(`换卖 ${tradeCount}`);
-
-            return `
-              <tr>
-                <td>
-                  <div style="font-size:14px; font-weight:bold; color:#f8fafc;">${escapeHtml(attrLabel)}</div>
-                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${escapeHtml(subParts.join(" ・ "))}</div>
-                </td>
-                <td>
-                  <span class="${rem > 0 ? "badge-gold" : "badge"}">剩 ${rem} 件</span>
-                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">累计共 ${total} 件</div>
-                </td>
-                <td style="font-size:12px; color:#cbd5e1;">
-                  ${statusSummary.length ? escapeHtml(statusSummary.join("・")) + "（详见下方分页）" : `<span style="color:#64748b;">待处理</span>`}
-                </td>
-              </tr>
-            `;
-          }).join("")
-        : `<tr><td colspan="3" class="empty">法柜目前没有掉落物品</td></tr>`;
-
+      renderVaultJobBoard();
       renderVaultCandidates();
       renderVaultTabPanel();
     }
@@ -2243,6 +2461,8 @@
           }).join("")
         : `<div class="empty">尚无常用玩家名单</div>`;
 
+      renderJobAnalysis();
+
       const checkArea = document.getElementById("checkMembersArea");
       const disabledAttr = isAdminUnlocked ? "" : "disabled";
       checkArea.innerHTML = appData.roster.length
@@ -2320,6 +2540,8 @@
     window.updateMemberJob = updateMemberJob;
     window.updateMemberPref = updateMemberPref;
     window.removeMember = removeMember;
+    window.toggleJobAnalysis = toggleJobAnalysis;
+    window.selectAnalysisJob = selectAnalysisJob;
     window.toggleAllParticipants = toggleAllParticipants;
     window.quickAddPart = quickAddPart;
     window.addLootRow = addLootRow;
@@ -2331,6 +2553,8 @@
     window.addEditLootRow = addEditLootRow;
     window.saveEditedRaid = saveEditedRaid;
     window.distributeFromVault = distributeFromVault;
+    window.selectVaultByKey = selectVaultByKey;
+    window.switchVaultAttrTab = switchVaultAttrTab;
     window.renderVaultCandidates = renderVaultCandidates;
     window.onVaultActionChange = onVaultActionChange;
     window.switchVaultTab = switchVaultTab;
