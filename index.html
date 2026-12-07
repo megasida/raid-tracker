@@ -52,6 +52,20 @@
       cursor: not-allowed;
     }
 
+    .notice-banner {
+      background: #162336;
+      border: 1px solid #2d4c75;
+      border-left: 4px solid #38bdf8;
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+    .notice-banner strong { color: #7dd3fc; }
+    .notice-mail { color: #6ee7b7; font-weight: bold; }
+
     .status-bar, .filter-bar {
       display: flex;
       align-items: center;
@@ -673,7 +687,7 @@
       margin: 2px 4px 2px 0;
     }
     .empty { color: #64748b; text-align: center; padding: 14px 0; font-size: 13px; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -688,6 +702,11 @@
         <button class="btn-sub admin-only" onclick="clearAllData()">🗑️ 清空全部资料</button>
         <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" onchange="handleImportFile(event)" />
       </div>
+    </div>
+
+    <div class="notice-banner">
+      <div>请各位大大每组帮忙将打到的统一截图，需要<strong>成员、场次、掉落物(直接开)</strong></div>
+      <div>将打到的寄给 <span class="notice-mail">生命：LifeSaver &nbsp;/ &nbsp;其他：灭龙叔叔</span></div>
     </div>
 
     <div class="status-bar">
