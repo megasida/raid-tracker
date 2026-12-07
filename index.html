@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>副本掉落与出勤统计（云端同步版・属性法柜）</title>
+  <title>副本掉落与出勤统计（云端同步版・月结算・属性法柜）</title>
   <style>
     * { box-sizing: border-box; font-family: "Microsoft JhengHei", sans-serif; }
     body {
@@ -338,7 +338,7 @@
     }
     .att-bar-row {
       display: grid;
-      grid-template-columns: 96px 1fr 78px;
+      grid-template-columns: 96px 1fr 104px;
       align-items: center;
       gap: 8px;
       font-size: 12px;
@@ -375,7 +375,7 @@
 
     .vault-box {
       display: grid;
-      grid-template-columns: 1.2fr 68px 106px 1.1fr auto;
+      grid-template-columns: 1.45fr 68px 1.2fr auto;
       gap: 6px;
       align-items: center;
       background: #171b26;
@@ -554,47 +554,11 @@
       background: #171b26;
     }
     .scroll-panel-lg {
-      max-height: 220px;
+      max-height: 280px;
       overflow-y: auto;
       border: 1px solid #293144;
       border-radius: 8px;
       background: #171b26;
-    }
-
-    .summary-log-box {
-      margin-top: 10px;
-      border: 1px solid #2b354b;
-      border-radius: 8px;
-      background: #151a25;
-      padding: 8px 10px;
-    }
-    .summary-log-head {
-      font-size: 12px;
-      font-weight: bold;
-      color: #93c5fd;
-      margin-bottom: 6px;
-    }
-    #vaultInfoLogArea {
-      max-height: 150px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-    .summary-log-card {
-      background: #1b2232;
-      border: 1px solid #2c3852;
-      border-radius: 6px;
-      padding: 6px 9px;
-      margin-bottom: 6px;
-      font-size: 12px;
-    }
-    .summary-log-card:last-child { margin-bottom: 0; }
-    .summary-log-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 3px;
     }
     .summary-log-date {
       color: #94a3b8;
@@ -698,26 +662,6 @@
       font-size: 11px;
       margin: 2px 4px 2px 0;
     }
-    .hold-tag {
-      display: inline-block;
-      background: #281e3b;
-      border: 1px solid #593f8c;
-      color: #ddd6fe;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 11px;
-      margin: 2px 4px 2px 0;
-    }
-    .trade-tag {
-      display: inline-block;
-      background: #332216;
-      border: 1px solid #7c4a21;
-      color: #fdba74;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 11px;
-      margin: 2px 4px 2px 0;
-    }
     .dist-tag {
       display: inline-block;
       background: #103326;
@@ -735,7 +679,7 @@
 <body>
   <div class="container">
     <div class="toolbar">
-      <h1>⚔️ 副本掉落与出勤统计（云端同步版・属性法柜）</h1>
+      <h1>⚔️ 副本掉落与出勤统计（云端同步版・月结算・属性法柜）</h1>
       <div class="row">
         <button class="btn-sub" onclick="copyReport()">📋 复制文字战报</button>
         <button class="btn-sub" onclick="exportBackup()">⬇️ 导出备份档</button>
@@ -761,18 +705,19 @@
 
     <div class="filter-bar">
       <div class="filter-group">
-        <label for="weekAnchorDate">📅 统计周次（周一～周日）：</label>
-        <input type="date" id="weekAnchorDate" onchange="onFilterChange()" />
-        <button class="btn-sub btn-sm" onclick="setThisWeek()">本周</button>
-        <button class="btn-sub btn-sm" onclick="shiftWeek(-7)">上一周</button>
-        <button class="btn-sub btn-sm" onclick="shiftWeek(7)">下一周</button>
+        <label for="monthAnchorInput">📅 月结算月份：</label>
+        <input type="month" id="monthAnchorInput" onchange="onFilterChange()" />
+        <button class="btn-sub btn-sm" onclick="setThisMonth()">本月</button>
+        <button class="btn-sub btn-sm" onclick="shiftMonth(-1)">上个月</button>
+        <button class="btn-sub btn-sm" onclick="shiftMonth(1)">下个月</button>
       </div>
       <div class="filter-group">
         <label for="dungeonFilter">🎯 副本：</label>
         <select id="dungeonFilter" onchange="onFilterChange()">
           <option value="__ALL__">全部副本</option>
         </select>
-        <span class="badge" id="weekRangeBadge">计算区间</span>
+        <span class="badge" id="monthRangeBadge">月份区间</span>
+        <span class="badge" id="monthSessionsBadge" style="background:#103326; color:#6ee7b7;">本月共 0 场</span>
       </div>
     </div>
 
@@ -821,7 +766,7 @@
         </div>
 
         <div class="card">
-          <h2>2. 批次／单场纪录登錄（出勤预设不勾选）</h2>
+          <h2>2. 批次／单场纪录登录（出勤预设不勾选）</h2>
           <div class="row">
             <div style="flex:1; min-width:140px;">
               <label>日期</label>
@@ -833,7 +778,7 @@
             </div>
           </div>
 
-          <label>副本或批次说明（中途有人進出请拆成两笔）</label>
+          <label>副本或批次说明（中途有人进出请拆成两笔）</label>
           <input type="text" id="dungeonName" class="admin-only" list="dungeonSuggestions" autocomplete="off" placeholder="例如：12人场 / 24人场 / 今日批次 3 场" />
           <datalist id="dungeonSuggestions"></datalist>
 
@@ -904,7 +849,7 @@
         <div class="card">
           <h2>🗓️ 出勤行事历（亮色有场次・移入看总场次）</h2>
           <div class="row" style="justify-content: space-between; margin-bottom: 4px;">
-            <input type="month" id="calMonthInput" style="width:auto; padding:3px 7px; font-size:12px;" onchange="renderCalendar()" />
+            <input type="month" id="calMonthInput" style="width:auto; padding:3px 7px; font-size:12px;" onchange="syncMonthFromCalendar()" />
             <span id="selectedDayLabel" style="font-size:12px; color:#7dd3fc;">尚未点选特定日期</span>
           </div>
           <div class="cal-grid" id="calendarGrid"></div>
@@ -917,14 +862,14 @@
           <h2>📌 分装懒人摘要</h2>
           <div id="quickSummaryBox" class="summary-box">载入统计中...</div>
 
-          <h2>📊 玩家出勤统计图表（<span id="weekScopeLabel">本周</span>：<span id="totalRaidsCount">0</span> 场・移入看详情）</h2>
+          <h2>📊 玩家出勤统计图表（<span id="monthScopeLabel">本月</span>・共 <span id="totalRaidsCount">0</span> 场・参与场数/总场次）</h2>
           <div class="scroll-panel">
             <div id="attendanceChartArea" class="att-chart-list"></div>
           </div>
         </div>
 
         <div class="card">
-          <h2>🗄️ 道具法柜（属性分页・职业部位徽章・領走／保留／換賣分頁）</h2>
+          <h2>🗄️ 道具法柜（属性分页・职业部位徽章・分装纪录）</h2>
           <div id="spotlightBox" class="spotlight-box">
             <div class="spotlight-title">⚡ 主动扫描：明显优先人选提示</div>
             <div id="spotlightList">目前法柜无待分配库存。</div>
@@ -941,27 +886,20 @@
           <div class="vault-box">
             <select id="vaultItemSelect" class="admin-only" onchange="renderVaultCandidates()"></select>
             <input type="number" id="vaultDistributeQty" class="admin-only" min="1" value="1" title="数量" />
-            <select id="vaultActionType" class="admin-only" onchange="onVaultActionChange()">
-              <option value="distribute">分给玩家</option>
-              <option value="hold">跨週保留</option>
-              <option value="trade">冷門卖／换</option>
-            </select>
-            <input type="text" id="vaultRecipientInput" class="admin-only" list="recipientSuggestions" autocomplete="off" placeholder="玩家名称" />
-            <button type="button" class="btn-ok btn-sm admin-only" onclick="distributeFromVault()">确认处理</button>
+            <input type="text" id="vaultRecipientInput" class="admin-only" list="recipientSuggestions" autocomplete="off" placeholder="分给玩家名称" />
+            <button type="button" class="btn-ok btn-sm admin-only" onclick="distributeFromVault()">确认分给玩家</button>
           </div>
           <div id="vaultCandidateHint" style="margin-top:8px; font-size:12px; color:#94a3b8;">点选上方部位徽章或下拉选单可查看顺位参考；修改或删除场次时，法柜库存会自动重新计算。</div>
 
           <div class="vault-tabs-bar">
             <button type="button" id="tabBtn-distribute" class="vault-tab-btn active" onclick="switchVaultTab('distribute')">🎁 领走达成率</button>
-            <button type="button" id="tabBtn-hold" class="vault-tab-btn" onclick="switchVaultTab('hold')">📌 跨週保留</button>
-            <button type="button" id="tabBtn-trade" class="vault-tab-btn" onclick="switchVaultTab('trade')">🔄 冷門换卖</button>
             <button type="button" id="tabBtn-records" class="vault-tab-btn" style="margin-left:auto;" onclick="switchVaultTab('records')">📜 全部分装记录</button>
           </div>
           <div id="vaultTabPanelArea" class="vault-tab-panel"></div>
         </div>
 
         <div class="card">
-          <h2>📜 本周场次纪录明細（支援就地修正・删除自动回滚）</h2>
+          <h2>📜 本月场次纪录明细（支援就地修正・删除自动回滚）</h2>
           <div class="scroll-panel-lg">
             <table>
               <thead>
@@ -973,11 +911,6 @@
               </thead>
               <tbody id="raidHistoryTable"></tbody>
             </table>
-          </div>
-
-          <div class="summary-log-box">
-            <div class="summary-log-head">🗒️ 法柜处理信息日志（按日统整・分装／保留／换卖）</div>
-            <div id="vaultInfoLogArea"></div>
           </div>
         </div>
       </div>
@@ -1193,31 +1126,48 @@
       return `${y}-${m}-${day}`;
     }
 
-    function parseDateStr(str) {
-      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
-      const [y, m, d] = str.split("-").map(Number);
-      return new Date(y, m - 1, d);
+    function toLocalMonthStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
     }
 
-    function getWeekBounds(anchorStr) {
-      const base = parseDateStr(anchorStr) || new Date();
-      const dayOfWeek = base.getDay();
-      const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-      const start = new Date(base.getFullYear(), base.getMonth(), base.getDate() + diffToMon);
-      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
-      return { startStr: toLocalDateStr(start), endStr: toLocalDateStr(end) };
+    function getMonthBounds(monthStr) {
+      const fallback = toLocalMonthStr(new Date());
+      const valid = /^\d{4}-\d{2}$/.test(monthStr || "") ? monthStr : fallback;
+      const [y, m] = valid.split("-").map(Number);
+      const start = new Date(y, m - 1, 1);
+      const end = new Date(y, m, 0);
+      return {
+        monthStr: valid,
+        startStr: toLocalDateStr(start),
+        endStr: toLocalDateStr(end)
+      };
     }
 
-    function setThisWeek() {
-      document.getElementById("weekAnchorDate").value = toLocalDateStr(new Date());
+    function setThisMonth() {
+      const nowMonth = toLocalMonthStr(new Date());
+      document.getElementById("monthAnchorInput").value = nowMonth;
+      document.getElementById("calMonthInput").value = nowMonth;
       renderAll();
     }
 
-    function shiftWeek(deltaDays) {
-      const cur = parseDateStr(document.getElementById("weekAnchorDate").value) || new Date();
-      cur.setDate(cur.getDate() + deltaDays);
-      document.getElementById("weekAnchorDate").value = toLocalDateStr(cur);
+    function shiftMonth(deltaMonths) {
+      const curStr = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
+      const [y, m] = curStr.split("-").map(Number);
+      const shifted = new Date(y, (m - 1) + deltaMonths, 1);
+      const nextMonth = toLocalMonthStr(shifted);
+      document.getElementById("monthAnchorInput").value = nextMonth;
+      document.getElementById("calMonthInput").value = nextMonth;
       renderAll();
+    }
+
+    function syncMonthFromCalendar() {
+      const calVal = document.getElementById("calMonthInput").value;
+      if (calVal) {
+        document.getElementById("monthAnchorInput").value = calVal;
+        renderAll();
+      }
     }
 
     function setSyncStatus(type, pillText, hintText) {
@@ -1265,14 +1215,16 @@
 
     function normalizeManualActions(rawActions, legacyVault) {
       if (Array.isArray(rawActions)) {
-        return rawActions.filter(a => a && a.key && Number(a.qty) > 0).map(a => ({
-          id: a.id || Date.now() + Math.random(),
-          key: a.key,
-          type: a.type || "distribute",
-          target: a.target || "",
-          qty: Number(a.qty),
-          date: a.date || toLocalDateStr(new Date())
-        }));
+        return rawActions
+          .filter(a => a && a.key && Number(a.qty) > 0 && a.type !== "hold")
+          .map(a => ({
+            id: a.id || Date.now() + Math.random(),
+            key: a.key,
+            type: "distribute",
+            target: a.target || "",
+            qty: Number(a.qty),
+            date: a.date || toLocalDateStr(new Date())
+          }));
       }
       const migrated = [];
       if (legacyVault && typeof legacyVault === "object") {
@@ -1313,9 +1265,7 @@
             job: safeJob,
             totalQty: 0,
             remaining: 0,
-            distributed: [],
-            held: [],
-            traded: []
+            distributed: []
           };
         }
         return vaultMap[key];
@@ -1338,27 +1288,16 @@
       });
 
       appData.manualActions.forEach(act => {
+        if (act.type === "hold") return;
         const parts = String(act.key || "").split("__");
         const entry = ensureEntry(parts[0], parts[1], parts[2] === "不限职业" ? "" : parts[2], act.key);
         const qty = Math.min(Number(act.qty) || 0, entry.remaining);
         if (qty <= 0) return;
         entry.remaining -= qty;
-        if (act.type === "hold") {
-          const note = act.target || "跨週保留";
-          const found = entry.held.find(h => h.note === note);
-          if (found) found.qty += qty;
-          else entry.held.push({ note, qty });
-        } else if (act.type === "trade") {
-          const note = act.target || "賣／換";
-          const found = entry.traded.find(t => t.note === note);
-          if (found) found.qty += qty;
-          else entry.traded.push({ note, qty });
-        } else {
-          const who = act.target || "未填對象";
-          const found = entry.distributed.find(d => d.recipient === who);
-          if (found) found.qty += qty;
-          else entry.distributed.push({ recipient: who, qty, date: act.date || "" });
-        }
+        const who = act.target || "未填对象";
+        const found = entry.distributed.find(d => d.recipient === who);
+        if (found) found.qty += qty;
+        else entry.distributed.push({ recipient: who, qty, date: act.date || "" });
       });
 
       computedVault = vaultMap;
@@ -1490,18 +1429,6 @@
       });
     }
 
-    function onVaultActionChange() {
-      const type = document.getElementById("vaultActionType").value;
-      const input = document.getElementById("vaultRecipientInput");
-      if (type === "hold") {
-        input.placeholder = "保留备注(可留空)";
-      } else if (type === "trade") {
-        input.placeholder = "换／卖去向(例如丢商城)";
-      } else {
-        input.placeholder = "玩家名称";
-      }
-    }
-
     function switchVaultAttrTab(attr) {
       activeVaultAttrTab = attr;
       VAULT_ATTR_TABS.forEach(a => {
@@ -1512,10 +1439,10 @@
     }
 
     function switchVaultTab(tab) {
-      activeVaultTab = tab;
-      ["distribute", "hold", "trade", "records"].forEach(t => {
+      activeVaultTab = tab === "records" ? "records" : "distribute";
+      ["distribute", "records"].forEach(t => {
         const btn = document.getElementById(`tabBtn-${t}`);
-        if (btn) btn.classList.toggle("active", t === tab);
+        if (btn) btn.classList.toggle("active", t === activeVaultTab);
       });
       renderVaultTabPanel();
     }
@@ -1601,7 +1528,7 @@
     function exportBackup() {
       const payload = {
         app: "simple_raid_tracker_cloud",
-        version: 25,
+        version: 28,
         exportedAt: new Date().toISOString(),
         data: { ...appData, vault: computedVault }
       };
@@ -1655,25 +1582,20 @@
 
     function onFilterChange() {
       selectedDungeon = document.getElementById("dungeonFilter").value;
+      const mVal = document.getElementById("monthAnchorInput").value;
+      if (mVal) {
+        document.getElementById("calMonthInput").value = mVal;
+      }
       renderAll();
     }
 
-    function getWeeklyFilteredRaids() {
-      const anchor = document.getElementById("weekAnchorDate").value || toLocalDateStr(new Date());
-      const { startStr, endStr } = getWeekBounds(anchor);
+    function getMonthlyFilteredRaids() {
+      const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
+      const { startStr, endStr } = getMonthBounds(anchorMonth);
       return appData.raids.filter(r => {
-        const inWeek = r.date >= startStr && r.date <= endStr;
+        const inMonth = r.date >= startStr && r.date <= endStr;
         const matchDungeon = selectedDungeon === ALL_DUNGEONS || r.dungeon === selectedDungeon;
-        return inWeek && matchDungeon;
-      });
-    }
-
-    function getWeeklyManualActions() {
-      const anchor = document.getElementById("weekAnchorDate").value || toLocalDateStr(new Date());
-      const { startStr, endStr } = getWeekBounds(anchor);
-      return (appData.manualActions || []).filter(act => {
-        if (!act.date) return true;
-        return act.date >= startStr && act.date <= endStr;
+        return inMonth && matchDungeon;
       });
     }
 
@@ -1691,7 +1613,7 @@
         });
       });
       appData.manualActions.forEach(a => {
-        if (a.type === "distribute" && a.target) recipientSet.add(a.target);
+        if (a.target) recipientSet.add(a.target);
       });
       document.getElementById("recipientSuggestions").innerHTML = Array.from(recipientSet)
         .map(name => `<option value="${escapeAttr(name)}"></option>`)
@@ -2051,7 +1973,6 @@
       if (!requireAdmin()) return;
       const key = document.getElementById("vaultItemSelect").value;
       const qty = parseInt(document.getElementById("vaultDistributeQty").value, 10);
-      const actionType = document.getElementById("vaultActionType").value;
       const target = document.getElementById("vaultRecipientInput").value.trim();
 
       if (!key || !computedVault[key]) {
@@ -2059,23 +1980,23 @@
         return;
       }
       if (!Number.isFinite(qty) || qty <= 0 || qty > computedVault[key].remaining) {
-        alert("数量不可超过法柜剩馀库存！");
+        alert("数量不可超过法柜剩余库存！");
         return;
       }
-      if (actionType === "distribute" && !target) {
+      if (!target) {
         alert("请填写或选择要分给哪位玩家！");
         return;
       }
 
-      const anchorDate = document.getElementById("weekAnchorDate").value || toLocalDateStr(new Date());
-      const { startStr, endStr } = getWeekBounds(anchorDate);
+      const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
+      const { startStr, endStr } = getMonthBounds(anchorMonth);
       const todayStr = toLocalDateStr(new Date());
       const actionDate = (todayStr >= startStr && todayStr <= endStr) ? todayStr : startStr;
 
       appData.manualActions.unshift({
         id: Date.now(),
         key,
-        type: actionType,
+        type: "distribute",
         target,
         qty,
         date: actionDate
@@ -2097,93 +2018,60 @@
 
     function formatManualActionSummary(act) {
       const itemLabel = formatVaultKeyLabel(act.key);
-      if (act.type === "hold") {
-        return `跨週保留：${itemLabel} ×${act.qty}${act.target ? `（${act.target}）` : ""}`;
-      }
-      if (act.type === "trade") {
-        return `冷門换卖：${itemLabel} ×${act.qty}${act.target ? `（${act.target}）` : ""}`;
-      }
       return `分给 ${act.target || "未填"}：${itemLabel} ×${act.qty}`;
     }
 
-    function renderVaultInfoLog() {
-      const area = document.getElementById("vaultInfoLogArea");
-      if (!area) return;
-      const weekActions = getWeeklyManualActions();
-      if (!weekActions.length) {
-        area.innerHTML = `<div class="empty" style="padding:6px 0;">本周尚无分装／保留／换卖日志</div>`;
-        return;
-      }
+    function renderAllRecordsTab(panelEl) {
+      const combined = [];
 
-      const grouped = new Map();
-      weekActions.forEach(act => {
-        const d = act.date || "";
-        const type = act.type || "distribute";
-        const target = (act.target || "").trim();
-        const { part, attr, job } = parseVaultKey(act.key);
-        const groupKey = `${d}__${type}__${target}__${attr}__${job}`;
-
-        if (!grouped.has(groupKey)) {
-          grouped.set(groupKey, {
-            date: d,
-            type,
-            target,
-            attr,
-            job,
-            parts: [],
-            entryCount: 0,
-            totalQty: 0
-          });
-        }
-        const g = grouped.get(groupKey);
-        g.parts.push(part);
-        g.entryCount += 1;
-        g.totalQty += Number(act.qty) || 1;
+      (appData.manualActions || []).forEach(act => {
+        if (act.type === "hold") return;
+        combined.push({
+          sortDate: act.date || "",
+          dateText: act.date || "",
+          summaryText: formatManualActionSummary(act),
+          undoId: act.id,
+          sourceLabel: "法柜处理"
+        });
       });
 
-      area.innerHTML = Array.from(grouped.values()).map(g => {
-        const cls = g.type === "hold" ? "hold-tag" : g.type === "trade" ? "trade-tag" : "dist-tag";
-        const attrJobTxt = `${g.attr}${g.job ? "・" + g.job : ""}`;
-        const partsTxt = g.parts.join("、");
-        const countTxt = `共 ${g.entryCount} 项`;
+      (appData.raids || []).forEach(r => {
+        (r.loots || []).forEach(item => {
+          const who = (item.recipient || "").trim();
+          if (!who) return;
+          const attr = normalizeAttr(item.combo) || "黃昏";
+          const job = mapJobName(item.job);
+          const part = normalizePart(item.part || item.name);
+          const qty = Number(item.qty) > 0 ? Number(item.qty) : 1;
+          combined.push({
+            sortDate: r.date || "",
+            dateText: r.date || "",
+            summaryText: `分给 ${who}：${attr}${job ? "・" + job : ""}・${part}部 ×${qty}（${r.dungeon || "场次"}）`,
+            undoId: null,
+            sourceLabel: "场次直分"
+          });
+        });
+      });
 
-        let titleTxt = "";
-        if (g.type === "hold") {
-          titleTxt = `跨週保留${g.target ? "（" + g.target + "）" : ""} [${attrJobTxt}]：${partsTxt}（${countTxt}）`;
-        } else if (g.type === "trade") {
-          titleTxt = `冷門换卖${g.target ? "（" + g.target + "）" : ""} [${attrJobTxt}]：${partsTxt}（${countTxt}）`;
-        } else {
-          titleTxt = `分给 ${g.target || "未填"} [${attrJobTxt}]：${partsTxt}（${countTxt}）`;
-        }
+      combined.sort((a, b) => (b.sortDate || "").localeCompare(a.sortDate || ""));
 
-        return `
-          <div class="summary-log-card">
-            <div class="summary-log-top">
-              <span class="summary-log-date">${escapeHtml(g.date)}</span>
-              <span style="font-size:11px; color:#94a3b8;">累计 ${g.totalQty} 件</span>
-            </div>
-            <span class="${cls}" style="margin:0;">${escapeHtml(titleTxt)}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderAllRecordsTab(panelEl) {
-      const actions = appData.manualActions || [];
-      if (!actions.length) {
-        panelEl.innerHTML = `<div class="empty">目前尚无任何分装／保留／换卖记录</div>`;
+      if (!combined.length) {
+        panelEl.innerHTML = `<div class="empty">目前尚无任何分装记录</div>`;
         return;
       }
+
       const disabledAttr = isAdminUnlocked ? "" : "disabled";
-      panelEl.innerHTML = actions.map(act => {
-        const cls = act.type === "hold" ? "hold-tag" : act.type === "trade" ? "trade-tag" : "dist-tag";
+      panelEl.innerHTML = combined.map(row => {
+        const rightAction = row.undoId !== null
+          ? `<button type="button" class="btn-undo" ${disabledAttr} onclick="undoManualAction('${escapeAttr(String(row.undoId))}')">↩ 撤回</button>`
+          : `<span style="font-size:11px; color:#94a3b8;">${escapeHtml(row.sourceLabel)}</span>`;
         return `
           <div class="action-log-item">
             <div>
-              <span class="summary-log-date" style="margin-right:6px;">${escapeHtml(act.date || "")}</span>
-              <span class="${cls}" style="margin:0;">${escapeHtml(formatManualActionSummary(act))}</span>
+              <span class="summary-log-date" style="margin-right:6px;">${escapeHtml(row.dateText)}</span>
+              <span class="dist-tag" style="margin:0;">${escapeHtml(row.summaryText)}</span>
             </div>
-            <button type="button" class="btn-undo" ${disabledAttr} onclick="undoManualAction('${escapeAttr(String(act.id))}')">↩ 撤回</button>
+            ${rightAction}
           </div>
         `;
       }).join("");
@@ -2191,7 +2079,7 @@
 
     async function resetLootOnly() {
       if (!requireAdmin()) return;
-      if (!confirm("确定要「只重置掉落物品」吗？\n\n・会清空道具法柜、分装／保留／换卖纪录与各场次掉落明细\n・会完整保留成员名单、职业／主攻属性与副本出勤场次")) return;
+      if (!confirm("确定要「只重置掉落物品」吗？\n\n・会清空道具法柜、分装纪录与各场次掉落明细\n・会完整保留成员名单、职业／主攻属性与副本出勤场次")) return;
       appData.manualActions = [];
       appData.raids = appData.raids.map(r => ({
         ...r,
@@ -2280,7 +2168,7 @@
       el.innerHTML = buildLootMatrixHtml(allLoots, "目前尚无任何掉落纪录");
     }
 
-    function getWeeklyAttendance(raids) {
+    function getMonthlyAttendance(raids) {
       const map = {};
       appData.roster.forEach(name => { map[name] = 0; });
       let totalCheckins = 0;
@@ -2306,9 +2194,9 @@
       return { list, totalCheckins, totalRaidSessions };
     }
 
-    function rankCandidatesForItem(item, weeklyRaids) {
+    function rankCandidatesForItem(item, monthlyRaids) {
       const targetAttr = normalizeAttr(item.combo) || "黃昏";
-      const { list: attList } = getWeeklyAttendance(weeklyRaids);
+      const { list: attList } = getMonthlyAttendance(monthlyRaids);
       const countMap = Object.fromEntries(attList.map(x => [x.name, x.count]));
       const shareMap = Object.fromEntries(attList.map(x => [x.name, x.sharePct]));
 
@@ -2317,14 +2205,14 @@
         const pref = getPrimaryPref(prof);
         const prefMatch = pref === targetAttr;
         const jobMatch = !item.job || prof.job === item.job;
-        const wkCount = countMap[name] || 0;
-        const wkShare = shareMap[name] || "0.0";
-        const score = (jobMatch && prefMatch ? 1000 : 0) + (prefMatch ? 200 : 0) + (jobMatch ? 50 : 0) + wkCount;
-        return { name, job: prof.job, pref, jobMatch, prefMatch, wkCount, wkShare, score };
-      }).sort((a, b) => b.score - a.score || b.wkCount - a.wkCount);
+        const moCount = countMap[name] || 0;
+        const moShare = shareMap[name] || "0.0";
+        const score = (jobMatch && prefMatch ? 1000 : 0) + (prefMatch ? 200 : 0) + (jobMatch ? 50 : 0) + moCount;
+        return { name, job: prof.job, pref, jobMatch, prefMatch, moCount, moShare, score };
+      }).sort((a, b) => b.score - a.score || b.moCount - a.moCount);
     }
 
-    function renderSpotlightAndSummary(weeklyRaids, totalSessions) {
+    function renderSpotlightAndSummary(monthlyRaids, totalSessions) {
       const spotlightEl = document.getElementById("spotlightList");
       const summaryEl = document.getElementById("quickSummaryBox");
       const entries = getSortedVaultEntries(computedVault);
@@ -2332,22 +2220,22 @@
 
       const picks = [];
       available.forEach(([, item]) => {
-        const ranked = rankCandidatesForItem(item, weeklyRaids);
+        const ranked = rankCandidatesForItem(item, monthlyRaids);
         if (ranked.length === 0) return;
         const top1 = ranked[0];
         const top2 = ranked[1];
         const isDualMatch = top1.jobMatch && top1.prefMatch;
         const secondAlsoDual = top2 && top2.jobMatch && top2.prefMatch;
         const clearlyAhead = (isDualMatch && !secondAlsoDual) ||
-          (top1.score >= 200 && (!top2 || top1.score - top2.score >= 50 || top1.wkCount > top2.wkCount));
+          (top1.score >= 200 && (!top2 || top1.score - top2.score >= 50 || top1.moCount > top2.moCount));
 
-        if (clearlyAhead && top1.wkCount > 0) {
+        if (clearlyAhead && top1.moCount > 0) {
           picks.push({
             label: `${normalizeAttr(item.combo) || "黃昏"}${item.job ? "・" + item.job : ""}・${item.part}部(剩${item.remaining})`,
             winner: top1.name,
             reason: isDualMatch
-              ? `主攻＋职业皆合，本周${top1.wkCount}场/份额${top1.wkShare}%`
-              : `顺位领先，本周${top1.wkCount}场/份额${top1.wkShare}%`
+              ? `主攻＋职业皆合，本月参与 ${top1.moCount}/${totalSessions} 场（份额${top1.moShare}%）`
+              : `顺位领先，本月参与 ${top1.moCount}/${totalSessions} 场（份额${top1.moShare}%）`
           });
         }
       });
@@ -2358,18 +2246,18 @@
         ).join("");
       } else {
         spotlightEl.innerHTML = available.length > 0
-          ? `<div style="color:#cbd5e1;">目前有 ${available.length} 种库存，多位成员条件相近或尚未设定意向，建议依出勤与近期领装状况协调。</div>`
+          ? `<div style="color:#cbd5e1;">目前有 ${available.length} 种库存，多位成员条件相近或尚未设定意向，建议依本月参与场数与近期领装状况协调。</div>`
           : `<div style="color:#94a3b8;">目前法柜没有待分配库存。</div>`;
       }
 
-      const { list: attList } = getWeeklyAttendance(weeklyRaids);
-      const topAttendee = attList[0] && attList[0].count > 0 ? `${attList[0].name}（${attList[0].count}场）` : "暂无出勤";
+      const { list: attList } = getMonthlyAttendance(monthlyRaids);
+      const topAttendee = attList[0] && attList[0].count > 0 ? `${attList[0].name}（参与 ${attList[0].count}/${totalSessions} 场）` : "暂无出勤";
       const pickNames = picks.slice(0, 3).map(p => `${p.winner}（${p.label.split("(剩")[0]}）`).join("、");
       summaryEl.innerHTML =
-        `<strong>【摘要】</strong>本周累计 <strong>${totalSessions}</strong> 场，目前出勤居冠為 <strong>${escapeHtml(topAttendee)}</strong>；` +
+        `<strong>【月结算摘要】</strong>本月累计打了 <strong>${totalSessions}</strong> 场，目前参与最多為 <strong>${escapeHtml(topAttendee)}</strong>；` +
         (pickNames
-          ? `法柜明显优先参考：<strong>${escapeHtml(pickNames)}</strong>，其余冷门或跨週装备可依团规保留或换卖。`
-          : `法柜目前无单一大幅领先人选，可于週日或凑齐部位时统一分装。`);
+          ? `法柜明显优先参考：<strong>${escapeHtml(pickNames)}</strong>，其余库存可依本月参与场数或凑齐部位时分装。`
+          : `法柜目前无单一大幅领先人选，可依本月参与场数或凑齐部位时统一分装。`);
     }
 
     function renderVaultCandidates() {
@@ -2381,15 +2269,16 @@
       }
 
       const item = computedVault[key];
-      const weeklyRaids = getWeeklyFilteredRaids();
-      const candidates = rankCandidatesForItem(item, weeklyRaids);
+      const monthlyRaids = getMonthlyFilteredRaids();
+      const { totalRaidSessions } = getMonthlyAttendance(monthlyRaids);
+      const candidates = rankCandidatesForItem(item, monthlyRaids);
 
       const topList = candidates.slice(0, 5).map(c => {
         const tags = [];
         if (c.pref) tags.push(`主攻:${c.pref}`);
         else tags.push("尚未决定");
         if (item.job) tags.push(c.jobMatch ? `职业合(${c.job || "未设"})` : `职业不合(${c.job || "未设"})`);
-        tags.push(`本周${c.wkCount}场/份额${c.wkShare}%`);
+        tags.push(`参与${c.moCount}/${totalRaidSessions}场/份额${c.moShare}%`);
         return `<strong>${escapeHtml(c.name)}</strong>（${tags.join("・")}）`;
       });
 
@@ -2469,44 +2358,11 @@
       panelEl.innerHTML = cardsHtml;
     }
 
-    function renderHoldOrTradeTab(panelEl, mode) {
-      const rows = [];
-      getSortedVaultEntries(computedVault).forEach(([, v]) => {
-        const attrLabel = normalizeAttr(v.combo) || "黃昏";
-        const meta = `${attrLabel}${v.job ? "・" + v.job : ""}・${v.part}部`;
-        const list = mode === "hold" ? (v.held || []) : (v.traded || []);
-        list.forEach(entry => {
-          rows.push({
-            meta,
-            qty: entry.qty,
-            note: entry.note || (mode === "hold" ? "跨週保留" : "賣／換")
-          });
-        });
-      });
-
-      if (rows.length === 0) {
-        panelEl.innerHTML = `<div class="empty">${mode === "hold" ? "目前没有跨週保留纪录" : "目前没有冷門换卖纪录"}</div>`;
-        return;
-      }
-
-      const tagClass = mode === "hold" ? "hold-tag" : "trade-tag";
-      panelEl.innerHTML = rows.map(r => `
-        <div class="claim-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span><strong>${escapeHtml(r.meta)}</strong> ×${r.qty}</span>
-          <span class="${tagClass}">${escapeHtml(r.note)}</span>
-        </div>
-      `).join("");
-    }
-
     function renderVaultTabPanel() {
       const panelEl = document.getElementById("vaultTabPanelArea");
       if (!panelEl) return;
       if (activeVaultTab === "records") {
         renderAllRecordsTab(panelEl);
-      } else if (activeVaultTab === "hold") {
-        renderHoldOrTradeTab(panelEl, "hold");
-      } else if (activeVaultTab === "trade") {
-        renderHoldOrTradeTab(panelEl, "trade");
       } else {
         renderDistributeTab(panelEl);
       }
@@ -2627,7 +2483,7 @@
 
       const activeRows = rows.filter(r => byJob[r].length > 0);
       if (activeRows.length === 0) {
-        area.innerHTML = `<div class="empty" style="padding:12px 0;">「${escapeHtml(activeVaultAttrTab)}」属性目前无剩馀库存</div>`;
+        area.innerHTML = `<div class="empty" style="padding:12px 0;">「${escapeHtml(activeVaultAttrTab)}」属性目前无剩余库存</div>`;
         return;
       }
 
@@ -2661,7 +2517,7 @@
             const meta = `${v.job ? v.job + "・" : ""}${v.part}部`;
             return `<option value="${escapeAttr(key)}">[${escapeHtml(attrLabel)}] ${escapeHtml(meta)}（剩 ${v.remaining}/${v.totalQty}）</option>`;
           }).join("")
-        : `<option value="">目前法柜无剩馀库存</option>`;
+        : `<option value="">目前法柜无剩余库存</option>`;
       if (availableItems.some(([k]) => k === prevVal)) {
         select.value = prevVal;
       }
@@ -2672,40 +2528,39 @@
     }
 
     function copyReport() {
-      const anchor = document.getElementById("weekAnchorDate").value || toLocalDateStr(new Date());
-      const { startStr, endStr } = getWeekBounds(anchor);
-      const targetRaids = getWeeklyFilteredRaids();
-      const { list, totalRaidSessions } = getWeeklyAttendance(targetRaids);
+      const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
+      const { monthStr, startStr, endStr } = getMonthBounds(anchorMonth);
+      const targetRaids = getMonthlyFilteredRaids();
+      const { list, totalRaidSessions } = getMonthlyAttendance(targetRaids);
       if (totalRaidSessions === 0) {
-        alert("目前选定周次内还没有任何场次纪录可以复制喔！");
+        alert("目前选定月份内还没有任何场次纪录可以复制喔！");
         return;
       }
 
-      let text = `【周出勤统计（${startStr} ～ ${endStr}）】共 ${totalRaidSessions} 场\n`;
+      let text = `【月出勤统计（${monthStr}｜${startStr} ～ ${endStr}）】共打了 ${totalRaidSessions} 场\n`;
       list.forEach(item => {
         const rate = totalRaidSessions > 0 ? ((item.count / totalRaidSessions) * 100).toFixed(0) : 0;
         const prof = appData.memberProfiles[item.name] || { job: "", pref: "" };
         const pref = getPrimaryPref(prof);
         const jobStr = prof.job ? `[${prof.job}]` : "";
         const prefStr = pref ? `｜主攻:${pref}` : "｜主攻:尚未决定";
-        text += `${item.name}${jobStr}：${item.count} 场（出勤率 ${rate}%｜份额 ${item.sharePct}%${prefStr}）\n`;
+        text += `${item.name}${jobStr}：参与 ${item.count}/${totalRaidSessions} 场（出勤率 ${rate}%｜份额 ${item.sharePct}%${prefStr}）\n`;
       });
 
       const vaultEntries = getSortedVaultEntries(computedVault).map(([, v]) => v);
       if (vaultEntries.length > 0) {
-        text += `\n【道具法柜库存与处理明细】\n`;
+        text += `\n【道具法柜库存与分装明细】\n`;
         vaultEntries.forEach(v => {
           const attrLabel = normalizeAttr(v.combo) || "黃昏";
-          const parts = [];
-          if ((v.distributed || []).length) parts.push("领走:" + v.distributed.map(d => `${d.recipient}×${d.qty}`).join("、"));
-          if ((v.held || []).length) parts.push("保留:" + v.held.map(h => `${h.note}×${h.qty}`).join("、"));
-          if ((v.traded || []).length) parts.push("换卖:" + v.traded.map(t => `${t.note}×${t.qty}`).join("、"));
-          text += `${attrLabel}[${v.job ? v.job + "・" : ""}${v.part}部]：剩 ${v.remaining} / 共 ${v.totalQty} 件${parts.length ? "｜" + parts.join("；") : ""}\n`;
+          const distStr = (v.distributed || []).length
+            ? "｜领走:" + v.distributed.map(d => `${d.recipient}×${d.qty}`).join("、")
+            : "";
+          text += `${attrLabel}[${v.job ? v.job + "・" : ""}${v.part}部]：剩 ${v.remaining} / 共 ${v.totalQty} 件${distStr}\n`;
         });
       }
 
       navigator.clipboard.writeText(text).then(() => {
-        alert("本周出勤、主攻属性、份额与法柜战报已复制！");
+        alert("本月总场次、每人参与场数、出勤率、份额与法柜战报已复制！");
       });
     }
 
@@ -2715,14 +2570,16 @@
       syncDatalists();
       updateDraftSummary();
 
-      const anchor = document.getElementById("weekAnchorDate").value || toLocalDateStr(new Date());
-      const { startStr, endStr } = getWeekBounds(anchor);
-      document.getElementById("weekRangeBadge").textContent = `${startStr} ～ ${endStr}`;
+      const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
+      const { monthStr, startStr, endStr } = getMonthBounds(anchorMonth);
+      document.getElementById("monthRangeBadge").textContent = `${monthStr}（${startStr} ～ ${endStr}）`;
 
-      const weeklyRaids = getWeeklyFilteredRaids();
-      const { list: attList, totalRaidSessions } = getWeeklyAttendance(weeklyRaids);
-      const scopeLabel = selectedDungeon === ALL_DUNGEONS ? "选定周次・全部副本" : `选定周次・${selectedDungeon}`;
-      document.getElementById("weekScopeLabel").textContent = scopeLabel;
+      const monthlyRaids = getMonthlyFilteredRaids();
+      const { list: attList, totalRaidSessions } = getMonthlyAttendance(monthlyRaids);
+      document.getElementById("monthSessionsBadge").textContent = `本月共 ${totalRaidSessions} 场`;
+
+      const scopeLabel = selectedDungeon === ALL_DUNGEONS ? `${monthStr}・全部副本` : `${monthStr}・${selectedDungeon}`;
+      document.getElementById("monthScopeLabel").textContent = scopeLabel;
       document.getElementById("totalRaidsCount").textContent = totalRaidSessions;
 
       const rosterArea = document.getElementById("rosterArea");
@@ -2786,27 +2643,27 @@
             const prof = appData.memberProfiles[item.name] || { job: "", pref: "" };
             const pref = getPrimaryPref(prof) || "未定";
             const jobTxt = prof.job ? `${prof.job}・` : "";
-            const detailTitle = `${item.name}（${jobTxt}主攻:${pref}）｜出勤 ${item.count}/${totalRaidSessions} 场（出勤率 ${rate}%｜份额 ${item.sharePct}%）`;
+            const detailTitle = `${item.name}（${jobTxt}主攻:${pref}）｜参与 ${item.count}/${totalRaidSessions} 场（出勤率 ${rate}%｜份额 ${item.sharePct}%）`;
             return `
               <div class="att-bar-row" title="${escapeAttr(detailTitle)}">
                 <div class="att-bar-name">${escapeHtml(item.name)}</div>
                 <div class="att-bar-track">
                   <div class="att-bar-fill" style="width:${barWidth}%;"></div>
                 </div>
-                <div class="att-bar-stat">${item.count}场 (${item.sharePct}%)</div>
+                <div class="att-bar-stat">${item.count}/${totalRaidSessions}场 (${item.sharePct}%)</div>
               </div>
             `;
           }).join("")
-        : `<div class="empty">尚无名单或本周无出勤纪录</div>`;
+        : `<div class="empty">尚无名单或本月无出勤纪录</div>`;
 
-      renderSpotlightAndSummary(weeklyRaids, totalRaidSessions);
+      renderSpotlightAndSummary(monthlyRaids, totalRaidSessions);
       renderVault();
       renderLiveTotalMatrix();
       renderCalendar();
 
       const histTable = document.getElementById("raidHistoryTable");
-      histTable.innerHTML = weeklyRaids.length
-        ? weeklyRaids.map(r => {
+      histTable.innerHTML = monthlyRaids.length
+        ? monthlyRaids.map(r => {
             const sessions = Number(r.raidCount) > 0 ? Number(r.raidCount) : 1;
             const lootHtml = (r.loots || []).length
               ? r.loots.map(item => `<span class="loot-tag">🎁 ${escapeHtml(formatLootItem(item))}</span>`).join("")
@@ -2831,9 +2688,8 @@
               </tr>
             `;
           }).join("")
-        : `<tr><td colspan="3" class="empty">选定周次内没有符合的场次</td></tr>`;
+        : `<tr><td colspan="3" class="empty">选定月份内没有符合的场次</td></tr>`;
 
-      renderVaultInfoLog();
       applyAuthUI();
     }
 
@@ -2861,7 +2717,6 @@
     window.selectVaultByKey = selectVaultByKey;
     window.switchVaultAttrTab = switchVaultAttrTab;
     window.renderVaultCandidates = renderVaultCandidates;
-    window.onVaultActionChange = onVaultActionChange;
     window.switchVaultTab = switchVaultTab;
     window.resetLootOnly = resetLootOnly;
     window.deleteRaid = deleteRaid;
@@ -2871,15 +2726,17 @@
     window.triggerImportBackup = triggerImportBackup;
     window.handleImportFile = handleImportFile;
     window.onFilterChange = onFilterChange;
-    window.setThisWeek = setThisWeek;
-    window.shiftWeek = shiftWeek;
+    window.setThisMonth = setThisMonth;
+    window.shiftMonth = shiftMonth;
+    window.syncMonthFromCalendar = syncMonthFromCalendar;
     window.renderCalendar = renderCalendar;
     window.selectCalendarDate = selectCalendarDate;
 
     const todayStr = toLocalDateStr(new Date());
+    const thisMonthStr = toLocalMonthStr(new Date());
     document.getElementById("raidDate").value = todayStr;
-    document.getElementById("weekAnchorDate").value = todayStr;
-    document.getElementById("calMonthInput").value = todayStr.slice(0, 7);
+    document.getElementById("monthAnchorInput").value = thisMonthStr;
+    document.getElementById("calMonthInput").value = thisMonthStr;
     resetLootRows();
     applyAuthUI();
     renderAll();
