@@ -861,7 +861,13 @@
         </div>
 
         <div class="card">
-          <h2>📦 掉落总数量表（时刻修正・职业 × 部位・末黎黃生各计）</h2>
+          <div class="card-head">
+            <h2 id="totalMatrixCardTitle">📦 目前库存总量表（职业 × 部位・末黎黃生各计）</h2>
+            <div class="row" style="gap:5px;">
+              <button type="button" id="matrixTab-stock" class="vault-tab-btn active" onclick="switchMatrixTab('stock')">📦 目前库存总量</button>
+              <button type="button" id="matrixTab-history" class="vault-tab-btn" onclick="switchMatrixTab('history')">📜 历史全部掉落</button>
+            </div>
+          </div>
           <div id="liveTotalMatrixArea"></div>
         </div>
 
@@ -1133,6 +1139,7 @@
     let selectedCalendarDate = "";
     let activeVaultAttrTab = "黃昏";
     let activeVaultTab = "distribute";
+    let activeMatrixTab = "stock";
     let isJobAnalysisOpen = false;
     let selectedAnalysisJob = "劍鬥";
     let isAdminUnlocked = sessionStorage.getItem(AUTH_SESSION_KEY) === "true";
@@ -1466,6 +1473,21 @@
       renderVaultTabPanel();
     }
 
+    function switchMatrixTab(tab) {
+      activeMatrixTab = tab === "history" ? "history" : "stock";
+      const stockBtn = document.getElementById("matrixTab-stock");
+      const histBtn = document.getElementById("matrixTab-history");
+      const titleEl = document.getElementById("totalMatrixCardTitle");
+      if (stockBtn) stockBtn.classList.toggle("active", activeMatrixTab === "stock");
+      if (histBtn) histBtn.classList.toggle("active", activeMatrixTab === "history");
+      if (titleEl) {
+        titleEl.textContent = activeMatrixTab === "stock"
+          ? "📦 目前库存总量表（职业 × 部位・末黎黃生各计）"
+          : "📜 历史全部掉落表（含已分出・职业 × 部位・末黎黃生各计）";
+      }
+      renderLiveTotalMatrix();
+    }
+
     function toggleJobAnalysis() {
       isJobAnalysisOpen = !isJobAnalysisOpen;
       document.getElementById("rosterNormalView").style.display = isJobAnalysisOpen ? "none" : "block";
@@ -1547,7 +1569,7 @@
     function exportBackup() {
       const payload = {
         app: "simple_raid_tracker_cloud",
-        version: 28,
+        version: 29,
         exportedAt: new Date().toISOString(),
         data: { ...appData, vault: computedVault }
       };
@@ -2180,11 +2202,27 @@
     function renderLiveTotalMatrix() {
       const el = document.getElementById("liveTotalMatrixArea");
       if (!el) return;
-      const allLoots = [];
-      appData.raids.forEach(r => {
-        (r.loots || []).forEach(item => allLoots.push(item));
-      });
-      el.innerHTML = buildLootMatrixHtml(allLoots, "目前尚无任何掉落纪录");
+      if (activeMatrixTab === "history") {
+        const allLoots = [];
+        appData.raids.forEach(r => {
+          (r.loots || []).forEach(item => allLoots.push(item));
+        });
+        el.innerHTML = buildLootMatrixHtml(allLoots, "目前尚无任何历史掉落纪录");
+      } else {
+        const stockLoots = [];
+        Object.values(computedVault).forEach(v => {
+          const rem = Number(v.remaining) || 0;
+          if (rem > 0) {
+            stockLoots.push({
+              part: v.part,
+              combo: v.combo,
+              job: v.job,
+              qty: rem
+            });
+          }
+        });
+        el.innerHTML = buildLootMatrixHtml(stockLoots, "目前法柜库存已全部分配完毕");
+      }
     }
 
     function getMonthlyAttendance(raids) {
@@ -2737,6 +2775,7 @@
     window.switchVaultAttrTab = switchVaultAttrTab;
     window.renderVaultCandidates = renderVaultCandidates;
     window.switchVaultTab = switchVaultTab;
+    window.switchMatrixTab = switchMatrixTab;
     window.resetLootOnly = resetLootOnly;
     window.deleteRaid = deleteRaid;
     window.clearAllData = clearAllData;
