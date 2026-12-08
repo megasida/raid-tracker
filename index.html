@@ -362,10 +362,6 @@
       font-weight: 900;
       font-size: 14px;
     }
-    .cap-other {
-      color: #6ee7b7;
-      font-weight: 900;
-    }
 
     .att-chart-list {
       display: flex;
@@ -427,6 +423,29 @@
       .vault-box { grid-template-columns: 1fr 1fr; }
     }
     .vault-box input, .vault-box select { padding: 6px 8px; font-size: 12px; }
+
+    .swap-mini-box {
+      background: #161c29;
+      border: 1px solid #2b3854;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .swap-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+      gap: 5px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    @media (max-width: 760px) {
+      .swap-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .swap-mini-grid input, .swap-mini-grid select {
+      padding: 5px 7px;
+      font-size: 12px;
+    }
 
     .vault-attr-tabs {
       display: flex;
@@ -544,6 +563,28 @@
       flex-wrap: wrap;
       margin-bottom: 3px;
     }
+    .swap-group-line {
+      margin-top: 4px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .swap-sub-list {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #2e3a54;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .swap-sub-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: #94a3b8;
+    }
     .pct-pill {
       background: #11352a;
       color: #6ee7b7;
@@ -636,7 +677,7 @@
       background: #4c1d24;
       color: #fecdd3;
       border: 1px solid #881337;
-      padding: 3px 8px;
+      padding: 2px 7px;
       font-size: 11px;
       border-radius: 5px;
     }
@@ -719,6 +760,16 @@
       background: #103326;
       border: 1px solid #1f6148;
       color: #6ee7b7;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin: 2px 4px 2px 0;
+    }
+    .swap-tag {
+      display: inline-block;
+      background: #172740;
+      border: 1px solid #2c4c7a;
+      color: #93c5fd;
       padding: 2px 7px;
       border-radius: 6px;
       font-size: 11px;
@@ -891,6 +942,7 @@
           </div>
 
           <datalist id="recipientSuggestions"></datalist>
+          <datalist id="swapPartnerSuggestions"></datalist>
           <div id="lootRowsArea" class="loot-rows"></div>
 
           <div style="margin-top: 14px;">
@@ -932,7 +984,7 @@
         </div>
 
         <div class="card">
-          <h2>🗄️ 道具法柜（属性分页・职业部位徽章・分装纪录）</h2>
+          <h2>🗄️ 道具法柜（属性分页・职业部位徽章・换装与分装）</h2>
           <div id="spotlightBox" class="spotlight-box">
             <div class="spotlight-title">⚡ 主动扫描：明显优先人选提示</div>
             <div id="spotlightList">目前法柜无待分配库存。</div>
@@ -954,9 +1006,48 @@
           </div>
           <div id="vaultCandidateHint" style="margin-top:8px; font-size:12px; color:#94a3b8;">点选上方部位徽章或下拉选单可查看顺位参考；修改或删除场次时，法柜库存会自动重新计算。</div>
 
+          <!-- 精简换装登记（自由打字填对象名字・不计团员套装达成率・即时同步） -->
+          <div class="swap-mini-box">
+            <div class="row" style="justify-content:space-between;">
+              <strong style="color:#93c5fd;">🔄 换装登记（自由打字填对象・换进直接入法柜）</strong>
+              <span style="color:#94a3b8; font-size:11px;">不计入团员套组达成率・自动同步云端</span>
+            </div>
+            <div class="swap-mini-grid">
+              <input type="text" id="swapPartnerInput" class="admin-only" list="swapPartnerSuggestions" autocomplete="off" placeholder="打字填交换对象" />
+              <select id="swapGiveVaultSelect" class="admin-only" title="换出项目（可留空仅记换入）">
+                <option value="">换出：不扣法柜</option>
+              </select>
+              <select id="swapInAttrSelect" class="admin-only" title="换入属性">
+                <option value="黃昏">换入：黃昏</option>
+                <option value="黎明">换入：黎明</option>
+                <option value="末日">换入：末日</option>
+                <option value="生命">换入：生命</option>
+              </select>
+              <select id="swapInJobSelect" class="admin-only" title="换入职业">
+                <option value="">不限职业</option>
+                <option value="劍鬥">劍鬥</option>
+                <option value="聖騎">聖騎</option>
+                <option value="狙擊">狙擊</option>
+                <option value="突擊">突擊</option>
+                <option value="黑魔">黑魔</option>
+                <option value="聖徒">聖徒</option>
+              </select>
+              <select id="swapInPartSelect" class="admin-only" title="换入部位">
+                <option value="頭">頭</option>
+                <option value="手">手</option>
+                <option value="衣">衣</option>
+                <option value="腳">腳</option>
+                <option value="武">武</option>
+                <option value="盾">盾</option>
+              </select>
+              <button type="button" class="btn-primary btn-sm admin-only" onclick="recordSwapFromVault()">确认换装</button>
+            </div>
+          </div>
+
           <div class="vault-tabs-bar">
             <button type="button" id="tabBtn-pending" class="vault-tab-btn active" onclick="switchVaultTab('pending')">⏳ 尚未完成</button>
             <button type="button" id="tabBtn-completed" class="vault-tab-btn" onclick="switchVaultTab('completed')">✅ 已完成</button>
+            <button type="button" id="tabBtn-swap" class="vault-tab-btn" onclick="switchVaultTab('swap')">🔄 换装统计</button>
             <button type="button" id="tabBtn-records" class="vault-tab-btn" style="margin-left:auto;" onclick="switchVaultTab('records')">📜 全部分装记录</button>
           </div>
           <div id="vaultTabPanelArea" class="vault-tab-panel"></div>
@@ -1312,15 +1403,29 @@
     function normalizeManualActions(rawActions, legacyVault) {
       if (Array.isArray(rawActions)) {
         return rawActions
-          .filter(a => a && a.key && Number(a.qty) > 0 && a.type !== "hold")
-          .map(a => ({
-            id: a.id || Date.now() + Math.random(),
-            key: a.key,
-            type: "distribute",
-            target: a.target || "",
-            qty: Number(a.qty),
-            date: a.date || toLocalDateStr(new Date())
-          }));
+          .filter(a => a && a.type !== "hold" && (a.type === "swap" || (a.key && Number(a.qty) > 0)))
+          .map(a => {
+            if (a.type === "swap") {
+              return {
+                id: a.id || Date.now() + Math.random(),
+                type: "swap",
+                partner: a.partner || "",
+                giveKey: a.giveKey || "",
+                giveQty: Number(a.giveQty) > 0 ? Number(a.giveQty) : 1,
+                inKey: a.inKey || "",
+                inQty: Number(a.inQty) > 0 ? Number(a.inQty) : 1,
+                date: a.date || toLocalDateStr(new Date())
+              };
+            }
+            return {
+              id: a.id || Date.now() + Math.random(),
+              key: a.key,
+              type: "distribute",
+              target: a.target || "",
+              qty: Number(a.qty),
+              date: a.date || toLocalDateStr(new Date())
+            };
+          });
       }
       const migrated = [];
       if (legacyVault && typeof legacyVault === "object") {
@@ -1385,6 +1490,26 @@
 
       appData.manualActions.forEach(act => {
         if (act.type === "hold") return;
+
+        if (act.type === "swap") {
+          if (act.giveKey) {
+            const gInfo = parseVaultKey(act.giveKey);
+            const gEntry = ensureEntry(gInfo.part, gInfo.attr, gInfo.job, act.giveKey);
+            const gQty = Math.min(Number(act.giveQty) || 1, gEntry.remaining);
+            if (gQty > 0) {
+              gEntry.remaining -= gQty;
+            }
+          }
+          if (act.inKey) {
+            const iInfo = parseVaultKey(act.inKey);
+            const iEntry = ensureEntry(iInfo.part, iInfo.attr, iInfo.job, act.inKey);
+            const iQty = Number(act.inQty) > 0 ? Number(act.inQty) : 1;
+            iEntry.totalQty += iQty;
+            iEntry.remaining += iQty;
+          }
+          return;
+        }
+
         const parts = String(act.key || "").split("__");
         const entry = ensureEntry(parts[0], parts[1], parts[2] === "不限职业" ? "" : parts[2], act.key);
         const qty = Math.min(Number(act.qty) || 0, entry.remaining);
@@ -1535,8 +1660,8 @@
     }
 
     function switchVaultTab(tab) {
-      activeVaultTab = (tab === "completed" || tab === "records") ? tab : "pending";
-      ["pending", "completed", "records"].forEach(t => {
+      activeVaultTab = (tab === "completed" || tab === "swap" || tab === "records") ? tab : "pending";
+      ["pending", "completed", "swap", "records"].forEach(t => {
         const btn = document.getElementById(`tabBtn-${t}`);
         if (btn) btn.classList.toggle("active", t === activeVaultTab);
       });
@@ -1669,7 +1794,7 @@
     function exportBackup() {
       const payload = {
         app: "simple_raid_tracker_cloud",
-        version: 30,
+        version: 32,
         exportedAt: new Date().toISOString(),
         data: { ...appData, vault: computedVault }
       };
@@ -1757,6 +1882,16 @@
         if (a.target) recipientSet.add(a.target);
       });
       document.getElementById("recipientSuggestions").innerHTML = Array.from(recipientSet)
+        .map(name => `<option value="${escapeAttr(name)}"></option>`)
+        .join("");
+
+      const swapPartnerSet = new Set();
+      appData.manualActions.forEach(a => {
+        if (a.type === "swap" && (a.partner || "").trim()) {
+          swapPartnerSet.add(a.partner.trim());
+        }
+      });
+      document.getElementById("swapPartnerSuggestions").innerHTML = Array.from(swapPartnerSet)
         .map(name => `<option value="${escapeAttr(name)}"></option>`)
         .join("");
     }
@@ -2147,6 +2282,45 @@
       await saveDataToCloud();
     }
 
+    async function recordSwapFromVault() {
+      if (!requireAdmin()) return;
+      const partner = document.getElementById("swapPartnerInput").value.trim();
+      const giveKey = document.getElementById("swapGiveVaultSelect").value;
+      const inAttr = normalizeAttr(document.getElementById("swapInAttrSelect").value) || "黃昏";
+      const inJob = document.getElementById("swapInJobSelect").value || "";
+      const inPart = normalizePart(document.getElementById("swapInPartSelect").value);
+
+      if (!partner) {
+        alert("请打字填写交换对象的名字！");
+        return;
+      }
+      if (giveKey && (!computedVault[giveKey] || computedVault[giveKey].remaining < 1)) {
+        alert("所选换出项目法柜库存不足！");
+        return;
+      }
+
+      const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
+      const { startStr, endStr } = getMonthBounds(anchorMonth);
+      const todayStr = toLocalDateStr(new Date());
+      const actionDate = (todayStr >= startStr && todayStr <= endStr) ? todayStr : startStr;
+
+      const inKey = makeVaultKey(inPart, inAttr, inJob);
+
+      appData.manualActions.unshift({
+        id: Date.now(),
+        type: "swap",
+        partner,
+        giveKey: giveKey || "",
+        giveQty: giveKey ? 1 : 0,
+        inKey,
+        inQty: 1,
+        date: actionDate
+      });
+
+      document.getElementById("swapPartnerInput").value = "";
+      await saveDataToCloud();
+    }
+
     async function undoManualAction(actionId) {
       if (!requireAdmin()) return;
       const act = (appData.manualActions || []).find(a => String(a.id) === String(actionId));
@@ -2158,8 +2332,79 @@
     }
 
     function formatManualActionSummary(act) {
+      if (act.type === "swap") {
+        const partner = act.partner || "未填对象";
+        const givePart = act.giveKey ? `出${formatVaultKeyLabel(act.giveKey)}×${act.giveQty || 1}` : "出(未扣库存)";
+        const inPart = act.inKey ? `入${formatVaultKeyLabel(act.inKey)}×${act.inQty || 1}` : "";
+        return `与 ${partner} 换装：${givePart} ⇄ ${inPart}`;
+      }
       const itemLabel = formatVaultKeyLabel(act.key);
       return `分给 ${act.target || "未填"}：${itemLabel} ×${act.qty}`;
+    }
+
+    function renderSwapStatsTab(panelEl) {
+      const swapActions = (appData.manualActions || []).filter(a => a && a.type === "swap");
+      if (swapActions.length === 0) {
+        panelEl.innerHTML = `<div class="empty">目前尚无任何换装纪录</div>`;
+        return;
+      }
+
+      const grouped = new Map();
+      swapActions.forEach(act => {
+        const name = (act.partner || "未填对象").trim() || "未填对象";
+        if (!grouped.has(name)) {
+          grouped.set(name, {
+            partner: name,
+            swapCount: 0,
+            gives: [],
+            ins: [],
+            items: []
+          });
+        }
+        const g = grouped.get(name);
+        g.swapCount += 1;
+        if (act.giveKey) {
+          g.gives.push(`${formatVaultKeyLabel(act.giveKey)}×${act.giveQty || 1}`);
+        }
+        if (act.inKey) {
+          g.ins.push(`${formatVaultKeyLabel(act.inKey)}×${act.inQty || 1}`);
+        }
+        g.items.push(act);
+      });
+
+      const disabledAttr = isAdminUnlocked ? "" : "disabled";
+      const list = Array.from(grouped.values()).sort((a, b) => b.swapCount - a.swapCount || a.partner.localeCompare(b.partner, "zh-Hant"));
+
+      panelEl.innerHTML = list.map(g => {
+        const giveSummary = g.gives.length ? g.gives.join("、") : "无（仅记换入）";
+        const inSummary = g.ins.length ? g.ins.join("、") : "无";
+        const detailRows = g.items.map(act => {
+          const gTxt = act.giveKey ? `出${formatVaultKeyLabel(act.giveKey)}×${act.giveQty || 1}` : "出(未扣库存)";
+          const iTxt = act.inKey ? `入${formatVaultKeyLabel(act.inKey)}×${act.inQty || 1}` : "";
+          return `
+            <div class="swap-sub-row">
+              <span><span class="summary-log-date">${escapeHtml(act.date || "")}</span>・${escapeHtml(gTxt)} ⇄ ${escapeHtml(iTxt)}</span>
+              <button type="button" class="btn-undo" ${disabledAttr} onclick="undoManualAction('${escapeAttr(String(act.id))}')">↩ 撤回</button>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="claim-card">
+            <div class="claim-top">
+              <div>
+                <strong style="color:#93c5fd; font-size:13px;">${escapeHtml(g.partner)}</strong>
+              </div>
+              <span class="pct-pill">累计换装 ${g.swapCount} 次</span>
+            </div>
+            <div class="swap-group-line">
+              <div>📤 <strong>换出：</strong>${escapeHtml(giveSummary)}</div>
+              <div>📥 <strong>换入：</strong>${escapeHtml(inSummary)}</div>
+            </div>
+            <div class="swap-sub-list">${detailRows}</div>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderAllRecordsTab(panelEl) {
@@ -2172,7 +2417,8 @@
           dateText: act.date || "",
           summaryText: formatManualActionSummary(act),
           undoId: act.id,
-          sourceLabel: "法柜处理"
+          sourceLabel: act.type === "swap" ? "换装同步" : "法柜处理",
+          tagClass: act.type === "swap" ? "swap-tag" : "dist-tag"
         });
       });
 
@@ -2189,7 +2435,8 @@
             dateText: r.date || "",
             summaryText: `分给 ${who}：${attr}${job ? "・" + job : ""}・${part}部 ×${qty}（${r.dungeon || "场次"}）`,
             undoId: null,
-            sourceLabel: "场次直分"
+            sourceLabel: "场次直分",
+            tagClass: "dist-tag"
           });
         });
       });
@@ -2197,7 +2444,7 @@
       combined.sort((a, b) => (b.sortDate || "").localeCompare(a.sortDate || ""));
 
       if (!combined.length) {
-        panelEl.innerHTML = `<div class="empty">目前尚无任何分装记录</div>`;
+        panelEl.innerHTML = `<div class="empty">目前尚无任何分装或换装记录</div>`;
         return;
       }
 
@@ -2210,7 +2457,7 @@
           <div class="action-log-item">
             <div>
               <span class="summary-log-date" style="margin-right:6px;">${escapeHtml(row.dateText)}</span>
-              <span class="dist-tag" style="margin:0;">${escapeHtml(row.summaryText)}</span>
+              <span class="${row.tagClass}" style="margin:0;">${escapeHtml(row.summaryText)}</span>
             </div>
             ${rightAction}
           </div>
@@ -2220,7 +2467,7 @@
 
     async function resetLootOnly() {
       if (!requireAdmin()) return;
-      if (!confirm("确定要「只重置掉落物品」吗？\n\n・会清空道具法柜、分装纪录与各场次掉落明细\n・会完整保留成员名单、职业／主攻属性与副本出勤场次")) return;
+      if (!confirm("确定要「只重置掉落物品」吗？\n\n・会清空道具法柜、分装与换装纪录及各场次掉落明细\n・会完整保留成员名单、职业／主攻属性与副本出勤场次")) return;
       appData.manualActions = [];
       appData.raids = appData.raids.map(r => ({
         ...r,
@@ -2527,7 +2774,9 @@
     function renderVaultTabPanel() {
       const panelEl = document.getElementById("vaultTabPanelArea");
       if (!panelEl) return;
-      if (activeVaultTab === "records") {
+      if (activeVaultTab === "swap") {
+        renderSwapStatsTab(panelEl);
+      } else if (activeVaultTab === "records") {
         renderAllRecordsTab(panelEl);
       } else {
         renderDistributeTab(panelEl, activeVaultTab);
@@ -2677,6 +2926,7 @@
     function renderVault() {
       const entries = getSortedVaultEntries(computedVault);
       const select = document.getElementById("vaultItemSelect");
+      const swapGiveSelect = document.getElementById("swapGiveVaultSelect");
 
       const availableItems = entries.filter(([, v]) => (v.remaining || 0) > 0);
       const prevVal = select.value;
@@ -2689,6 +2939,19 @@
         : `<option value="">目前法柜无剩余库存</option>`;
       if (availableItems.some(([k]) => k === prevVal)) {
         select.value = prevVal;
+      }
+
+      if (swapGiveSelect) {
+        const prevGive = swapGiveSelect.value;
+        swapGiveSelect.innerHTML = `<option value="">换出：不扣法柜</option>` +
+          availableItems.map(([key, v]) => {
+            const attrLabel = normalizeAttr(v.combo) || "黃昏";
+            const meta = `${v.job ? v.job + "・" : ""}${v.part}部`;
+            return `<option value="${escapeAttr(key)}">出:[${escapeHtml(attrLabel)}] ${escapeHtml(meta)}(剩${v.remaining})</option>`;
+          }).join("");
+        if (availableItems.some(([k]) => k === prevGive)) {
+          swapGiveSelect.value = prevGive;
+        }
       }
 
       renderVaultJobBoard();
@@ -2920,6 +3183,7 @@
     window.addEditLootRow = addEditLootRow;
     window.saveEditedRaid = saveEditedRaid;
     window.distributeFromVault = distributeFromVault;
+    window.recordSwapFromVault = recordSwapFromVault;
     window.undoManualAction = undoManualAction;
     window.selectVaultByKey = selectVaultByKey;
     window.switchVaultAttrTab = switchVaultAttrTab;
