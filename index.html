@@ -59,12 +59,10 @@
       border-radius: 10px;
       padding: 10px 16px;
       margin-bottom: 12px;
-      font-size: 13px;
-      color: #e2e8f0;
-      line-height: 1.6;
+      font-size: 14px;
+      font-weight: bold;
+      color: #bae6fd;
     }
-    .notice-banner strong { color: #7dd3fc; }
-    .notice-mail { color: #6ee7b7; font-weight: bold; }
 
     .status-bar, .filter-bar {
       display: flex;
@@ -793,10 +791,7 @@
       </div>
     </div>
 
-    <div class="notice-banner">
-      <div>请各位大大每组帮忙将打到的统一截图，需要<strong>成员、场次、掉落物(直接开)</strong></div>
-      <div>将打到的寄给 <span class="notice-mail">生命：LifeSaver &nbsp;/ &nbsp;其他：灭龙叔叔</span></div>
-    </div>
+    <div class="notice-banner">仅供参考，以仓库为准</div>
 
     <div class="status-bar">
       <div class="row">
@@ -1794,7 +1789,7 @@
     function exportBackup() {
       const payload = {
         app: "simple_raid_tracker_cloud",
-        version: 32,
+        version: 33,
         exportedAt: new Date().toISOString(),
         data: { ...appData, vault: computedVault }
       };
