@@ -985,4 +985,522 @@
       [1, 2, 3].forEach(n => {
         document.getElementById(`mgmtTab-${n}`)?.classList.toggle("active", n === activeMgmtTab);
         const panel = document.getElementById(`mgmtPanel-${n}`);
-        if (panel) panel.style.display
+        if (panel) panel.style.display = n === activeMgmtTab ? "block" : "none";
+      });
+    }
+
+    function getMonthlyFilteredRaids() {
+      const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
+      const { startStr, endStr } = getMonthBounds(anchorMonth);
+      return (appData.raids || []).filter(r => {
+        const inMonth = r.date >= startStr && r.date <= endStr;
+        const matchDungeon = selectedDungeon === ALL_DUNGEONS || r.dungeon === selectedDungeon;
+        return inMonth && matchDungeon;
+      });
+    }
+
+    function getMonthlyAttendance(raids) {
+      const map = {};
+      (appData.roster || []).forEach(name => { map[name] = 0; });
+      let totalCheckins = 0;
+      let totalRaidSessions = 0;
+      raids.forEach(r => {
+        const c = Number(r.raidCount) > 0 ? Number(r.raidCount) : 1;
+        totalRaidSessions += c;
+        (r.participants || []).forEach(p => {
+          map[p] = (map[p] || 0) + c;
+          totalCheckins += c;
+        });
+      });
+      const list = Object.keys(map).map(name => ({
+        name,
+        count: map[name],
+        sharePct: totalCheckins > 0 ? ((map[name] / totalCheckins) * 100).toFixed(1) : "0.0"
+      })).sort((a, b) => b.count - a.count);
+      return { list, totalRaidSessions };
+    }
+
+    function setThisMonth() {
+      const nowM = toLocalMonthStr(new Date());
+      document.getElementById("monthAnchorInput").value = nowM;
+      document.getElementById("calMonthInput").value = nowM;
+      renderAll();
+    }
+
+    function syncMonthFromCalendar() {
+      const v = document.getElementById("calMonthInput").value;
+      if (v) {
+        document.getElementById("monthAnchorInput").value = v;
+        renderAll();
+      }
+    }
+
+    function onFilterChange() {
+      selectedDungeon = document.getElementById("dungeonFilter").value;
+      const v = document.getElementById("monthAnchorInput").value;
+      if (v) document.getElementById("calMonthInput").value = v;
+      renderAll();
+    }
+
+    function switchVaultAttrTab(attr) {
+      activeVaultAttrTab = attr;
+      VAULT_ATTR_TABS.forEach(a => {
+        document.getElementById(`vAttrTab-${a}`)?.classList.toggle("active", a === attr);
+      });
+      renderVaultJobBoard();
+    }
+
+    function switchVaultTab(tab) {
+      activeVaultTab = tab === "completed" ? "completed" : "pending";
+      document.getElementById("tabBtn-pending").classList.toggle("active", activeVaultTab === "pending");
+      document.getElementById("tabBtn-completed").classList.toggle("active", activeVaultTab === "completed");
+      renderDistributeTab();
+    }
+
+    function renderVaultJobBoard() {
+      const area = document.getElementById("vaultJobBoardArea");
+      const rows = [...VALID_JOBS, "不限"];
+      const byJob = Object.fromEntries(rows.map(r => [r, []]));
+
+      Object.values(computedVault).forEach(v => {
+        const rem = v.remaining || 0;
+        if (rem <= 0) return;
+        const attrKey = normalizeAttr(v.combo) || "黃昏";
+        if (attrKey !== activeVaultAttrTab) return;
+        const jobKey = v.job || "不限";
+        const targetRow = byJob[jobKey] ? jobKey : "不限";
+        byJob[targetRow].push({ part: normalizePart(v.part), rem });
+      });
+
+      const activeRows = rows.filter(r => byJob[r].length > 0);
+      if (activeRows.length === 0) {
+        area.innerHTML = `<div class="empty" style="padding:12px 0;">「${escapeHtml(activeVaultAttrTab)}」目前无剩余库存</div>`;
+        return;
+      }
+
+      area.innerHTML = activeRows.map(jobLabel => `
+        <div class="vault-job-line">
+          <div class="vault-job-label">${escapeHtml(jobLabel)}</div>
+          <div class="vault-part-chips">
+            ${byJob[jobLabel].map(it => `<span class="vault-part-chip">${escapeHtml(it.rem > 1 ? `${it.part}部 ×${it.rem}` : `${it.part}部`)}</span>`).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderDistributeTab() {
+      const panelEl = document.getElementById("vaultTabPanelArea");
+      const playerAttrMap = {};
+      Object.values(computedVault).forEach(v => {
+        const attr = normalizeAttr(v.combo) || "黃昏";
+        const part = normalizePart(v.part);
+        (v.distributed || []).forEach(d => {
+          const who = (d.recipient || "").trim();
+          if (!who) return;
+          if (!playerAttrMap[who]) playerAttrMap[who] = {};
+          if (!playerAttrMap[who][attr]) playerAttrMap[who][attr] = { parts: new Set(), qty: 0 };
+          playerAttrMap[who][attr].parts.add(part);
+          playerAttrMap[who][attr].qty += Number(d.qty) || 1;
+        });
+      });
+
+      const cardsHtml = [];
+      Object.keys(playerAttrMap).sort((a, b) => a.localeCompare(b, "zh-Hant")).forEach(name => {
+        const prof = appData.memberProfiles[name] || { job: "", pref: "" };
+        const pref = getPrimaryPref(prof);
+        const denom = prof.job === "聖騎" ? 6 : 5;
+        const lines = [];
+
+        Object.entries(playerAttrMap[name]).forEach(([attr, info]) => {
+          const uniqueCount = Math.min(denom, info.parts.size);
+          const pct = Math.round((uniqueCount / denom) * 100);
+          const isCompleted = pct >= 100;
+          if (activeVaultTab === "completed" && !isCompleted) return;
+          if (activeVaultTab === "pending" && isCompleted) return;
+
+          lines.push(`
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+              <span><strong>${escapeHtml(attr)}${pref === attr ? " ★主攻" : ""}</strong>：${escapeHtml(Array.from(info.parts).join("、"))}（共${info.qty}件・${uniqueCount}/${denom}）</span>
+              <span class="pct-pill ${pct >= 80 ? "" : "pct-pill-warn"}">${pct}%</span>
+            </div>
+          `);
+        });
+
+        if (lines.length > 0) {
+          cardsHtml.push(`
+            <div class="claim-card">
+              <div class="claim-top">
+                <div><strong>${escapeHtml(name)}</strong>${prof.job ? `<span class="attr-tag attr-job">${escapeHtml(prof.job)}</span>` : ""}${pref ? `<span class="attr-tag ${getAttrBadgeClass(pref)}">主攻:${escapeHtml(pref)}</span>` : ""}</div>
+                <span style="font-size:11px; color:#94a3b8;">${denom} 部位</span>
+              </div>
+              ${lines.join("")}
+            </div>
+          `);
+        }
+      });
+
+      panelEl.innerHTML = cardsHtml.length ? cardsHtml.join("") : `<div class="empty">目前没有对应纪录</div>`;
+    }
+
+    function renderCalendar() {
+      const monthVal = document.getElementById("calMonthInput").value;
+      if (!monthVal) return;
+      const [y, m] = monthVal.split("-").map(Number);
+      const firstDay = new Date(y, m - 1, 1);
+      const lastDay = new Date(y, m, 0);
+      const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+
+      const raidsByDate = {};
+      (appData.raids || []).forEach(r => {
+        if (!raidsByDate[r.date]) raidsByDate[r.date] = [];
+        raidsByDate[r.date].push(r);
+      });
+
+      let html = ["一", "二", "三", "四", "五", "六", "日"].map(d => `<div class="cal-dow">${d}</div>`).join("");
+      for (let i = 0; i < startOffset; i++) html += `<div class="cal-day empty-cell"></div>`;
+      for (let day = 1; day <= lastDay.getDate(); day++) {
+        const dateStr = `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const dayRaids = raidsByDate[dateStr] || [];
+        html += `<div class="cal-day ${dayRaids.length ? "has-raid" : ""} ${selectedCalendarDate === dateStr ? "selected-day" : ""}" onclick="selectCalendarDate('${dateStr}')">${day}</div>`;
+      }
+      document.getElementById("calendarGrid").innerHTML = html;
+
+      const targetDate = selectedCalendarDate || toLocalDateStr(new Date());
+      document.getElementById("selectedDayLabel").textContent = selectedCalendarDate ? `📆 ${targetDate}` : `今日（${targetDate}）`;
+      const dayList = raidsByDate[targetDate] || [];
+      const box = document.getElementById("selectedDayRaids");
+      if (!dayList.length) {
+        box.innerHTML = `<span style="color:#64748b;">这一天没有场次纪录</span>`;
+      } else {
+        const totalSess = dayList.reduce((s, r) => s + (Number(r.raidCount) || 1), 0);
+        box.innerHTML = `共 <strong style="color:#fff;">${totalSess}</strong> 场：` + dayList.map(r => `${formatRaidScaleHtml(r.dungeon)}（${Number(r.raidCount) || 1}场・${(r.participants || []).length}人）`).join("、");
+      }
+    }
+
+    function selectCalendarDate(dateStr) {
+      selectedCalendarDate = selectedCalendarDate === dateStr ? "" : dateStr;
+      if (selectedCalendarDate) {
+        activeHistoryDate = selectedCalendarDate;
+        historyViewMode = "day";
+        document.getElementById("historyMode-day").classList.add("active");
+        document.getElementById("historyMode-all").classList.remove("active");
+      }
+      renderCalendar();
+      renderHistorySection(getMonthlyFilteredRaids());
+    }
+
+    function switchHistoryViewMode(mode) {
+      historyViewMode = mode === "all" ? "all" : "day";
+      document.getElementById("historyMode-day").classList.toggle("active", historyViewMode === "day");
+      document.getElementById("historyMode-all").classList.toggle("active", historyViewMode === "all");
+      renderHistorySection(getMonthlyFilteredRaids());
+    }
+
+    function stepHistoryDay(delta) {
+      const dates = Array.from(new Set(getMonthlyFilteredRaids().map(r => r.date))).sort();
+      if (!dates.length) return;
+      const curIdx = dates.indexOf(activeHistoryDate);
+      const nextIdx = Math.max(0, Math.min(dates.length - 1, (curIdx === -1 ? dates.length - 1 : curIdx) + delta));
+      activeHistoryDate = dates[nextIdx];
+      selectedCalendarDate = activeHistoryDate;
+      renderCalendar();
+      renderHistorySection(getMonthlyFilteredRaids());
+    }
+
+    function jumpToHistoryDate(dateStr) {
+      historyViewMode = "day";
+      activeHistoryDate = dateStr;
+      selectedCalendarDate = dateStr;
+      document.getElementById("historyMode-day").classList.add("active");
+      document.getElementById("historyMode-all").classList.remove("active");
+      renderCalendar();
+      renderHistorySection(getMonthlyFilteredRaids());
+    }
+
+    function renderHistorySection(monthlyRaids) {
+      const pagerBar = document.getElementById("dayPagerBar");
+      const dateLabelEl = document.getElementById("historyCurrentDateLabel");
+      const quickBtnsEl = document.getElementById("historyDayQuickButtons");
+      const histTable = document.getElementById("raidHistoryTable");
+      const datesDesc = Array.from(new Set(monthlyRaids.map(r => r.date))).sort((a, b) => b.localeCompare(a));
+
+      const renderRow = (r) => {
+        const lootHtml = (r.loots || []).length
+          ? r.loots.map(it => `<span class="loot-tag">🎁 [${escapeHtml(normalizeAttr(it.combo) || "黃昏")}]${it.job ? `(${escapeHtml(it.job)})` : ""}${escapeHtml(normalizePart(it.part))} ×${it.qty}${it.recipient ? ` → ${escapeHtml(it.recipient)}` : " [法柜]"}</span>`).join("")
+          : `<span style="font-size:12px; color:#64748b;">🎁 无掉落纪录</span>`;
+        return `
+          <tr>
+            <td><div>${formatHighlightedDateHtml(r.date)}</div><div>${formatRaidScaleHtml(r.dungeon)}</div></td>
+            <td><div style="font-size:12px; margin-bottom:4px;">👥 <strong>${Number(r.raidCount) || 1}</strong> 场（${(r.participants || []).length}人）：${escapeHtml((r.participants || []).join("、"))}</div><div>${lootHtml}</div></td>
+          </tr>
+        `;
+      };
+
+      if (historyViewMode === "day") {
+        pagerBar.style.display = "flex";
+        if (!datesDesc.length) {
+          dateLabelEl.textContent = "本月无纪录";
+          quickBtnsEl.innerHTML = "";
+          histTable.innerHTML = `<tr><td colspan="2" class="empty">选定月份内没有场次</td></tr>`;
+          return;
+        }
+        if (!activeHistoryDate || !datesDesc.includes(activeHistoryDate)) activeHistoryDate = datesDesc[0];
+        dateLabelEl.innerHTML = `日期：${formatHighlightedDateHtml(activeHistoryDate)}`;
+        quickBtnsEl.innerHTML = datesDesc.slice(0, 8).map(d => `<button type="button" class="vault-tab-btn ${d === activeHistoryDate ? "active" : ""}" onclick="jumpToHistoryDate('${escapeAttr(d)}')">${escapeHtml(d.slice(5).replace("-", "/"))}</button>`).join("");
+        histTable.innerHTML = monthlyRaids.filter(r => r.date === activeHistoryDate).map(renderRow).join("");
+      } else {
+        pagerBar.style.display = "none";
+        histTable.innerHTML = monthlyRaids.length ? monthlyRaids.map(renderRow).join("") : `<tr><td colspan="2" class="empty">选定月份内没有场次</td></tr>`;
+      }
+    }
+
+    async function addMember() {
+      const name = document.getElementById("newMemberInput").value.trim();
+      const job = document.getElementById("newMemberClass").value;
+      const pref = normalizeAttr(document.getElementById("newMemberPref").value);
+      if (!name) return;
+      if (appData.roster.includes(name)) {
+        alert("这个名字已经在名单里啰！");
+        return;
+      }
+      appData.roster.push(name);
+      appData.memberProfiles[name] = { job, pref };
+      document.getElementById("newMemberInput").value = "";
+      document.getElementById("newMemberClass").value = "";
+      document.getElementById("newMemberPref").value = "";
+      await saveDataToCloud();
+    }
+
+    async function updateMemberJob(name, nextJob) {
+      const cur = appData.memberProfiles[name] || { job: "", pref: "" };
+      appData.memberProfiles[name] = { job: nextJob, pref: getPrimaryPref(cur) };
+      await saveDataToCloud();
+    }
+
+    async function updateMemberPref(name, nextPref) {
+      const cur = appData.memberProfiles[name] || { job: "", pref: "" };
+      appData.memberProfiles[name] = { job: cur.job || "", pref: normalizeAttr(nextPref) };
+      await saveDataToCloud();
+    }
+
+    async function removeMember(name) {
+      appData.roster = appData.roster.filter(m => m !== name);
+      delete appData.memberProfiles[name];
+      await saveDataToCloud();
+    }
+
+    function toggleAllParticipants(checked) {
+      document.querySelectorAll('input[name="participant"]').forEach(cb => { cb.checked = checked; });
+    }
+
+    function updateDraftSummary() {
+      const rows = Array.from(document.querySelectorAll("#lootRowsArea .loot-row"));
+      let totalQty = 0;
+      rows.forEach(row => {
+        const q = parseInt(row.querySelector(".loot-qty")?.value, 10);
+        totalQty += Number.isFinite(q) && q > 0 ? q : 1;
+      });
+      const el = document.getElementById("lootDraftSummary");
+      if (el) el.textContent = `目前已列 ${rows.length} 项（共 ${totalQty} 件）`;
+    }
+
+    function addLootRow(part = "頭", combo = "黃昏", job = "", qty = 1, recipient = "") {
+      const row = document.createElement("div");
+      row.className = "loot-row";
+      const safePart = normalizePart(part);
+      const safeCombo = normalizeAttr(combo) || "黃昏";
+      row.innerHTML = `
+        <select class="loot-part">
+          ${VALID_PARTS.map(p => `<option value="${p}" ${safePart === p ? "selected" : ""}>${p}</option>`).join("")}
+        </select>
+        <select class="loot-combo">
+          ${VALID_ATTRS.map(a => `<option value="${a}" ${safeCombo === a ? "selected" : ""}>${a}</option>`).join("")}
+        </select>
+        <select class="loot-job">
+          <option value="" ${!job ? "selected" : ""}>不限职业</option>
+          ${VALID_JOBS.map(j => `<option value="${j}" ${job === j ? "selected" : ""}>${j}</option>`).join("")}
+        </select>
+        <input type="number" class="loot-qty" min="1" step="1" value="${qty}" oninput="updateDraftSummary()" />
+        <input type="text" class="loot-recipient" list="recipientSuggestions" autocomplete="off" placeholder="直接领走(可留空)" value="${escapeAttr(recipient)}" />
+        <button type="button" class="btn-icon-del" onclick="this.parentElement.remove(); updateDraftSummary();">✕</button>
+      `;
+      document.getElementById("lootRowsArea").appendChild(row);
+      updateDraftSummary();
+    }
+
+    function quickAddPart(part) {
+      const presetAttr = normalizeAttr(document.getElementById("presetAttrSelect").value) || "黃昏";
+      const presetJob = document.getElementById("presetJobSelect").value || "";
+      const qty = Math.max(1, parseInt(document.getElementById("presetQtyInput").value, 10) || 1);
+      addLootRow(part, presetAttr, presetJob, qty, "");
+    }
+
+    function parseAndAppendLootText() {
+      const box = document.getElementById("batchLootTextarea");
+      const raw = (box.value || "").trim();
+      if (!raw) return;
+      const defaultAttr = normalizeAttr(document.getElementById("presetAttrSelect").value) || "黃昏";
+      const defaultJob = document.getElementById("presetJobSelect").value || "";
+      let added = 0;
+
+      raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(line => {
+        const cleaned = line.replace(/^[-*•\d.)、\s]+/, "").replace(/[×xX*]\s*(\d+)/g, ",$1").replace(/[（()）\[\]【】]/g, ",");
+        const tokens = cleaned.split(/[,，、・/|\t\s]+/).map(t => t.trim()).filter(Boolean);
+        let attr = "", job = "", part = "", qty = 1, recipient = "";
+        tokens.forEach(tok => {
+          const a = normalizeAttr(tok);
+          if (!attr && a) { attr = a; return; }
+          const j = normalizeJobToken(tok);
+          if (!job && j) { job = j; return; }
+          if (!part && (VALID_PARTS.includes(tok) || /^(頭|头|手|衣|腳|脚|武|盾|顿)(部|甲|盔|鞋|靴|器)?$/.test(tok))) { part = normalizePart(tok); return; }
+          if (/^\d+$/.test(tok)) { qty = Math.max(1, parseInt(tok, 10)); return; }
+          if (!recipient && tok !== "不限" && tok !== "不限职业") recipient = tok.replace(/^→/, "");
+        });
+        if (part || attr || job) {
+          addLootRow(part || "頭", attr || defaultAttr, job || defaultJob, qty, recipient);
+          added += 1;
+        }
+      });
+      if (added > 0) box.value = "";
+    }
+
+    async function addRaid() {
+      const date = document.getElementById("raidDate").value || toLocalDateStr(new Date());
+      const raidCount = Math.max(1, parseInt(document.getElementById("raidCountInput").value, 10) || 1);
+      const dungeon = document.getElementById("dungeonName").value.trim();
+      const participants = Array.from(document.querySelectorAll('input[name="participant"]:checked')).map(cb => cb.value);
+      if (!dungeon) { alert("请填写副本或批次说明！"); return; }
+      if (!participants.length) { alert("请至少勾选 1 位出勤成员！"); return; }
+
+      const loots = Array.from(document.querySelectorAll("#lootRowsArea .loot-row")).map(row => ({
+        part: normalizePart(row.querySelector(".loot-part").value),
+        combo: normalizeAttr(row.querySelector(".loot-combo").value) || "黃昏",
+        job: row.querySelector(".loot-job").value,
+        qty: Math.max(1, parseInt(row.querySelector(".loot-qty").value, 10) || 1),
+        recipient: row.querySelector(".loot-recipient").value.trim()
+      }));
+
+      appData.raids.unshift({ id: Date.now(), date, raidCount, dungeon, participants, loots });
+      const ok = await saveDataToCloud();
+      if (ok) {
+        document.getElementById("lootRowsArea").innerHTML = "";
+        document.getElementById("raidCountInput").value = 1;
+        updateDraftSummary();
+        toggleAllParticipants(false);
+      }
+    }
+
+    function copyReport() {
+      const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
+      const monthlyRaids = getMonthlyFilteredRaids();
+      const { list, totalRaidSessions } = getMonthlyAttendance(monthlyRaids);
+      if (!totalRaidSessions) { alert("目前选定月份内没有场次可复制喔！"); return; }
+      let text = `【出勤统计（${anchorMonth}）】共 ${totalRaidSessions} 场\n`;
+      list.forEach(item => { text += `${item.name}：${item.count}/${totalRaidSessions} 场（份额 ${item.sharePct}%）\n`; });
+      navigator.clipboard.writeText(text).then(() => alert("已复制战报！"));
+    }
+
+    function renderAll() {
+      rebuildVaultFromRaids();
+
+      const names = Array.from(new Set((appData.raids || []).map(r => r.dungeon).filter(Boolean)));
+      document.getElementById("dungeonSuggestions").innerHTML = names.map(n => `<option value="${escapeAttr(n)}"></option>`).join("");
+      const dSelect = document.getElementById("dungeonFilter");
+      if (selectedDungeon !== ALL_DUNGEONS && !names.includes(selectedDungeon)) selectedDungeon = ALL_DUNGEONS;
+      dSelect.innerHTML = `<option value="${ALL_DUNGEONS}">全部副本</option>` + names.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join("");
+      dSelect.value = selectedDungeon;
+
+      const recipients = new Set((appData.roster || []).map(n => String(n).trim()).filter(Boolean));
+      (appData.raids || []).forEach(r => (r.loots || []).forEach(it => { if (it.recipient) recipients.add(it.recipient.trim()); }));
+      document.getElementById("recipientSuggestions").innerHTML = Array.from(recipients).map(n => `<option value="${escapeAttr(n)}"></option>`).join("");
+
+      const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
+      const monthlyRaids = getMonthlyFilteredRaids();
+      const { list: attList, totalRaidSessions } = getMonthlyAttendance(monthlyRaids);
+
+      document.getElementById("monthSessionsBadge").textContent = `本月共 ${totalRaidSessions} 场`;
+      document.getElementById("monthScopeLabel").textContent = `${anchorMonth}・${selectedDungeon === ALL_DUNGEONS ? "全部副本" : selectedDungeon}`;
+      document.getElementById("totalRaidsCount").textContent = totalRaidSessions;
+
+      const topAtt = attList[0] && attList[0].count > 0 ? `${attList[0].name}（${attList[0].count}/${totalRaidSessions}场）` : "暂无";
+      document.getElementById("quickSummaryBox").innerHTML = `本月累计 <strong>${totalRaidSessions}</strong> 场，参与最多为 <strong>${escapeHtml(topAtt)}</strong>。仅供参考，以仓库为准。`;
+
+      const maxCount = Math.max(1, ...attList.map(x => x.count || 0));
+      document.getElementById("attendanceChartArea").innerHTML = attList.length
+        ? attList.map(item => `
+            <div class="att-bar-row">
+              <div class="att-bar-name">${escapeHtml(item.name)}</div>
+              <div class="att-bar-track"><div class="att-bar-fill" style="width:${Math.min(100, Math.round(((item.count || 0) / maxCount) * 100))}%;"></div></div>
+              <div class="att-bar-stat">${item.count}/${totalRaidSessions}场 (${item.sharePct}%)</div>
+            </div>
+          `).join("")
+        : `<div class="empty">暂无出勤纪录</div>`;
+
+      document.getElementById("rosterArea").innerHTML = (appData.roster || []).length
+        ? appData.roster.map(name => {
+            const prof = appData.memberProfiles[name] || { job: "", pref: "" };
+            const pref = getPrimaryPref(prof);
+            return `
+              <div class="member-card-item">
+                <div class="member-edit-controls">
+                  <strong>${escapeHtml(name)}</strong>
+                  <select class="inline-select" onchange="updateMemberJob('${escapeAttr(name)}', this.value)">
+                    <option value="" ${!prof.job ? "selected" : ""}>未设职业</option>
+                    ${VALID_JOBS.map(j => `<option value="${j}" ${prof.job === j ? "selected" : ""}>${j}</option>`).join("")}
+                  </select>
+                  <select class="inline-select" onchange="updateMemberPref('${escapeAttr(name)}', this.value)">
+                    <option value="" ${!pref ? "selected" : ""}>尚未决定</option>
+                    ${VALID_ATTRS.map(a => `<option value="${a}" ${pref === a ? "selected" : ""}>${a}</option>`).join("")}
+                  </select>
+                </div>
+                <span class="member-del" onclick="removeMember('${escapeAttr(name)}')">×</span>
+              </div>
+            `;
+          }).join("")
+        : `<div class="empty">尚无成员名单</div>`;
+
+      document.getElementById("checkMembersArea").innerHTML = (appData.roster || []).length
+        ? appData.roster.map(name => `<span class="check-chip"><label><input type="checkbox" name="participant" value="${escapeAttr(name)}" />${escapeHtml(name)}</label></span>`).join("")
+        : `<span class="empty">新增成员后，这里会出现勾选框</span>`;
+
+      renderVaultJobBoard();
+      renderDistributeTab();
+      renderCalendar();
+      renderHistorySection(monthlyRaids);
+      updateDraftSummary();
+    }
+
+    window.onFilterChange = onFilterChange;
+    window.setThisMonth = setThisMonth;
+    window.syncMonthFromCalendar = syncMonthFromCalendar;
+    window.selectCalendarDate = selectCalendarDate;
+    window.switchVaultAttrTab = switchVaultAttrTab;
+    window.switchVaultTab = switchVaultTab;
+    window.switchMgmtTab = switchMgmtTab;
+    window.switchHistoryViewMode = switchHistoryViewMode;
+    window.stepHistoryDay = stepHistoryDay;
+    window.jumpToHistoryDate = jumpToHistoryDate;
+    window.copyReport = copyReport;
+    window.addMember = addMember;
+    window.updateMemberJob = updateMemberJob;
+    window.updateMemberPref = updateMemberPref;
+    window.removeMember = removeMember;
+    window.toggleAllParticipants = toggleAllParticipants;
+    window.quickAddPart = quickAddPart;
+    window.parseAndAppendLootText = parseAndAppendLootText;
+    window.addLootRow = addLootRow;
+    window.updateDraftSummary = updateDraftSummary;
+    window.addRaid = addRaid;
+
+    const today = toLocalDateStr(new Date());
+    const thisMonth = toLocalMonthStr(new Date());
+    document.getElementById("raidDate").value = today;
+    document.getElementById("monthAnchorInput").value = thisMonth;
+    document.getElementById("calMonthInput").value = thisMonth;
+    loadLatestScreenshot();
+    switchMgmtTab(1);
+    renderAll();
+    initFirebase();
+  </script>
+</body>
+</html>
