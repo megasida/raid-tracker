@@ -16,7 +16,6 @@
     }
     .container { max-width: 1180px; margin: 0 auto; }
 
-    /* 紧凑上方标题栏 */
     .compact-header {
       display: flex;
       align-items: center;
@@ -51,7 +50,7 @@
       margin-bottom: 16px;
     }
     label { display: block; font-size: 13px; color: #94a3b8; margin: 8px 0 4px; }
-    input[type="text"], input[type="date"], input[type="number"], input[type="month"], select, textarea {
+    input[type="text"], input[type="password"], input[type="date"], input[type="number"], input[type="month"], select, textarea {
       width: 100%;
       padding: 7px 10px;
       border-radius: 6px;
@@ -120,7 +119,6 @@
     .btn-ok:hover { background: #065f46; }
     .badge { background: #0f2942; color: #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
 
-    /* 图 2：仓库截图区（只看最新版 + 日期） */
     .latest-only-pill {
       background: #103326;
       color: #6ee7b7;
@@ -154,10 +152,10 @@
       margin: 0 auto;
     }
 
-    /* 图 1：两个圈起区块平行等高并排 + 3 号行事历在下方 */
+    /* 左右均高平行 */
     .parallel-row {
       display: grid;
-      grid-template-columns: 1fr 1.15fr;
+      grid-template-columns: 1fr 1fr;
       gap: 16px;
       align-items: stretch;
       margin-bottom: 16px;
@@ -167,6 +165,7 @@
       margin-bottom: 0;
       display: flex;
       flex-direction: column;
+      height: 100%;
     }
     .flex-grow-panel { flex: 1; display: flex; flex-direction: column; }
 
@@ -181,7 +180,7 @@
     }
     .scroll-panel {
       flex: 1;
-      min-height: 240px;
+      min-height: 260px;
       max-height: 360px;
       overflow-y: auto;
       border: 1px solid #293144;
@@ -204,48 +203,7 @@
     .att-bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #34d399); border-radius: 999px; min-width: 2%; }
     .att-bar-stat { text-align: right; color: #93c5fd; white-space: nowrap; font-size: 11px; }
 
-    .vault-attr-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-    .vault-attr-tab {
-      padding: 4px 12px;
-      font-size: 12px;
-      border-radius: 7px;
-      background: #171c28;
-      color: #94a3b8;
-      border: 1px solid #2c374e;
-    }
-    .vault-attr-tab.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
-    .vault-job-board {
-      border: 1px solid #293144;
-      border-radius: 8px;
-      background: #141822;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      max-height: 215px;
-      overflow-y: auto;
-    }
-    .vault-job-line {
-      display: grid;
-      grid-template-columns: 64px 1fr;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 7px;
-      border-radius: 6px;
-      background: #192030;
-      border: 1px solid #263147;
-    }
-    .vault-job-label { font-size: 12px; font-weight: bold; color: #bae6fd; }
-    .vault-part-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-    .vault-part-chip {
-      padding: 2px 8px;
-      font-size: 11px;
-      border-radius: 5px;
-      background: #123328;
-      color: #6ee7b7;
-      border: 1px solid #225c48;
-    }
-    .vault-tabs-bar { display: flex; gap: 6px; margin-top: 10px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
+    .vault-tabs-bar { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
     .vault-tab-btn {
       padding: 5px 11px;
       font-size: 12px;
@@ -261,8 +219,8 @@
       border: 1px solid #2a3449;
       border-radius: 8px;
       padding: 10px;
-      min-height: 120px;
-      max-height: 210px;
+      min-height: 260px;
+      max-height: 360px;
       overflow-y: auto;
       font-size: 12px;
     }
@@ -325,7 +283,6 @@
     .cap-24 { color: #38bdf8; font-weight: 900; font-size: 14px; }
     .cap-12 { color: #fbbf24; font-weight: 900; font-size: 14px; }
 
-    /* 图 3：明显分隔「管理用」与三个分页 */
     .admin-divider-section {
       margin-top: 24px;
       padding-top: 14px;
@@ -350,6 +307,27 @@
       font-weight: 900;
       letter-spacing: 1px;
     }
+    .lock-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #1b202e;
+      border: 1px solid #35415c;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .lock-status-badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .lock-locked { background: #3f1d24; color: #fca5a5; border: 1px solid #7f1d1d; }
+    .lock-unlocked { background: #103324; color: #6ee7b7; border: 1px solid #1f5c42; }
+
     .mgmt-tabs-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .mgmt-tab-btn {
       padding: 7px 14px;
@@ -451,12 +429,11 @@
 </head>
 <body>
   <div class="container">
-    <!-- 紧凑上方标题栏 -->
     <div class="compact-header">
       <h1>⚔️ 副本出勤与库存统计</h1>
       <div class="row">
         <button type="button" class="btn-sub btn-sm" onclick="copyReport()">📋 复制战报</button>
-        <a href="#admin-manage-section"><button type="button" class="btn-primary btn-sm">⚙️ 管理用</button></a>
+        <a href="#admin-manage-section"><button type="button" class="btn-primary btn-sm">🔒 管理用</button></a>
       </div>
     </div>
 
@@ -479,7 +456,7 @@
       </div>
     </div>
 
-    <!-- 图 2：仓库截图区（只看最新版 + 日期） -->
+    <!-- 仓库截图区（只看最新版 + 日期） -->
     <div class="card" id="daily-screenshot-card">
       <div class="card-head">
         <div class="row">
@@ -494,7 +471,7 @@
       </div>
     </div>
 
-    <!-- 图 1：两个圈起区块平行等高并排 -->
+    <!-- 左右两向均高平行 -->
     <div class="parallel-row">
       <div class="card">
         <h2>📌 分装懒人摘要与玩家出勤统计</h2>
@@ -508,15 +485,7 @@
       </div>
 
       <div class="card">
-        <h2>🗄️ 道具法柜库存（点属性看各职业部位）</h2>
-        <div class="vault-attr-tabs">
-          <button type="button" id="vAttrTab-黃昏" class="vault-attr-tab active" onclick="switchVaultAttrTab('黃昏')">黃昏</button>
-          <button type="button" id="vAttrTab-黎明" class="vault-attr-tab" onclick="switchVaultAttrTab('黎明')">黎明</button>
-          <button type="button" id="vAttrTab-末日" class="vault-attr-tab" onclick="switchVaultAttrTab('末日')">末日</button>
-          <button type="button" id="vAttrTab-生命" class="vault-attr-tab" onclick="switchVaultAttrTab('生命')">生命</button>
-        </div>
-        <div id="vaultJobBoardArea" class="vault-job-board"></div>
-
+        <h2>📦 成员套装进度一览</h2>
         <div class="vault-tabs-bar">
           <button type="button" id="tabBtn-pending" class="vault-tab-btn active" onclick="switchVaultTab('pending')">⏳ 尚未完成</button>
           <button type="button" id="tabBtn-completed" class="vault-tab-btn" onclick="switchVaultTab('completed')">✅ 已完成</button>
@@ -525,7 +494,7 @@
       </div>
     </div>
 
-    <!-- 图 1 标记 3：出勤行事历在两个并排区块下方 -->
+    <!-- 出勤行事历 -->
     <div class="card" id="calendar-card">
       <h2>🗓️ 出勤行事历（亮色有场次・点选看当天）</h2>
       <div class="row" style="justify-content: space-between; margin-bottom: 4px;">
@@ -536,156 +505,170 @@
       <div id="selectedDayRaids" class="cal-summary-line">尚无场次纪录</div>
     </div>
 
-    <!-- 图 3：明显分隔「管理用」与三个分页 -->
+    <!-- 管理用分隔 + 密码锁 + 三个分页 -->
     <div class="admin-divider-section" id="admin-manage-section">
       <div class="admin-divider-header">
         <div class="row">
           <span class="admin-divider-tag">管理用</span>
-          <span style="font-size:12px; color:#94a3b8;">场次明细、成员设定与批次登录已分入下方三个分页</span>
+          <span id="adminLockBadge" class="lock-status-badge lock-locked">🔒 已上锁（需输入密码）</span>
         </div>
         <a href="#"><button type="button" class="btn-sub btn-sm">↑ 回顶部</button></a>
       </div>
 
-      <div class="mgmt-tabs-bar">
-        <button type="button" id="mgmtTab-1" class="mgmt-tab-btn active" onclick="switchMgmtTab(1)">① 场次纪录明细</button>
-        <button type="button" id="mgmtTab-2" class="mgmt-tab-btn" onclick="switchMgmtTab(2)">② 成员名单、职业与主攻属性</button>
-        <button type="button" id="mgmtTab-3" class="mgmt-tab-btn" onclick="switchMgmtTab(3)">③ 批次／单场纪录登录</button>
+      <div class="lock-box">
+        <div class="row" style="flex:1; min-width:240px;">
+          <input
+            type="password"
+            id="adminPasswordInput"
+            style="max-width:220px;"
+            placeholder="请输入管理密码"
+            onkeydown="if(event.key==='Enter') unlockAdminSection()"
+          />
+          <button type="button" id="unlockAdminBtn" class="btn-primary btn-sm" onclick="unlockAdminSection()">🔓 解锁管理用</button>
+          <button type="button" id="lockAdminBtn" class="btn-sub btn-sm" style="display:none;" onclick="lockAdminSection()">🔒 上锁</button>
+        </div>
+        <span id="adminLockHint" style="font-size:12px; color:#94a3b8;">输入密码后才能使用下方三个分页与修改资料</span>
       </div>
 
-      <!-- 分页 1：场次纪录明细 -->
-      <div class="card" id="mgmtPanel-1">
-        <div class="card-head">
-          <h2>① 场次纪录明细</h2>
-          <div class="row" style="gap:4px;">
-            <button type="button" id="historyMode-day" class="vault-tab-btn active" onclick="switchHistoryViewMode('day')">📅 每日一页</button>
-            <button type="button" id="historyMode-all" class="vault-tab-btn" onclick="switchHistoryViewMode('all')">📋 本月全部</button>
-          </div>
+      <div id="adminProtectedContent" style="display:none;">
+        <div class="mgmt-tabs-bar">
+          <button type="button" id="mgmtTab-1" class="mgmt-tab-btn active" onclick="switchMgmtTab(1)">① 场次纪录明细</button>
+          <button type="button" id="mgmtTab-2" class="mgmt-tab-btn" onclick="switchMgmtTab(2)">② 成员名单、职业与主攻属性</button>
+          <button type="button" id="mgmtTab-3" class="mgmt-tab-btn" onclick="switchMgmtTab(3)">③ 批次／单场纪录登录</button>
         </div>
 
-        <div id="dayPagerBar" class="day-pager-bar">
-          <div class="row" style="gap:6px;">
-            <button type="button" class="btn-sub btn-sm" onclick="stepHistoryDay(-1)">◀ 上一日</button>
-            <strong id="historyCurrentDateLabel" style="color:#7dd3fc;">--</strong>
-            <button type="button" class="btn-sub btn-sm" onclick="stepHistoryDay(1)">下一日 ▶</button>
-          </div>
-          <div id="historyDayQuickButtons" class="row" style="gap:4px;"></div>
-        </div>
-
-        <div class="scroll-panel-xl">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:120px;">日期 / 副本</th>
-                <th>出勤场次与掉落</th>
-              </tr>
-            </thead>
-            <tbody id="raidHistoryTable"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 分页 2：成员名单、职业与主攻属性 -->
-      <div class="card" id="mgmtPanel-2" style="display:none;">
-        <h2>② 成员名单、职业与主攻属性</h2>
-        <div class="member-form-box">
-          <div class="row">
-            <input type="text" id="newMemberInput" style="flex:1; min-width:120px;" placeholder="玩家名称，例如：多多绿" onkeydown="if(event.key==='Enter') addMember()" />
-            <select id="newMemberClass" style="width:auto; min-width:100px;">
-              <option value="">未设职业</option>
-              <option value="劍鬥">劍鬥</option>
-              <option value="聖騎">聖騎</option>
-              <option value="狙擊">狙擊</option>
-              <option value="突擊">突擊</option>
-              <option value="黑魔">黑魔</option>
-              <option value="聖徒">聖徒</option>
-            </select>
-            <select id="newMemberPref" style="width:auto; min-width:110px;">
-              <option value="">尚未决定</option>
-              <option value="黃昏">黃昏</option>
-              <option value="黎明">黎明</option>
-              <option value="末日">末日</option>
-              <option value="生命">生命</option>
-            </select>
-            <button type="button" class="btn-sub" onclick="addMember()">+ 新增</button>
-          </div>
-        </div>
-        <div id="rosterArea" class="member-cards"></div>
-      </div>
-
-      <!-- 分页 3：批次／单场纪录登录 -->
-      <div class="card" id="mgmtPanel-3" style="display:none;">
-        <h2>③ 批次／单场纪录登录（出勤预设不勾选）</h2>
-        <div class="row">
-          <div style="flex:1; min-width:140px;">
-            <label>日期</label>
-            <input type="date" id="raidDate" />
-          </div>
-          <div style="width:110px;">
-            <label>打了几场</label>
-            <input type="number" id="raidCountInput" min="1" step="1" value="1" />
-          </div>
-        </div>
-
-        <label>副本或批次说明（中途有人进出请拆成两笔）</label>
-        <input type="text" id="dungeonName" list="dungeonSuggestions" autocomplete="off" placeholder="例如：12人场 / 24人场" />
-        <datalist id="dungeonSuggestions"></datalist>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-          <label style="margin:0;">勾选本批出勤成员（预设未勾选）</label>
-          <div class="row" style="gap:4px;">
-            <button type="button" class="btn-sub btn-sm" onclick="toggleAllParticipants(true)">全选</button>
-            <button type="button" class="btn-sub btn-sm" onclick="toggleAllParticipants(false)">全清</button>
-          </div>
-        </div>
-        <div id="checkMembersArea" class="check-grid"></div>
-
-        <div class="quick-preset-bar">
-          <div class="row" style="justify-content:space-between;">
-            <span style="color:#bae6fd; font-weight:bold;">⚡ 整批快速带入（点部位立刻新增一列）</span>
-            <span id="lootDraftSummary" style="color:#fbbf24;">目前已列 0 项（共 0 件）</span>
-          </div>
-          <div class="row" style="margin-top:6px;">
-            <select id="presetAttrSelect" class="inline-select">
-              <option value="黃昏">预设：黃昏</option>
-              <option value="黎明">预设：黎明</option>
-              <option value="末日">预设：末日</option>
-              <option value="生命">预设：生命</option>
-            </select>
-            <select id="presetJobSelect" class="inline-select">
-              <option value="">预设：不限职业</option>
-              <option value="劍鬥">预设：劍鬥</option>
-              <option value="聖騎">预设：聖騎</option>
-              <option value="狙擊">预设：狙擊</option>
-              <option value="突擊">预设：突擊</option>
-              <option value="黑魔">预设：黑魔</option>
-              <option value="聖徒">预设：聖徒</option>
-            </select>
-            <input type="number" id="presetQtyInput" min="1" step="1" value="1" style="width:68px; padding:3px 6px; font-size:12px;" />
-          </div>
-          <div class="part-quick-btns">
-            <button type="button" class="btn-part-quick" onclick="quickAddPart('頭')">+ 頭</button>
-            <button type="button" class="btn-part-quick" onclick="quickAddPart('手')">+ 手</button>
-            <button type="button" class="btn-part-quick" onclick="quickAddPart('衣')">+ 衣</button>
-            <button type="button" class="btn-part-quick" onclick="quickAddPart('腳')">+ 腳</button>
-            <button type="button" class="btn-part-quick" onclick="quickAddPart('武')">+ 武</button>
-            <button type="button" class="btn-part-quick" onclick="quickAddPart('盾')">+ 盾</button>
-            <button type="button" class="btn-sub btn-sm" style="margin-left:auto;" onclick="addLootRow()">+ 空白列</button>
-          </div>
-
-          <div class="batch-paste-box">
-            <div class="row" style="justify-content:space-between; margin-bottom:4px;">
-              <span style="color:#93c5fd; font-weight:bold;">📋 贴上清单批次带入</span>
-              <button type="button" class="btn-ok btn-sm" onclick="parseAndAppendLootText()">⚡ 一键解析带入</button>
+        <div class="card" id="mgmtPanel-1">
+          <div class="card-head">
+            <h2>① 场次纪录明细</h2>
+            <div class="row" style="gap:4px;">
+              <button type="button" id="historyMode-day" class="vault-tab-btn active" onclick="switchHistoryViewMode('day')">📅 每日一页</button>
+              <button type="button" id="historyMode-all" class="vault-tab-btn" onclick="switchHistoryViewMode('all')">📋 本月全部</button>
             </div>
-            <textarea id="batchLootTextarea" rows="2" placeholder="每行一笔，例如：&#10;黃昏,劍鬥,頭,2&#10;黎明,聖徒,衣,1,多多绿"></textarea>
+          </div>
+
+          <div id="dayPagerBar" class="day-pager-bar">
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn-sub btn-sm" onclick="stepHistoryDay(-1)">◀ 上一日</button>
+              <strong id="historyCurrentDateLabel" style="color:#7dd3fc;">--</strong>
+              <button type="button" class="btn-sub btn-sm" onclick="stepHistoryDay(1)">下一日 ▶</button>
+            </div>
+            <div id="historyDayQuickButtons" class="row" style="gap:4px;"></div>
+          </div>
+
+          <div class="scroll-panel-xl">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:120px;">日期 / 副本</th>
+                  <th>出勤场次与掉落</th>
+                </tr>
+              </thead>
+              <tbody id="raidHistoryTable"></tbody>
+            </table>
           </div>
         </div>
 
-        <datalist id="recipientSuggestions"></datalist>
-        <div id="lootRowsArea" class="loot-rows"></div>
+        <div class="card" id="mgmtPanel-2" style="display:none;">
+          <h2>② 成员名单、职业与主攻属性</h2>
+          <div class="member-form-box">
+            <div class="row">
+              <input type="text" id="newMemberInput" style="flex:1; min-width:120px;" placeholder="玩家名称，例如：多多绿" onkeydown="if(event.key==='Enter') addMember()" />
+              <select id="newMemberClass" style="width:auto; min-width:100px;">
+                <option value="">未设职业</option>
+                <option value="劍鬥">劍鬥</option>
+                <option value="聖騎">聖騎</option>
+                <option value="狙擊">狙擊</option>
+                <option value="突擊">突擊</option>
+                <option value="黑魔">黑魔</option>
+                <option value="聖徒">聖徒</option>
+              </select>
+              <select id="newMemberPref" style="width:auto; min-width:110px;">
+                <option value="">尚未决定</option>
+                <option value="黃昏">黃昏</option>
+                <option value="黎明">黎明</option>
+                <option value="末日">末日</option>
+                <option value="生命">生命</option>
+              </select>
+              <button type="button" class="btn-sub" onclick="addMember()">+ 新增</button>
+            </div>
+          </div>
+          <div id="rosterArea" class="member-cards"></div>
+        </div>
 
-        <div style="margin-top:14px;">
-          <button type="button" class="btn-primary" style="width:100%;" onclick="addRaid()">💾 储存并同步纪录</button>
+        <div class="card" id="mgmtPanel-3" style="display:none;">
+          <h2>③ 批次／单场纪录登录（出勤预设不勾选）</h2>
+          <div class="row">
+            <div style="flex:1; min-width:140px;">
+              <label>日期</label>
+              <input type="date" id="raidDate" />
+            </div>
+            <div style="width:110px;">
+              <label>打了几场</label>
+              <input type="number" id="raidCountInput" min="1" step="1" value="1" />
+            </div>
+          </div>
+
+          <label>副本或批次说明（中途有人进出请拆成两笔）</label>
+          <input type="text" id="dungeonName" list="dungeonSuggestions" autocomplete="off" placeholder="例如：12人场 / 24人场" />
+          <datalist id="dungeonSuggestions"></datalist>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+            <label style="margin:0;">勾选本批出勤成员（预设未勾选）</label>
+            <div class="row" style="gap:4px;">
+              <button type="button" class="btn-sub btn-sm" onclick="toggleAllParticipants(true)">全选</button>
+              <button type="button" class="btn-sub btn-sm" onclick="toggleAllParticipants(false)">全清</button>
+            </div>
+          </div>
+          <div id="checkMembersArea" class="check-grid"></div>
+
+          <div class="quick-preset-bar">
+            <div class="row" style="justify-content:space-between;">
+              <span style="color:#bae6fd; font-weight:bold;">⚡ 整批快速带入（点部位立刻新增一列）</span>
+              <span id="lootDraftSummary" style="color:#fbbf24;">目前已列 0 项（共 0 件）</span>
+            </div>
+            <div class="row" style="margin-top:6px;">
+              <select id="presetAttrSelect" class="inline-select">
+                <option value="黃昏">预设：黃昏</option>
+                <option value="黎明">预设：黎明</option>
+                <option value="末日">预设：末日</option>
+                <option value="生命">预设：生命</option>
+              </select>
+              <select id="presetJobSelect" class="inline-select">
+                <option value="">预设：不限职业</option>
+                <option value="劍鬥">预设：劍鬥</option>
+                <option value="聖騎">预设：聖騎</option>
+                <option value="狙擊">预设：狙擊</option>
+                <option value="突擊">预设：突擊</option>
+                <option value="黑魔">预设：黑魔</option>
+                <option value="聖徒">预设：聖徒</option>
+              </select>
+              <input type="number" id="presetQtyInput" min="1" step="1" value="1" style="width:68px; padding:3px 6px; font-size:12px;" />
+            </div>
+            <div class="part-quick-btns">
+              <button type="button" class="btn-part-quick" onclick="quickAddPart('頭')">+ 頭</button>
+              <button type="button" class="btn-part-quick" onclick="quickAddPart('手')">+ 手</button>
+              <button type="button" class="btn-part-quick" onclick="quickAddPart('衣')">+ 衣</button>
+              <button type="button" class="btn-part-quick" onclick="quickAddPart('腳')">+ 腳</button>
+              <button type="button" class="btn-part-quick" onclick="quickAddPart('武')">+ 武</button>
+              <button type="button" class="btn-part-quick" onclick="quickAddPart('盾')">+ 盾</button>
+              <button type="button" class="btn-sub btn-sm" style="margin-left:auto;" onclick="addLootRow()">+ 空白列</button>
+            </div>
+
+            <div class="batch-paste-box">
+              <div class="row" style="justify-content:space-between; margin-bottom:4px;">
+                <span style="color:#93c5fd; font-weight:bold;">📋 贴上清单批次带入</span>
+                <button type="button" class="btn-ok btn-sm" onclick="parseAndAppendLootText()">⚡ 一键解析带入</button>
+              </div>
+              <textarea id="batchLootTextarea" rows="2" placeholder="每行一笔，例如：&#10;黃昏,劍鬥,頭,2&#10;黎明,聖徒,衣,1,多多绿"></textarea>
+            </div>
+          </div>
+
+          <datalist id="recipientSuggestions"></datalist>
+          <div id="lootRowsArea" class="loot-rows"></div>
+
+          <div style="margin-top:14px;">
+            <button type="button" class="btn-primary" style="width:100%;" onclick="addRaid()">💾 储存并同步纪录</button>
+          </div>
         </div>
       </div>
     </div>
@@ -705,13 +688,14 @@
       measurementId: "G-0GN1XC33NL"
     };
 
+    const ADMIN_PASSWORD = "raid2026";
+    const ADMIN_AUTH_KEY = "raid_admin_unlocked_v1";
     const COLLECTION_NAME = "raid_tracker";
     const DOC_ID = "shared_board";
     const ALL_DUNGEONS = "__ALL__";
     const VALID_PARTS = ["頭", "手", "衣", "腳", "武", "盾"];
     const VALID_ATTRS = ["黃昏", "黎明", "末日", "生命"];
     const VALID_JOBS = ["劍鬥", "聖騎", "狙擊", "突擊", "黑魔", "聖徒"];
-    const VAULT_ATTR_TABS = ["黃昏", "黎明", "末日", "生命"];
 
     let appData = { roster: [], memberProfiles: {}, raids: [], manualActions: [] };
     let computedVault = {};
@@ -720,9 +704,54 @@
     let selectedCalendarDate = "";
     let historyViewMode = "day";
     let activeHistoryDate = "";
-    let activeVaultAttrTab = "黃昏";
     let activeVaultTab = "pending";
     let activeMgmtTab = 1;
+    let isAdminUnlocked = sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
+
+    function applyAdminLockState() {
+      const badge = document.getElementById("adminLockBadge");
+      const content = document.getElementById("adminProtectedContent");
+      const input = document.getElementById("adminPasswordInput");
+      const unlockBtn = document.getElementById("unlockAdminBtn");
+      const lockBtn = document.getElementById("lockAdminBtn");
+      const hint = document.getElementById("adminLockHint");
+
+      if (isAdminUnlocked) {
+        badge.className = "lock-status-badge lock-unlocked";
+        badge.textContent = "🔓 已解锁管理权限";
+        content.style.display = "block";
+        input.style.display = "none";
+        unlockBtn.style.display = "none";
+        lockBtn.style.display = "inline-block";
+        hint.textContent = "已解锁，可切换下方三个分页进行操作";
+      } else {
+        badge.className = "lock-status-badge lock-locked";
+        badge.textContent = "🔒 已上锁（需输入密码）";
+        content.style.display = "none";
+        input.style.display = "inline-block";
+        unlockBtn.style.display = "inline-block";
+        lockBtn.style.display = "none";
+        hint.textContent = "输入密码后才能使用下方三个分页与修改资料";
+      }
+    }
+
+    function unlockAdminSection() {
+      const input = document.getElementById("adminPasswordInput");
+      if (input.value === ADMIN_PASSWORD) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+        input.value = "";
+        applyAdminLockState();
+      } else {
+        alert("密码不正确！");
+      }
+    }
+
+    function lockAdminSection() {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem(ADMIN_AUTH_KEY);
+      applyAdminLockState();
+    }
 
     function toLocalDateStr(d = new Date()) {
       const y = d.getFullYear();
@@ -822,7 +851,6 @@
         .replace(/\b12\b/g, '<span class="cap-12">12</span>');
     }
 
-    /* 只看最新版：依序比对最近 30 天的 20261209.png / 2026-12-09.png / images/ 路径 */
     function loadLatestScreenshot() {
       const badgeEl = document.getElementById("latestShotDateBadge");
       const fileLabelEl = document.getElementById("latestShotFileLabel");
@@ -837,16 +865,15 @@
         const day = String(d.getDate()).padStart(2, "0");
         const dashed = `${y}-${m}-${day}`;
         const compact = `${y}${m}${day}`;
-        const label = `${y}-${m}-${day}`;
 
-        candidates.push({ path: `${compact}.png`, dateLabel: label });
-        candidates.push({ path: `${compact}.jpg`, dateLabel: label });
-        candidates.push({ path: `${dashed}.png`, dateLabel: label });
-        candidates.push({ path: `${dashed}.jpg`, dateLabel: label });
-        candidates.push({ path: `images/${compact}.png`, dateLabel: label });
-        candidates.push({ path: `images/${compact}.jpg`, dateLabel: label });
-        candidates.push({ path: `images/${dashed}.png`, dateLabel: label });
-        candidates.push({ path: `images/${dashed}.jpg`, dateLabel: label });
+        candidates.push({ path: `${dashed}.png`, dateLabel: dashed });
+        candidates.push({ path: `${dashed}.jpg`, dateLabel: dashed });
+        candidates.push({ path: `${compact}.png`, dateLabel: dashed });
+        candidates.push({ path: `${compact}.jpg`, dateLabel: dashed });
+        candidates.push({ path: `images/${dashed}.png`, dateLabel: dashed });
+        candidates.push({ path: `images/${dashed}.jpg`, dateLabel: dashed });
+        candidates.push({ path: `images/${compact}.png`, dateLabel: dashed });
+        candidates.push({ path: `images/${compact}.jpg`, dateLabel: dashed });
       }
 
       let idx = 0;
@@ -854,7 +881,7 @@
         if (idx >= candidates.length) {
           badgeEl.textContent = "日期：无图档";
           fileLabelEl.textContent = "";
-          areaEl.innerHTML = `<div class="empty">找不到仓库截图（请确认仓库中有 <code>20261209.png</code> 或 <code>images/2026-12-09.png</code>）</div>`;
+          areaEl.innerHTML = `<div class="empty">目前没有仓库截图（上传后会自动显示最新版）</div>`;
           return;
         }
         const item = candidates[idx++];
@@ -962,6 +989,7 @@
     }
 
     async function saveDataToCloud() {
+      if (!isAdminUnlocked) { alert("请先输入管理密码解锁！"); return false; }
       rebuildVaultFromRaids();
       if (!sharedDocRef) return false;
       try {
@@ -981,6 +1009,7 @@
     }
 
     function switchMgmtTab(tabNum) {
+      if (!isAdminUnlocked) { alert("请先输入管理密码解锁！"); return; }
       activeMgmtTab = [1, 2, 3].includes(tabNum) ? tabNum : 1;
       [1, 2, 3].forEach(n => {
         document.getElementById(`mgmtTab-${n}`)?.classList.toggle("active", n === activeMgmtTab);
@@ -1042,50 +1071,11 @@
       renderAll();
     }
 
-    function switchVaultAttrTab(attr) {
-      activeVaultAttrTab = attr;
-      VAULT_ATTR_TABS.forEach(a => {
-        document.getElementById(`vAttrTab-${a}`)?.classList.toggle("active", a === attr);
-      });
-      renderVaultJobBoard();
-    }
-
     function switchVaultTab(tab) {
       activeVaultTab = tab === "completed" ? "completed" : "pending";
       document.getElementById("tabBtn-pending").classList.toggle("active", activeVaultTab === "pending");
       document.getElementById("tabBtn-completed").classList.toggle("active", activeVaultTab === "completed");
       renderDistributeTab();
-    }
-
-    function renderVaultJobBoard() {
-      const area = document.getElementById("vaultJobBoardArea");
-      const rows = [...VALID_JOBS, "不限"];
-      const byJob = Object.fromEntries(rows.map(r => [r, []]));
-
-      Object.values(computedVault).forEach(v => {
-        const rem = v.remaining || 0;
-        if (rem <= 0) return;
-        const attrKey = normalizeAttr(v.combo) || "黃昏";
-        if (attrKey !== activeVaultAttrTab) return;
-        const jobKey = v.job || "不限";
-        const targetRow = byJob[jobKey] ? jobKey : "不限";
-        byJob[targetRow].push({ part: normalizePart(v.part), rem });
-      });
-
-      const activeRows = rows.filter(r => byJob[r].length > 0);
-      if (activeRows.length === 0) {
-        area.innerHTML = `<div class="empty" style="padding:12px 0;">「${escapeHtml(activeVaultAttrTab)}」目前无剩余库存</div>`;
-        return;
-      }
-
-      area.innerHTML = activeRows.map(jobLabel => `
-        <div class="vault-job-line">
-          <div class="vault-job-label">${escapeHtml(jobLabel)}</div>
-          <div class="vault-part-chips">
-            ${byJob[jobLabel].map(it => `<span class="vault-part-chip">${escapeHtml(it.rem > 1 ? `${it.part}部 ×${it.rem}` : `${it.part}部`)}</span>`).join("")}
-          </div>
-        </div>
-      `).join("");
     }
 
     function renderDistributeTab() {
@@ -1259,10 +1249,7 @@
       const job = document.getElementById("newMemberClass").value;
       const pref = normalizeAttr(document.getElementById("newMemberPref").value);
       if (!name) return;
-      if (appData.roster.includes(name)) {
-        alert("这个名字已经在名单里啰！");
-        return;
-      }
+      if (appData.roster.includes(name)) { alert("这个名字已经在名单里啰！"); return; }
       appData.roster.push(name);
       appData.memberProfiles[name] = { job, pref };
       document.getElementById("newMemberInput").value = "";
@@ -1463,18 +1450,18 @@
         ? appData.roster.map(name => `<span class="check-chip"><label><input type="checkbox" name="participant" value="${escapeAttr(name)}" />${escapeHtml(name)}</label></span>`).join("")
         : `<span class="empty">新增成员后，这里会出现勾选框</span>`;
 
-      renderVaultJobBoard();
       renderDistributeTab();
       renderCalendar();
       renderHistorySection(monthlyRaids);
       updateDraftSummary();
     }
 
+    window.unlockAdminSection = unlockAdminSection;
+    window.lockAdminSection = lockAdminSection;
     window.onFilterChange = onFilterChange;
     window.setThisMonth = setThisMonth;
     window.syncMonthFromCalendar = syncMonthFromCalendar;
     window.selectCalendarDate = selectCalendarDate;
-    window.switchVaultAttrTab = switchVaultAttrTab;
     window.switchVaultTab = switchVaultTab;
     window.switchMgmtTab = switchMgmtTab;
     window.switchHistoryViewMode = switchHistoryViewMode;
@@ -1497,8 +1484,8 @@
     document.getElementById("raidDate").value = today;
     document.getElementById("monthAnchorInput").value = thisMonth;
     document.getElementById("calMonthInput").value = thisMonth;
+    applyAdminLockState();
     loadLatestScreenshot();
-    switchMgmtTab(1);
     renderAll();
     initFirebase();
   </script>
