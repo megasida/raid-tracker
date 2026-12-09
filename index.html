@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>副本掉落与出勤统计（云端同步版・月结算・属性法柜）</title>
+  <title>副本掉落与出勤统计（检视与管理整合版）</title>
   <style>
     * { box-sizing: border-box; font-family: "Microsoft JhengHei", sans-serif; }
+    html { scroll-behavior: smooth; }
     body {
       background: #14171f;
       color: #e6e9ef;
@@ -14,7 +15,7 @@
       line-height: 1.5;
     }
     .container { max-width: 1180px; margin: 0 auto; }
-    h1 { font-size: 22px; margin: 0; color: #7dd3fc; }
+    h1 { font-size: 21px; margin: 0; color: #7dd3fc; }
     h2 { font-size: 17px; margin: 0 0 12px 0; color: #bae6fd; border-bottom: 1px solid #2d3446; padding-bottom: 6px; }
     .card-head {
       display: flex;
@@ -27,8 +28,6 @@
       padding-bottom: 6px;
     }
     .card-head h2 { margin: 0; border: none; padding: 0; }
-    .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; margin-bottom: 16px; }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
     .card {
       background: #1e2330;
       border: 1px solid #2d3446;
@@ -39,12 +38,12 @@
     label { display: block; font-size: 13px; color: #94a3b8; margin: 8px 0 4px; }
     input[type="text"], input[type="password"], input[type="date"], input[type="number"], input[type="month"], select, textarea {
       width: 100%;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: 6px;
       border: 1px solid #3b445c;
       background: #14171f;
       color: #fff;
-      font-size: 14px;
+      font-size: 13px;
     }
     textarea { resize: vertical; font-size: 12px; }
     input:disabled, button:disabled, select:disabled, textarea:disabled {
@@ -59,11 +58,10 @@
       border-radius: 10px;
       padding: 10px 16px;
       margin-bottom: 12px;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: bold;
       color: #bae6fd;
     }
-
     .status-bar, .filter-bar {
       display: flex;
       align-items: center;
@@ -77,7 +75,7 @@
       margin-bottom: 12px;
       font-size: 13px;
     }
-    .filter-bar { background: #1a2030; border-color: #2f3b54; margin-bottom: 16px; }
+    .filter-bar { background: #1a2030; border-color: #2f3b54; margin-bottom: 14px; }
     .sync-pill {
       display: inline-flex;
       align-items: center;
@@ -91,19 +89,16 @@
     .sync-wait { background: #33270d; color: #fbbf24; border: 1px solid #66521e; }
     .sync-err { background: #3f1d24; color: #fca5a5; border: 1px solid #7f1d1d; }
 
-    .auth-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .auth-box input { width: 150px; padding: 5px 9px; font-size: 13px; }
     .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .filter-group label { margin: 0; white-space: nowrap; color: #bae6fd; font-weight: bold; }
+    .filter-group label { margin: 0; white-space: nowrap; color: #bae6fd; font-weight: bold; font-size: 13px; }
     .filter-group select, .filter-group input[type="date"], .filter-group input[type="month"] { width: auto; padding: 5px 9px; font-size: 13px; }
-
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     button {
-      padding: 8px 14px;
+      padding: 7px 13px;
       border: none;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: bold;
     }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
@@ -117,204 +112,169 @@
     .btn-ok:hover:not(:disabled) { background: #065f46; }
     .btn-danger { background: #991b1b; color: #fecaca; padding: 5px 9px; font-size: 12px; }
     .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .badge { background: #0f2942; color: #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
 
-    .readonly-banner {
-      background: #272215;
-      border: 1px dashed #785a1c;
-      color: #fcd34d;
-      padding: 8px 12px;
+    /* 图 2：仓库截图区 */
+    .screenshot-box {
+      background: #151a24;
+      border: 1px solid #2b364f;
       border-radius: 8px;
-      font-size: 13px;
-      margin-bottom: 12px;
+      padding: 12px;
     }
-
-    .member-form-box {
-      background: #171b26;
-      border: 1px solid #2b3347;
+    .screenshot-preview {
+      margin-top: 10px;
+      text-align: center;
+      background: #10141c;
+      border: 1px dashed #2e3b57;
       border-radius: 8px;
       padding: 10px;
-      margin-bottom: 10px;
+    }
+    .screenshot-preview img {
+      max-width: 100%;
+      max-height: 440px;
+      border-radius: 6px;
+      display: block;
+      margin: 0 auto;
     }
 
-    .member-cards {
+    /* 图 1：两个圈起区块平行等高并排 + 3 号行事历在下方 */
+    .parallel-row {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) { .parallel-row { grid-template-columns: 1fr; } }
+    .parallel-row > .card {
+      margin-bottom: 0;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-top: 8px;
-      max-height: 230px;
-      overflow-y: auto;
-      padding-right: 4px;
     }
-    .member-card-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: #22293a;
-      border: 1px solid #353f57;
-      padding: 6px 10px;
+    .flex-grow-panel { flex: 1; display: flex; flex-direction: column; }
+
+    .summary-box {
+      background: #171d29;
+      border: 1px dashed #3b4b6b;
       border-radius: 8px;
-      font-size: 13px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #e2e8f0;
     }
-    .member-edit-controls {
-      display: flex;
+    .scroll-panel {
+      flex: 1;
+      min-height: 240px;
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid #293144;
+      border-radius: 8px;
+      background: #171b26;
+    }
+    .att-chart-list { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; }
+    .att-bar-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 104px;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
+      font-size: 12px;
+      padding: 3px 4px;
+      border-radius: 6px;
     }
-    .inline-select {
-      width: auto !important;
-      padding: 3px 7px !important;
-      font-size: 12px !important;
-      background: #14171f;
+    .att-bar-row:hover { background: #1e2638; }
+    .att-bar-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: bold; color: #e2e8f0; }
+    .att-bar-track { height: 12px; background: #11151d; border: 1px solid #283247; border-radius: 999px; overflow: hidden; }
+    .att-bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #34d399); border-radius: 999px; min-width: 2%; }
+    .att-bar-stat { text-align: right; color: #93c5fd; white-space: nowrap; font-size: 11px; }
+
+    .vault-attr-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .vault-attr-tab {
+      padding: 4px 12px;
+      font-size: 12px;
+      border-radius: 7px;
+      background: #171c28;
+      color: #94a3b8;
+      border: 1px solid #2c374e;
     }
-    .member-del {
-      color: #fca5a5;
-      cursor: pointer;
-      font-weight: bold;
-      padding: 0 4px;
+    .vault-attr-tab.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .vault-job-board {
+      border: 1px solid #293144;
+      border-radius: 8px;
+      background: #141822;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 215px;
+      overflow-y: auto;
     }
-    .attr-tag {
-      display: inline-block;
-      padding: 1px 7px;
-      border-radius: 10px;
+    .vault-job-line {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: #192030;
+      border: 1px solid #263147;
+    }
+    .vault-job-label { font-size: 12px; font-weight: bold; color: #bae6fd; }
+    .vault-part-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .vault-part-chip {
+      padding: 2px 8px;
       font-size: 11px;
-      font-weight: bold;
-      margin-left: 4px;
+      border-radius: 5px;
+      background: #123328;
+      color: #6ee7b7;
+      border: 1px solid #225c48;
     }
+    .vault-tabs-bar { display: flex; gap: 6px; margin-top: 10px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
+    .vault-tab-btn {
+      padding: 5px 11px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #171c28;
+      color: #94a3b8;
+      border: 1px solid #2e384e;
+    }
+    .vault-tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .vault-tab-panel {
+      flex: 1;
+      background: #151a24;
+      border: 1px solid #2a3449;
+      border-radius: 8px;
+      padding: 10px;
+      min-height: 120px;
+      max-height: 210px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+    .claim-card {
+      background: #1b2232;
+      border: 1px solid #2d3852;
+      border-radius: 7px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+    }
+    .claim-card:last-child { margin-bottom: 0; }
+    .claim-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
+    .pct-pill {
+      background: #11352a;
+      color: #6ee7b7;
+      border: 1px solid #23634e;
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 11px;
+    }
+    .pct-pill-warn { background: #2f2612; color: #fcd34d; border: 1px solid #69531f; }
+    .attr-tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: bold; margin-left: 4px; }
     .attr-twilight { background: #3b1d54; color: #e9d5ff; }
     .attr-dawn { background: #4a2c0a; color: #fde68a; }
     .attr-doomsday { background: #4a151b; color: #fecdd3; }
     .attr-life { background: #0f3829; color: #a7f3d0; }
     .attr-pending { background: #2c3345; color: #cbd5e1; }
     .attr-job { background: #162e4a; color: #bae6fd; }
-
-    .job-analysis-box {
-      background: #161b26;
-      border: 1px solid #2c3750;
-      border-radius: 8px;
-      padding: 10px;
-      margin-top: 6px;
-    }
-    .job-tabs-row {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-    .job-tab-btn {
-      padding: 4px 10px;
-      font-size: 12px;
-      border-radius: 999px;
-      background: #1e2536;
-      color: #94a3b8;
-      border: 1px solid #323e59;
-    }
-    .job-tab-btn.active {
-      background: #0284c7;
-      color: #fff;
-      border-color: #38bdf8;
-    }
-    .attr-group-card {
-      background: #1c2333;
-      border: 1px solid #2d3852;
-      border-radius: 7px;
-      padding: 7px 10px;
-      margin-bottom: 6px;
-      font-size: 12px;
-    }
-    .attr-group-card:last-child { margin-bottom: 0; }
-    .attr-group-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-      font-weight: bold;
-    }
-    .member-chip-list {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-    .who-chip {
-      background: #141923;
-      border: 1px solid #34415e;
-      color: #e2e8f0;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-    }
-
-    .check-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-    .check-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: #283042;
-      border: 1px solid #3b445c;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .check-chip label { margin: 0; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-
-    .quick-preset-bar {
-      background: #171c29;
-      border: 1px solid #2b354d;
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-top: 8px;
-      font-size: 12px;
-    }
-    .part-quick-btns {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-    .btn-part-quick {
-      background: #253047;
-      color: #bae6fd;
-      border: 1px solid #3b4d70;
-      padding: 4px 9px;
-      font-size: 12px;
-      border-radius: 6px;
-    }
-    .btn-part-quick:hover:not(:disabled) {
-      background: #0284c7;
-      color: #fff;
-      border-color: #38bdf8;
-    }
-    .batch-paste-box {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed #2d3952;
-    }
-
-    .loot-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-    .loot-row {
-      display: grid;
-      grid-template-columns: 76px 90px 92px 62px 110px auto;
-      gap: 6px;
-      align-items: center;
-      background: #171b26;
-      padding: 8px;
-      border-radius: 8px;
-      border: 1px solid #2b3347;
-    }
-    @media (max-width: 720px) {
-      .loot-row { grid-template-columns: 1fr 1fr; }
-    }
-    .loot-row input, .loot-row select { padding: 6px 8px; font-size: 12px; }
-    .btn-icon-del {
-      background: #3f1d24;
-      color: #fca5a5;
-      padding: 6px 9px;
-      font-size: 12px;
-      border-radius: 6px;
-    }
 
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 6px; }
     .cal-dow { text-align: center; font-size: 11px; color: #94a3b8; padding: 2px 0; }
@@ -333,13 +293,8 @@
     }
     .cal-day:hover { border-color: #38bdf8; }
     .cal-day.empty-cell { background: transparent; border-color: transparent; cursor: default; }
-    .cal-day.has-raid {
-      background: #12354d;
-      border-color: #38bdf8;
-      color: #e0f2fe;
-    }
+    .cal-day.has-raid { background: #12354d; border-color: #38bdf8; color: #e0f2fe; }
     .cal-day.selected-day { outline: 2px solid #fbbf24; }
-
     .cal-summary-line {
       margin-top: 10px;
       background: #161b26;
@@ -350,294 +305,112 @@
       color: #cbd5e1;
       line-height: 1.65;
     }
-    .cap-24 {
-      color: #38bdf8;
-      font-weight: 900;
-      font-size: 14px;
+    .cap-24 { color: #38bdf8; font-weight: 900; font-size: 14px; }
+    .cap-12 { color: #fbbf24; font-weight: 900; font-size: 14px; }
+
+    /* 图 3：明显分隔「管理用」与三个分页 */
+    .admin-divider-section {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 3px solid #ef4444;
     }
-    .cap-12 {
-      color: #fbbf24;
-      font-weight: 900;
+    .admin-divider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .admin-divider-tag {
+      display: inline-block;
+      background: #451a1f;
+      color: #fca5a5;
+      border: 1px solid #991b1b;
+      padding: 3px 12px;
+      border-radius: 6px;
       font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+    .mgmt-tabs-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .mgmt-tab-btn {
+      padding: 7px 14px;
+      font-size: 13px;
+      border-radius: 8px;
+      background: #1a2030;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+    .mgmt-tab-btn.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: #38bdf8;
     }
 
-    .att-chart-list {
+    .member-form-box { background: #171b26; border: 1px solid #2b3347; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .member-cards { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+    .member-card-item {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 8px 10px;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-    .att-bar-row {
-      display: grid;
-      grid-template-columns: 96px 1fr 104px;
+      justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
+      background: #22293a;
+      border: 1px solid #353f57;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .member-edit-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .inline-select { width: auto !important; padding: 3px 7px !important; font-size: 12px !important; background: #14171f; }
+    .member-del { color: #fca5a5; cursor: pointer; font-weight: bold; padding: 0 4px; }
+
+    .check-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #283042;
+      border: 1px solid #3b445c;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .check-chip label { margin: 0; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .quick-preset-bar { background: #171c29; border: 1px solid #2b354d; border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 12px; }
+    .part-quick-btns { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+    .btn-part-quick {
+      background: #253047;
+      color: #bae6fd;
+      border: 1px solid #3b4d70;
+      padding: 4px 9px;
       font-size: 12px;
-      padding: 3px 4px;
       border-radius: 6px;
     }
-    .att-bar-row:hover { background: #1e2638; }
-    .att-bar-name {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-weight: bold;
-      color: #e2e8f0;
-    }
-    .att-bar-track {
-      height: 12px;
-      background: #11151d;
-      border: 1px solid #283247;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .att-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #0284c7, #34d399);
-      border-radius: 999px;
-      min-width: 2%;
-    }
-    .att-bar-stat {
-      text-align: right;
-      color: #93c5fd;
-      white-space: nowrap;
-      font-size: 11px;
-    }
-
-    .vault-box {
+    .btn-part-quick:hover:not(:disabled) { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .batch-paste-box { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #2d3952; }
+    .loot-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .loot-row {
       display: grid;
-      grid-template-columns: 1.45fr 68px 1.2fr auto;
+      grid-template-columns: 76px 90px 92px 62px 110px auto;
       gap: 6px;
       align-items: center;
       background: #171b26;
       padding: 8px;
       border-radius: 8px;
       border: 1px solid #2b3347;
-      margin-top: 8px;
     }
-    @media (max-width: 760px) {
-      .vault-box { grid-template-columns: 1fr 1fr; }
-    }
-    .vault-box input, .vault-box select { padding: 6px 8px; font-size: 12px; }
+    @media (max-width: 720px) { .loot-row { grid-template-columns: 1fr 1fr; } }
+    .loot-row input, .loot-row select { padding: 6px 8px; font-size: 12px; }
+    .btn-icon-del { background: #3f1d24; color: #fca5a5; padding: 6px 9px; font-size: 12px; border-radius: 6px; }
 
-    .swap-mini-box {
-      background: #161c29;
-      border: 1px solid #2b3854;
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-top: 8px;
-      font-size: 12px;
-    }
-    .swap-mini-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
-      gap: 5px;
-      align-items: center;
-      margin-top: 6px;
-    }
-    @media (max-width: 760px) {
-      .swap-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .swap-mini-grid input, .swap-mini-grid select {
-      padding: 5px 7px;
-      font-size: 12px;
-    }
-
-    .vault-attr-tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .vault-attr-tab {
-      padding: 4px 12px;
-      font-size: 12px;
-      border-radius: 7px;
-      background: #171c28;
-      color: #94a3b8;
-      border: 1px solid #2c374e;
-    }
-    .vault-attr-tab.active {
-      background: #0284c7;
-      color: #fff;
-      border-color: #38bdf8;
-    }
-    .vault-job-board {
-      border: 1px solid #293144;
-      border-radius: 8px;
-      background: #141822;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      max-height: 225px;
-      overflow-y: auto;
-    }
-    .vault-job-line {
-      display: grid;
-      grid-template-columns: 64px 1fr;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 7px;
-      border-radius: 6px;
-      background: #192030;
-      border: 1px solid #263147;
-    }
-    .vault-job-label {
-      font-size: 12px;
-      font-weight: bold;
-      color: #bae6fd;
-    }
-    .vault-part-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-items: center;
-    }
-    .vault-part-chip {
-      padding: 2px 8px;
-      font-size: 11px;
-      border-radius: 5px;
-      background: #123328;
-      color: #6ee7b7;
-      border: 1px solid #225c48;
-      cursor: pointer;
-    }
-    .vault-part-chip:hover {
-      background: #184738;
-      border-color: #34d399;
-    }
-    .vault-part-chip.selected-chip {
-      outline: 2px solid #fbbf24;
-      background: #1b5240;
-      color: #ecfdf5;
-    }
-
-    .vault-tabs-bar {
-      display: flex;
-      gap: 6px;
-      margin-top: 12px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .vault-tab-btn {
-      padding: 5px 11px;
-      font-size: 12px;
-      border-radius: 999px;
-      background: #171c28;
-      color: #94a3b8;
-      border: 1px solid #2e384e;
-    }
-    .vault-tab-btn.active {
-      background: #0284c7;
-      color: #fff;
-      border-color: #38bdf8;
-    }
-    .vault-tab-panel {
-      background: #151a24;
-      border: 1px solid #2a3449;
-      border-radius: 8px;
-      padding: 10px;
-      max-height: 250px;
-      overflow-y: auto;
-      font-size: 12px;
-    }
-    .claim-card {
-      background: #1b2232;
-      border: 1px solid #2d3852;
-      border-radius: 7px;
-      padding: 8px 10px;
-      margin-bottom: 7px;
-    }
-    .claim-card:last-child { margin-bottom: 0; }
-    .claim-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 3px;
-    }
-    .swap-group-line {
-      margin-top: 4px;
-      color: #cbd5e1;
-      line-height: 1.5;
-    }
-    .swap-sub-list {
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px dashed #2e3a54;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .swap-sub-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      color: #94a3b8;
-    }
-    .pct-pill {
-      background: #11352a;
-      color: #6ee7b7;
-      border: 1px solid #23634e;
-      padding: 1px 8px;
-      border-radius: 10px;
-      font-weight: bold;
-      font-size: 11px;
-    }
-    .pct-pill-warn {
-      background: #2f2612;
-      color: #fcd34d;
-      border: 1px solid #69531f;
-    }
-
-    .spotlight-box {
-      background: #162032;
-      border: 1px solid #2d4a73;
-      border-left: 4px solid #38bdf8;
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
-      max-height: 130px;
-      overflow-y: auto;
-      font-size: 12px;
-    }
-    .spotlight-title {
-      font-size: 13px;
-      font-weight: bold;
-      color: #7dd3fc;
-      margin-bottom: 4px;
-    }
-    .summary-box {
-      background: #171d29;
-      border: 1px dashed #3b4b6b;
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
-      font-size: 12px;
-      color: #e2e8f0;
-    }
-    .scroll-panel {
-      max-height: 220px;
-      overflow-y: auto;
-      border: 1px solid #293144;
-      border-radius: 8px;
-      background: #171b26;
-    }
-    .scroll-panel-xl {
-      max-height: 460px;
-      overflow-y: auto;
-      border: 1px solid #293144;
-      border-radius: 8px;
-      background: #171b26;
-    }
     .day-pager-bar {
       display: flex;
       justify-content: space-between;
@@ -651,98 +424,10 @@
       margin-bottom: 10px;
       font-size: 12px;
     }
-    .summary-log-date {
-      color: #94a3b8;
-      font-family: monospace;
-      font-size: 11px;
-    }
-
-    .action-log-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      background: #1b2232;
-      border: 1px solid #2d3852;
-      border-radius: 6px;
-      padding: 6px 8px;
-      margin-bottom: 6px;
-      font-size: 12px;
-    }
-    .action-log-item:last-child { margin-bottom: 0; }
-    .btn-undo {
-      background: #4c1d24;
-      color: #fecdd3;
-      border: 1px solid #881337;
-      padding: 2px 7px;
-      font-size: 11px;
-      border-radius: 5px;
-    }
-    .btn-undo:hover:not(:disabled) { background: #6b1d29; }
-
-    .matrix-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11px;
-      margin-top: 4px;
-      background: #12161f;
-      border-radius: 6px;
-      overflow: hidden;
-    }
-    .matrix-table th, .matrix-table td {
-      padding: 4px 5px;
-      border: 1px solid #273044;
-      text-align: center;
-      position: static;
-      background: transparent;
-    }
-    .matrix-table th {
-      background: #1d2536;
-      color: #93c5fd;
-      font-weight: bold;
-    }
-    .matrix-job-col {
-      text-align: left !important;
-      font-weight: bold;
-      color: #e2e8f0;
-      white-space: nowrap;
-      background: #181f2e;
-    }
-    .matrix-hit {
-      background: #143329 !important;
-      color: #6ee7b7;
-      font-weight: bold;
-      line-height: 1.35;
-    }
-    .matrix-empty { color: #475569; }
-
-    .edit-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 11, 18, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 999;
-      padding: 16px;
-    }
-    .edit-modal {
-      background: #1e2330;
-      border: 1px solid #3b4866;
-      border-radius: 12px;
-      padding: 18px;
-      width: 100%;
-      max-width: 780px;
-      max-height: 88vh;
-      overflow-y: auto;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
-    }
-
+    .scroll-panel-xl { max-height: 440px; overflow-y: auto; border: 1px solid #293144; border-radius: 8px; background: #171b26; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2a3142; vertical-align: top; }
     th { color: #94a3b8; font-weight: normal; font-size: 12px; position: sticky; top: 0; background: #1c2130; z-index: 1; }
-    .badge { background: #0f2942; color: #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
     .loot-tag {
       display: inline-block;
       background: #2b2412;
@@ -753,41 +438,17 @@
       font-size: 11px;
       margin: 2px 4px 2px 0;
     }
-    .dist-tag {
-      display: inline-block;
-      background: #103326;
-      border: 1px solid #1f6148;
-      color: #6ee7b7;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 11px;
-      margin: 2px 4px 2px 0;
-    }
-    .swap-tag {
-      display: inline-block;
-      background: #172740;
-      border: 1px solid #2c4c7a;
-      color: #93c5fd;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 11px;
-      margin: 2px 4px 2px 0;
-    }
     .empty { color: #64748b; text-align: center; padding: 14px 0; font-size: 13px; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="toolbar">
-      <h1>⚔️ 副本掉落与出勤统计（云端同步版・月结算・属性法柜）</h1>
+    <!-- 顶部栏与公告 -->
+    <div class="filter-bar" style="margin-bottom:10px;">
+      <h1>⚔️ 副本出勤与库存统计</h1>
       <div class="row">
-        <button class="btn-sub" onclick="copyReport()">📋 复制文字战报</button>
-        <button class="btn-sub" onclick="exportBackup()">⬇️ 导出备份档</button>
-        <button class="btn-sub admin-only" onclick="triggerImportBackup()">⬆️ 汇入还原</button>
-        <button class="btn-warn admin-only" onclick="resetLootOnly()">🔄 仅重置掉落物品</button>
-        <button class="btn-sub admin-only" onclick="clearAllData()">🗑️ 清空全部资料</button>
-        <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" onchange="handleImportFile(event)" />
+        <button class="btn-sub btn-sm" onclick="copyReport()">📋 复制文字战报</button>
+        <a href="#admin-manage-section"><button type="button" class="btn-primary btn-sm">⚙️ 前往管理用</button></a>
       </div>
     </div>
 
@@ -796,328 +457,234 @@
     <div class="status-bar">
       <div class="row">
         <span id="syncStatusPill" class="sync-pill sync-wait">⏳ 正在连线云端...</span>
-        <span id="syncHintText" style="color:#94a3b8;">资料修改后将自动同步给所有人</span>
+        <span id="syncHintText" style="color:#94a3b8;">资料同步中</span>
       </div>
-      <div class="auth-box">
-        <span id="roleBadge" style="color:#fbbf24; font-weight:bold;">🔒 目前：唯读检视模式</span>
-        <input type="password" id="adminPwdInput" placeholder="输入管理密码解锁" onkeydown="if(event.key==='Enter') unlockAdmin()" />
-        <button class="btn-primary btn-sm" id="unlockBtn" onclick="unlockAdmin()">解锁编辑</button>
-        <button class="btn-warn btn-sm" id="lockBtn" style="display:none;" onclick="lockAdmin()">锁定唯读</button>
-      </div>
-    </div>
-
-    <div class="filter-bar">
       <div class="filter-group">
-        <label for="monthAnchorInput">📅 月结算月份：</label>
+        <label for="monthAnchorInput">📅 月份：</label>
         <input type="month" id="monthAnchorInput" onchange="onFilterChange()" />
         <button class="btn-sub btn-sm" onclick="setThisMonth()">本月</button>
-        <button class="btn-sub btn-sm" onclick="shiftMonth(-1)">上个月</button>
-        <button class="btn-sub btn-sm" onclick="shiftMonth(1)">下个月</button>
-      </div>
-      <div class="filter-group">
         <label for="dungeonFilter">🎯 副本：</label>
         <select id="dungeonFilter" onchange="onFilterChange()">
           <option value="__ALL__">全部副本</option>
         </select>
-        <span class="badge" id="monthRangeBadge">月份区间</span>
         <span class="badge" id="monthSessionsBadge" style="background:#103326; color:#6ee7b7;">本月共 0 场</span>
       </div>
     </div>
 
-    <div class="grid">
-      <div>
-        <div id="readonlyBanner" class="readonly-banner">
-          💡 目前为<strong>唯读检视模式</strong>，大家都可以自由查看统计与复制战报；若要新增、补选或修改意向、分宝或删除纪录，请在上方输入<strong>管理密码</strong>解锁。
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2>1. 成员名单、职业与主攻属性</h2>
-            <button type="button" id="toggleJobAnalysisBtn" class="btn-sub btn-sm" onclick="toggleJobAnalysis()">📊 职业分析</button>
-          </div>
-
-          <div id="rosterNormalView">
-            <div class="member-form-box">
-              <div class="row">
-                <input type="text" id="newMemberInput" class="admin-only" style="flex:1; min-width:120px;" placeholder="玩家名称，例如：多多绿" onkeydown="if(event.key==='Enter') addMember()" />
-                <select id="newMemberClass" class="admin-only" style="width:auto; min-width:100px;">
-                  <option value="">未设职业</option>
-                  <option value="劍鬥">劍鬥</option>
-                  <option value="聖騎">聖騎</option>
-                  <option value="狙擊">狙擊</option>
-                  <option value="突擊">突擊</option>
-                  <option value="黑魔">黑魔</option>
-                  <option value="聖徒">聖徒</option>
-                </select>
-                <select id="newMemberPref" class="admin-only" style="width:auto; min-width:110px;">
-                  <option value="">尚未决定</option>
-                  <option value="黃昏">黃昏</option>
-                  <option value="黎明">黎明</option>
-                  <option value="末日">末日</option>
-                  <option value="生命">生命</option>
-                </select>
-                <button class="btn-sub admin-only" onclick="addMember()">+ 新增</button>
-              </div>
-            </div>
-            <div id="rosterArea" class="member-cards"></div>
-          </div>
-
-          <div id="jobAnalysisView" class="job-analysis-box" style="display:none;">
-            <div id="jobTabsRow" class="job-tabs-row"></div>
-            <div id="jobAnalysisContent"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>2. 批次／单场纪录登录（出勤预设不勾选）</h2>
-          <div class="row">
-            <div style="flex:1; min-width:140px;">
-              <label>日期</label>
-              <input type="date" id="raidDate" class="admin-only" />
-            </div>
-            <div style="width:110px;">
-              <label>打了几场</label>
-              <input type="number" id="raidCountInput" class="admin-only" min="1" step="1" value="1" title="同一批人连续打了几个场次" />
-            </div>
-          </div>
-
-          <label>副本或批次说明（中途有人进出请拆成两笔）</label>
-          <input type="text" id="dungeonName" class="admin-only" list="dungeonSuggestions" autocomplete="off" placeholder="例如：12人场 / 24人场 / 今日批次 3 场" />
-          <datalist id="dungeonSuggestions"></datalist>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-            <label style="margin:0;">勾选本批出勤成员（预设未勾选）</label>
-            <div class="row" style="gap:4px;">
-              <button type="button" class="btn-sub btn-sm admin-only" onclick="toggleAllParticipants(true)">全选</button>
-              <button type="button" class="btn-sub btn-sm admin-only" onclick="toggleAllParticipants(false)">全清</button>
-            </div>
-          </div>
-          <div id="checkMembersArea" class="check-grid"></div>
-
-          <div class="quick-preset-bar">
-            <div class="row" style="justify-content:space-between;">
-              <span style="color:#bae6fd; font-weight:bold;">⚡ 整批快速带入（点部位立刻新增一列）</span>
-              <span id="lootDraftSummary" style="color:#fbbf24;">目前已列 0 项（共 0 件）</span>
-            </div>
-            <div class="row" style="margin-top:6px;">
-              <select id="presetAttrSelect" class="inline-select admin-only" title="预设属性">
-                <option value="黃昏">预设：黃昏</option>
-                <option value="黎明">预设：黎明</option>
-                <option value="末日">预设：末日</option>
-                <option value="生命">预设：生命</option>
-              </select>
-              <select id="presetJobSelect" class="inline-select admin-only" title="预设职业">
-                <option value="">预设：不限职业</option>
-                <option value="劍鬥">预设：劍鬥</option>
-                <option value="聖騎">预设：聖騎</option>
-                <option value="狙擊">预设：狙擊</option>
-                <option value="突擊">预设：突擊</option>
-                <option value="黑魔">预设：黑魔</option>
-                <option value="聖徒">预设：聖徒</option>
-              </select>
-              <input type="number" id="presetQtyInput" class="admin-only" min="1" step="1" value="1" style="width:68px; padding:3px 6px; font-size:12px;" title="预设件数" />
-            </div>
-            <div class="part-quick-btns">
-              <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('頭')">+ 頭</button>
-              <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('手')">+ 手</button>
-              <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('衣')">+ 衣</button>
-              <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('腳')">+ 腳</button>
-              <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('武')">+ 武</button>
-              <button type="button" class="btn-part-quick admin-only" onclick="quickAddPart('盾')">+ 盾</button>
-              <button type="button" class="btn-sub btn-sm admin-only" style="margin-left:auto;" onclick="addLootRow()">+ 空白列</button>
-            </div>
-
-            <div class="batch-paste-box">
-              <div class="row" style="justify-content:space-between; margin-bottom:4px;">
-                <span style="color:#93c5fd; font-weight:bold;">📋 贴上清单批次带入（支援「属性,职业,部位,件数,领走人」）</span>
-                <button type="button" class="btn-ok btn-sm admin-only" onclick="parseAndAppendLootText()">⚡ 一键解析带入</button>
-              </div>
-              <textarea id="batchLootTextarea" class="admin-only" rows="2" placeholder="每行一笔，例如：&#10;黃昏,劍鬥,頭,2&#10;黎明,聖徒,衣,1,多多绿"></textarea>
-            </div>
-          </div>
-
-          <datalist id="recipientSuggestions"></datalist>
-          <datalist id="swapPartnerSuggestions"></datalist>
-          <div id="lootRowsArea" class="loot-rows"></div>
-
-          <div style="margin-top: 14px;">
-            <button class="btn-primary admin-only" style="width: 100%;" onclick="addRaid()">💾 储存并同步纪录</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2 id="totalMatrixCardTitle">📦 目前库存总量表（职业 × 部位・末黎黃生各计）</h2>
-            <div class="row" style="gap:5px;">
-              <button type="button" id="matrixTab-stock" class="vault-tab-btn active" onclick="switchMatrixTab('stock')">📦 目前库存总量</button>
-              <button type="button" id="matrixTab-history" class="vault-tab-btn" onclick="switchMatrixTab('history')">📜 历史全部掉落</button>
-            </div>
-          </div>
-          <div id="liveTotalMatrixArea"></div>
-        </div>
-
-        <div class="card">
-          <h2>🗓️ 出勤行事历（亮色有场次・移入看总场次）</h2>
-          <div class="row" style="justify-content: space-between; margin-bottom: 4px;">
-            <input type="month" id="calMonthInput" style="width:auto; padding:3px 7px; font-size:12px;" onchange="syncMonthFromCalendar()" />
-            <span id="selectedDayLabel" style="font-size:12px; color:#7dd3fc;">尚未点选特定日期</span>
-          </div>
-          <div class="cal-grid" id="calendarGrid"></div>
-          <div id="selectedDayRaids" class="cal-summary-line">尚无场次纪录</div>
+    <!-- 图 2：仓库截图区放到最上方 -->
+    <div class="card" id="daily-screenshot-card">
+      <div class="card-head">
+        <h2>📷 每日仓库／背包截图（可每天换）</h2>
+        <div class="row">
+          <label for="shotDateInput" style="font-size:12px; color:#94a3b8;">截图日期：</label>
+          <input type="date" id="shotDateInput" onchange="loadScreenshotForDate(this.value)" />
+          <input type="file" id="shotFileInput" accept="image/*" style="display:none;" onchange="handleShotUpload(event)" />
+          <button type="button" class="btn-primary btn-sm" onclick="document.getElementById('shotFileInput').click()">📤 选图看／存当天</button>
         </div>
       </div>
-
-      <div>
-        <div class="card">
-          <h2>📌 分装懒人摘要</h2>
-          <div id="quickSummaryBox" class="summary-box">载入统计中...</div>
-
-          <h2>📊 玩家出勤统计图表（<span id="monthScopeLabel">本月</span>・共 <span id="totalRaidsCount">0</span> 场・参与场数/总场次）</h2>
-          <div class="scroll-panel">
-            <div id="attendanceChartArea" class="att-chart-list"></div>
-          </div>
+      <div class="screenshot-box">
+        <div style="font-size:12px; color:#94a3b8;">
+          说明：可切换日期查看对应天的仓库截图；若仓库里放了 <code>images/YYYY-MM-DD.png</code> 会自动带入，也可点右侧按钮选本机图片即时查看（依日期暂存在本机浏览器）。
         </div>
-
-        <div class="card">
-          <h2>🗄️ 道具法柜（属性分页・职业部位徽章・换装与分装）</h2>
-          <div id="spotlightBox" class="spotlight-box">
-            <div class="spotlight-title">⚡ 主动扫描：明显优先人选提示</div>
-            <div id="spotlightList">目前法柜无待分配库存。</div>
-          </div>
-
-          <div class="vault-attr-tabs">
-            <button type="button" id="vAttrTab-黃昏" class="vault-attr-tab active" onclick="switchVaultAttrTab('黃昏')">黃昏</button>
-            <button type="button" id="vAttrTab-黎明" class="vault-attr-tab" onclick="switchVaultAttrTab('黎明')">黎明</button>
-            <button type="button" id="vAttrTab-末日" class="vault-attr-tab" onclick="switchVaultAttrTab('末日')">末日</button>
-            <button type="button" id="vAttrTab-生命" class="vault-attr-tab" onclick="switchVaultAttrTab('生命')">生命</button>
-          </div>
-          <div id="vaultJobBoardArea" class="vault-job-board"></div>
-
-          <div class="vault-box">
-            <select id="vaultItemSelect" class="admin-only" onchange="renderVaultCandidates()"></select>
-            <input type="number" id="vaultDistributeQty" class="admin-only" min="1" value="1" title="数量" />
-            <input type="text" id="vaultRecipientInput" class="admin-only" list="recipientSuggestions" autocomplete="off" placeholder="分给玩家名称" />
-            <button type="button" class="btn-ok btn-sm admin-only" onclick="distributeFromVault()">确认分给玩家</button>
-          </div>
-          <div id="vaultCandidateHint" style="margin-top:8px; font-size:12px; color:#94a3b8;">点选上方部位徽章或下拉选单可查看顺位参考；修改或删除场次时，法柜库存会自动重新计算。</div>
-
-          <!-- 精简换装登记（自由打字填对象名字・不计团员套装达成率・即时同步） -->
-          <div class="swap-mini-box">
-            <div class="row" style="justify-content:space-between;">
-              <strong style="color:#93c5fd;">🔄 换装登记（自由打字填对象・换进直接入法柜）</strong>
-              <span style="color:#94a3b8; font-size:11px;">不计入团员套组达成率・自动同步云端</span>
-            </div>
-            <div class="swap-mini-grid">
-              <input type="text" id="swapPartnerInput" class="admin-only" list="swapPartnerSuggestions" autocomplete="off" placeholder="打字填交换对象" />
-              <select id="swapGiveVaultSelect" class="admin-only" title="换出项目（可留空仅记换入）">
-                <option value="">换出：不扣法柜</option>
-              </select>
-              <select id="swapInAttrSelect" class="admin-only" title="换入属性">
-                <option value="黃昏">换入：黃昏</option>
-                <option value="黎明">换入：黎明</option>
-                <option value="末日">换入：末日</option>
-                <option value="生命">换入：生命</option>
-              </select>
-              <select id="swapInJobSelect" class="admin-only" title="换入职业">
-                <option value="">不限职业</option>
-                <option value="劍鬥">劍鬥</option>
-                <option value="聖騎">聖騎</option>
-                <option value="狙擊">狙擊</option>
-                <option value="突擊">突擊</option>
-                <option value="黑魔">黑魔</option>
-                <option value="聖徒">聖徒</option>
-              </select>
-              <select id="swapInPartSelect" class="admin-only" title="换入部位">
-                <option value="頭">頭</option>
-                <option value="手">手</option>
-                <option value="衣">衣</option>
-                <option value="腳">腳</option>
-                <option value="武">武</option>
-                <option value="盾">盾</option>
-              </select>
-              <button type="button" class="btn-primary btn-sm admin-only" onclick="recordSwapFromVault()">确认换装</button>
-            </div>
-          </div>
-
-          <div class="vault-tabs-bar">
-            <button type="button" id="tabBtn-pending" class="vault-tab-btn active" onclick="switchVaultTab('pending')">⏳ 尚未完成</button>
-            <button type="button" id="tabBtn-completed" class="vault-tab-btn" onclick="switchVaultTab('completed')">✅ 已完成</button>
-            <button type="button" id="tabBtn-swap" class="vault-tab-btn" onclick="switchVaultTab('swap')">🔄 换装统计</button>
-            <button type="button" id="tabBtn-records" class="vault-tab-btn" style="margin-left:auto;" onclick="switchVaultTab('records')">📜 全部分装记录</button>
-          </div>
-          <div id="vaultTabPanelArea" class="vault-tab-panel"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2>📜 场次纪录明细（支援逐日翻页・就地修正・删除自动回滚）</h2>
-            <div class="row" style="gap:4px;">
-              <button type="button" id="historyMode-day" class="vault-tab-btn active" onclick="switchHistoryViewMode('day')">📅 每日一页</button>
-              <button type="button" id="historyMode-all" class="vault-tab-btn" onclick="switchHistoryViewMode('all')">📋 本月全部</button>
-            </div>
-          </div>
-
-          <div id="dayPagerBar" class="day-pager-bar">
-            <div class="row" style="gap:6px;">
-              <button type="button" class="btn-sub btn-sm" onclick="stepHistoryDay(-1)">◀ 上一日</button>
-              <strong id="historyCurrentDateLabel" style="color:#7dd3fc;">--</strong>
-              <button type="button" class="btn-sub btn-sm" onclick="stepHistoryDay(1)">下一日 ▶</button>
-            </div>
-            <div id="historyDayQuickButtons" class="row" style="gap:4px;"></div>
-          </div>
-
-          <div class="scroll-panel-xl">
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:120px;">日期 / 副本</th>
-                  <th>出勤场次与掉落标签</th>
-                  <th style="width: 96px;">操作</th>
-                </tr>
-              </thead>
-              <tbody id="raidHistoryTable"></tbody>
-            </table>
-          </div>
+        <div class="screenshot-preview" id="screenshotPreviewArea">
+          <div class="empty">这一天还没有仓库截图，可按日期切换或点「选图看／存当天」。</div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- 就地修正场次与掉落视窗 -->
-  <div id="editRaidModalBackdrop" class="edit-modal-backdrop" onclick="if(event.target===this) closeEditRaidModal()">
-    <div class="edit-modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 style="margin:0; border:none; padding:0;">✏️ 修正场次与掉落纪录（储存后自动重算库存）</h2>
-        <button type="button" class="btn-sub btn-sm" onclick="closeEditRaidModal()">✕ 关闭</button>
-      </div>
-      <input type="hidden" id="editRaidId" />
-      <div class="row">
-        <div style="flex:1; min-width:130px;">
-          <label>日期</label>
-          <input type="date" id="editRaidDate" />
+    <!-- 图 1：两个圈起区块平行等高并排 -->
+    <div class="parallel-row">
+      <div class="card">
+        <h2>📌 分装懒人摘要与玩家出勤统计</h2>
+        <div id="quickSummaryBox" class="summary-box">载入统计中...</div>
+        <div style="font-size:12px; color:#bae6fd; font-weight:bold; margin-bottom:6px;">
+          📊 玩家出勤统计（<span id="monthScopeLabel">本月</span>・共 <span id="totalRaidsCount">0</span> 场）
         </div>
-        <div style="width:100px;">
-          <label>场数</label>
-          <input type="number" id="editRaidCount" min="1" step="1" value="1" />
-        </div>
-        <div style="flex:1.6; min-width:160px;">
-          <label>副本或批次说明</label>
-          <input type="text" id="editDungeonName" />
+        <div class="scroll-panel flex-grow-panel">
+          <div id="attendanceChartArea" class="att-chart-list"></div>
         </div>
       </div>
 
-      <label style="margin-top:10px;">出勤成员</label>
-      <div id="editCheckMembersArea" class="check-grid"></div>
+      <div class="card">
+        <h2>🗄️ 道具法柜库存（点属性看各职业部位）</h2>
+        <div class="vault-attr-tabs">
+          <button type="button" id="vAttrTab-黃昏" class="vault-attr-tab active" onclick="switchVaultAttrTab('黃昏')">黃昏</button>
+          <button type="button" id="vAttrTab-黎明" class="vault-attr-tab" onclick="switchVaultAttrTab('黎明')">黎明</button>
+          <button type="button" id="vAttrTab-末日" class="vault-attr-tab" onclick="switchVaultAttrTab('末日')">末日</button>
+          <button type="button" id="vAttrTab-生命" class="vault-attr-tab" onclick="switchVaultAttrTab('生命')">生命</button>
+        </div>
+        <div id="vaultJobBoardArea" class="vault-job-board"></div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
-        <label style="margin:0;">掉落明细（可修改部位／属性／职业／件数／直接领走者）</label>
-        <button type="button" class="btn-sub btn-sm" onclick="addEditLootRow()">+ 新增一列</button>
+        <div class="vault-tabs-bar">
+          <button type="button" id="tabBtn-pending" class="vault-tab-btn active" onclick="switchVaultTab('pending')">⏳ 尚未完成</button>
+          <button type="button" id="tabBtn-completed" class="vault-tab-btn" onclick="switchVaultTab('completed')">✅ 已完成</button>
+        </div>
+        <div id="vaultTabPanelArea" class="vault-tab-panel flex-grow-panel"></div>
       </div>
-      <div id="editLootRowsArea" class="loot-rows"></div>
+    </div>
 
-      <div class="row" style="justify-content:flex-end; margin-top:16px;">
-        <button type="button" class="btn-sub" onclick="closeEditRaidModal()">取消</button>
-        <button type="button" class="btn-primary" onclick="saveEditedRaid()">💾 储存修正并同步</button>
+    <!-- 图 1 标记 3：出勤行事历在两个并排区块下方 -->
+    <div class="card" id="calendar-card">
+      <h2>🗓️ 出勤行事历（亮色有场次・点选看当天）</h2>
+      <div class="row" style="justify-content: space-between; margin-bottom: 4px;">
+        <input type="month" id="calMonthInput" style="width:auto; padding:3px 7px; font-size:12px;" onchange="syncMonthFromCalendar()" />
+        <span id="selectedDayLabel" style="font-size:12px; color:#7dd3fc;">今日</span>
+      </div>
+      <div class="cal-grid" id="calendarGrid"></div>
+      <div id="selectedDayRaids" class="cal-summary-line">尚无场次纪录</div>
+    </div>
+
+    <!-- 图 3：明显分隔「管理用」与三个分页 -->
+    <div class="admin-divider-section" id="admin-manage-section">
+      <div class="admin-divider-header">
+        <div class="row">
+          <span class="admin-divider-tag">管理用</span>
+          <span style="font-size:12px; color:#94a3b8;">场次明细、成员设定与批次登录已分入下方三个分页</span>
+        </div>
+        <a href="#"><button type="button" class="btn-sub btn-sm">↑ 回顶部</button></a>
+      </div>
+
+      <div class="mgmt-tabs-bar">
+        <button type="button" id="mgmtTab-1" class="mgmt-tab-btn active" onclick="switchMgmtTab(1)">① 场次纪录明细</button>
+        <button type="button" id="mgmtTab-2" class="mgmt-tab-btn" onclick="switchMgmtTab(2)">② 成员名单、职业与主攻属性</button>
+        <button type="button" id="mgmtTab-3" class="mgmt-tab-btn" onclick="switchMgmtTab(3)">③ 批次／单场纪录登录</button>
+      </div>
+
+      <!-- 分页 1：场次纪录明细 -->
+      <div class="card" id="mgmtPanel-1">
+        <div class="card-head">
+          <h2>① 场次纪录明细</h2>
+          <div class="row" style="gap:4px;">
+            <button type="button" id="historyMode-day" class="vault-tab-btn active" onclick="switchHistoryViewMode('day')">📅 每日一页</button>
+            <button type="button" id="historyMode-all" class="vault-tab-btn" onclick="switchHistoryViewMode('all')">📋 本月全部</button>
+          </div>
+        </div>
+
+        <div id="dayPagerBar" class="day-pager-bar">
+          <div class="row" style="gap:6px;">
+            <button type="button" class="btn-sub btn-sm" onclick="stepHistoryDay(-1)">◀ 上一日</button>
+            <strong id="historyCurrentDateLabel" style="color:#7dd3fc;">--</strong>
+            <button type="button" class="btn-sub btn-sm" onclick="stepHistoryDay(1)">下一日 ▶</button>
+          </div>
+          <div id="historyDayQuickButtons" class="row" style="gap:4px;"></div>
+        </div>
+
+        <div class="scroll-panel-xl">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:120px;">日期 / 副本</th>
+                <th>出勤场次与掉落</th>
+              </tr>
+            </thead>
+            <tbody id="raidHistoryTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 分页 2：成员名单、职业与主攻属性 -->
+      <div class="card" id="mgmtPanel-2" style="display:none;">
+        <h2>② 成员名单、职业与主攻属性</h2>
+        <div class="member-form-box">
+          <div class="row">
+            <input type="text" id="newMemberInput" style="flex:1; min-width:120px;" placeholder="玩家名称，例如：多多绿" onkeydown="if(event.key==='Enter') addMember()" />
+            <select id="newMemberClass" style="width:auto; min-width:100px;">
+              <option value="">未设职业</option>
+              <option value="劍鬥">劍鬥</option>
+              <option value="聖騎">聖騎</option>
+              <option value="狙擊">狙擊</option>
+              <option value="突擊">突擊</option>
+              <option value="黑魔">黑魔</option>
+              <option value="聖徒">聖徒</option>
+            </select>
+            <select id="newMemberPref" style="width:auto; min-width:110px;">
+              <option value="">尚未决定</option>
+              <option value="黃昏">黃昏</option>
+              <option value="黎明">黎明</option>
+              <option value="末日">末日</option>
+              <option value="生命">生命</option>
+            </select>
+            <button type="button" class="btn-sub" onclick="addMember()">+ 新增</button>
+          </div>
+        </div>
+        <div id="rosterArea" class="member-cards"></div>
+      </div>
+
+      <!-- 分页 3：批次／单场纪录登录 -->
+      <div class="card" id="mgmtPanel-3" style="display:none;">
+        <h2>③ 批次／单场纪录登录（出勤预设不勾选）</h2>
+        <div class="row">
+          <div style="flex:1; min-width:140px;">
+            <label>日期</label>
+            <input type="date" id="raidDate" />
+          </div>
+          <div style="width:110px;">
+            <label>打了几场</label>
+            <input type="number" id="raidCountInput" min="1" step="1" value="1" />
+          </div>
+        </div>
+
+        <label>副本或批次说明（中途有人进出请拆成两笔）</label>
+        <input type="text" id="dungeonName" list="dungeonSuggestions" autocomplete="off" placeholder="例如：12人场 / 24人场" />
+        <datalist id="dungeonSuggestions"></datalist>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <label style="margin:0;">勾选本批出勤成员（预设未勾选）</label>
+          <div class="row" style="gap:4px;">
+            <button type="button" class="btn-sub btn-sm" onclick="toggleAllParticipants(true)">全选</button>
+            <button type="button" class="btn-sub btn-sm" onclick="toggleAllParticipants(false)">全清</button>
+          </div>
+        </div>
+        <div id="checkMembersArea" class="check-grid"></div>
+
+        <div class="quick-preset-bar">
+          <div class="row" style="justify-content:space-between;">
+            <span style="color:#bae6fd; font-weight:bold;">⚡ 整批快速带入（点部位立刻新增一列）</span>
+            <span id="lootDraftSummary" style="color:#fbbf24;">目前已列 0 项（共 0 件）</span>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <select id="presetAttrSelect" class="inline-select">
+              <option value="黃昏">预设：黃昏</option>
+              <option value="黎明">预设：黎明</option>
+              <option value="末日">预设：末日</option>
+              <option value="生命">预设：生命</option>
+            </select>
+            <select id="presetJobSelect" class="inline-select">
+              <option value="">预设：不限职业</option>
+              <option value="劍鬥">预设：劍鬥</option>
+              <option value="聖騎">预设：聖騎</option>
+              <option value="狙擊">预设：狙擊</option>
+              <option value="突擊">预设：突擊</option>
+              <option value="黑魔">预设：黑魔</option>
+              <option value="聖徒">预设：聖徒</option>
+            </select>
+            <input type="number" id="presetQtyInput" min="1" step="1" value="1" style="width:68px; padding:3px 6px; font-size:12px;" />
+          </div>
+          <div class="part-quick-btns">
+            <button type="button" class="btn-part-quick" onclick="quickAddPart('頭')">+ 頭</button>
+            <button type="button" class="btn-part-quick" onclick="quickAddPart('手')">+ 手</button>
+            <button type="button" class="btn-part-quick" onclick="quickAddPart('衣')">+ 衣</button>
+            <button type="button" class="btn-part-quick" onclick="quickAddPart('腳')">+ 腳</button>
+            <button type="button" class="btn-part-quick" onclick="quickAddPart('武')">+ 武</button>
+            <button type="button" class="btn-part-quick" onclick="quickAddPart('盾')">+ 盾</button>
+            <button type="button" class="btn-sub btn-sm" style="margin-left:auto;" onclick="addLootRow()">+ 空白列</button>
+          </div>
+
+          <div class="batch-paste-box">
+            <div class="row" style="justify-content:space-between; margin-bottom:4px;">
+              <span style="color:#93c5fd; font-weight:bold;">📋 贴上清单批次带入</span>
+              <button type="button" class="btn-ok btn-sm" onclick="parseAndAppendLootText()">⚡ 一键解析带入</button>
+            </div>
+            <textarea id="batchLootTextarea" rows="2" placeholder="每行一笔，例如：&#10;黃昏,劍鬥,頭,2&#10;黎明,聖徒,衣,1,多多绿"></textarea>
+          </div>
+        </div>
+
+        <datalist id="recipientSuggestions"></datalist>
+        <div id="lootRowsArea" class="loot-rows"></div>
+
+        <div style="margin-top:14px;">
+          <button type="button" class="btn-primary" style="width:100%;" onclick="addRaid()">💾 储存并同步纪录</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1136,157 +703,25 @@
       measurementId: "G-0GN1XC33NL"
     };
 
-    const PASSWORD_SALT = "aika_vault_2026_salt";
-    let ADMIN_PASSWORD_HASH = "";
     const COLLECTION_NAME = "raid_tracker";
     const DOC_ID = "shared_board";
-    const AUTH_SESSION_KEY = "raid_tracker_admin_unlocked_v1";
     const ALL_DUNGEONS = "__ALL__";
     const VALID_PARTS = ["頭", "手", "衣", "腳", "武", "盾"];
     const VALID_ATTRS = ["黃昏", "黎明", "末日", "生命"];
     const VALID_JOBS = ["劍鬥", "聖騎", "狙擊", "突擊", "黑魔", "聖徒"];
-
-    const ATTR_FIRST_CHAR = {
-      "末日": "末",
-      "黎明": "黎",
-      "黃昏": "黃",
-      "生命": "生"
-    };
-    const ATTR_DISPLAY_ORDER = ["末日", "黎明", "黃昏", "生命"];
     const VAULT_ATTR_TABS = ["黃昏", "黎明", "末日", "生命"];
+    const SHOT_STORAGE_PREFIX = "raid_daily_shot_v1_";
 
-    const LEGACY_JOB_MAP = {
-      "职业1": "劍鬥",
-      "职业2": "聖騎",
-      "职业3": "狙擊",
-      "职业4": "突擊",
-      "职业5": "黑魔",
-      "职业6": "聖徒"
-    };
-
-    async function hashPassword(rawPwd) {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(`${PASSWORD_SALT}:${rawPwd}`);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(hashBuffer))
-        .map(b => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-
-    (async function initDefaultHash() {
-      ADMIN_PASSWORD_HASH = await hashPassword("raid" + "2026");
-    })();
-
-    function mapJobName(job) {
-      return LEGACY_JOB_MAP[job] || job || "";
-    }
-
-    function normalizePart(part) {
-      if (!part) return "頭";
-      const trimmed = String(part).trim();
-      if (VALID_PARTS.includes(trimmed)) return trimmed;
-      if (trimmed.includes("頭") || trimmed.includes("头")) return "頭";
-      if (trimmed.includes("手")) return "手";
-      if (trimmed.includes("衣")) return "衣";
-      if (trimmed.includes("腳") || trimmed.includes("脚") || trimmed.includes("腿") || trimmed.includes("鞋")) return "腳";
-      if (trimmed.includes("武")) return "武";
-      if (trimmed.includes("盾") || trimmed.includes("顿")) return "盾";
-      return trimmed;
-    }
-
-    function normalizeAttr(attr) {
-      if (!attr) return "";
-      const s = String(attr).trim();
-      if (VALID_ATTRS.includes(s)) return s;
-      if (s.includes("黃昏") || s.includes("黄昏")) return "黃昏";
-      if (s.includes("黎明")) return "黎明";
-      if (s.includes("末日")) return "末日";
-      if (s.includes("生命")) return "生命";
-      return "";
-    }
-
-    function normalizeJobToken(token) {
-      if (!token) return "";
-      const s = String(token).trim();
-      if (VALID_JOBS.includes(s)) return s;
-      if (s.includes("劍") || s.includes("剑")) return "劍鬥";
-      if (s.includes("騎") || s.includes("骑")) return "聖騎";
-      if (s.includes("狙")) return "狙擊";
-      if (s.includes("突")) return "突擊";
-      if (s.includes("黑") || s.includes("魔")) return "黑魔";
-      if (s.includes("徒")) return "聖徒";
-      return "";
-    }
-
-    function getPrimaryPref(prof) {
-      if (!prof || typeof prof !== "object") return "";
-      if (typeof prof.pref === "string") return normalizeAttr(prof.pref);
-      if (Array.isArray(prof.prefs) && prof.prefs.length > 0) return normalizeAttr(prof.prefs[0]);
-      return "";
-    }
-
-    function makeVaultKey(part, combo, job) {
-      return `${normalizePart(part)}__${normalizeAttr(combo) || "黃昏"}__${mapJobName(job) || "不限职业"}`;
-    }
-
-    function parseVaultKey(key) {
-      const parts = String(key || "").split("__");
-      return {
-        part: normalizePart(parts[0]),
-        attr: normalizeAttr(parts[1]) || "黃昏",
-        job: parts[2] && parts[2] !== "不限职业" ? mapJobName(parts[2]) : ""
-      };
-    }
-
-    function formatVaultKeyLabel(key) {
-      const { part, attr, job } = parseVaultKey(key);
-      return `${attr}${job ? "・" + job : ""}・${part}部`;
-    }
-
-    function getSortedVaultEntries(rawVault) {
-      const attrOrder = { "黃昏": 0, "黎明": 1, "末日": 2, "生命": 3 };
-      const jobOrder = Object.fromEntries(VALID_JOBS.map((j, idx) => [j, idx]));
-      const partOrder = Object.fromEntries(VALID_PARTS.map((p, idx) => [p, idx]));
-
-      return Object.entries(rawVault || {}).sort(([, a], [, b]) => {
-        const attrA = normalizeAttr(a.combo) || "黃昏";
-        const attrB = normalizeAttr(b.combo) || "黃昏";
-        const diffAttr = (attrOrder[attrA] ?? 99) - (attrOrder[attrB] ?? 99);
-        if (diffAttr !== 0) return diffAttr;
-
-        const jobA = mapJobName(a.job) || "";
-        const jobB = mapJobName(b.job) || "";
-        const idxJobA = jobA ? (jobOrder[jobA] ?? 98) : 99;
-        const idxJobB = jobB ? (jobOrder[jobB] ?? 98) : 99;
-        if (idxJobA !== idxJobB) return idxJobA - idxJobB;
-
-        const partA = normalizePart(a.part);
-        const partB = normalizePart(b.part);
-        const diffPart = (partOrder[partA] ?? 99) - (partOrder[partB] ?? 99);
-        if (diffPart !== 0) return diffPart;
-
-        return partA.localeCompare(partB, "zh-Hant");
-      });
-    }
-
-    let appData = {
-      roster: [],
-      memberProfiles: {},
-      raids: [],
-      manualActions: []
-    };
+    let appData = { roster: [], memberProfiles: {}, raids: [], manualActions: [] };
     let computedVault = {};
+    let sharedDocRef = null;
     let selectedDungeon = ALL_DUNGEONS;
     let selectedCalendarDate = "";
     let historyViewMode = "day";
     let activeHistoryDate = "";
     let activeVaultAttrTab = "黃昏";
     let activeVaultTab = "pending";
-    let activeMatrixTab = "stock";
-    let isJobAnalysisOpen = false;
-    let selectedAnalysisJob = "劍鬥";
-    let isAdminUnlocked = sessionStorage.getItem(AUTH_SESSION_KEY) === "true";
-    let sharedDocRef = null;
+    let activeMgmtTab = 1;
 
     function toLocalDateStr(d = new Date()) {
       const y = d.getFullYear();
@@ -1305,757 +740,56 @@
       const fallback = toLocalMonthStr(new Date());
       const valid = /^\d{4}-\d{2}$/.test(monthStr || "") ? monthStr : fallback;
       const [y, m] = valid.split("-").map(Number);
-      const start = new Date(y, m - 1, 1);
-      const end = new Date(y, m, 0);
       return {
         monthStr: valid,
-        startStr: toLocalDateStr(start),
-        endStr: toLocalDateStr(end)
+        startStr: toLocalDateStr(new Date(y, m - 1, 1)),
+        endStr: toLocalDateStr(new Date(y, m, 0))
       };
     }
 
-    function setThisMonth() {
-      const nowMonth = toLocalMonthStr(new Date());
-      document.getElementById("monthAnchorInput").value = nowMonth;
-      document.getElementById("calMonthInput").value = nowMonth;
-      renderAll();
+    function normalizePart(part) {
+      const s = String(part || "").trim();
+      if (VALID_PARTS.includes(s)) return s;
+      if (s.includes("頭") || s.includes("头")) return "頭";
+      if (s.includes("手")) return "手";
+      if (s.includes("衣")) return "衣";
+      if (s.includes("腳") || s.includes("脚") || s.includes("腿") || s.includes("鞋")) return "腳";
+      if (s.includes("武")) return "武";
+      if (s.includes("盾") || s.includes("顿")) return "盾";
+      return s || "頭";
     }
 
-    function shiftMonth(deltaMonths) {
-      const curStr = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
-      const [y, m] = curStr.split("-").map(Number);
-      const shifted = new Date(y, (m - 1) + deltaMonths, 1);
-      const nextMonth = toLocalMonthStr(shifted);
-      document.getElementById("monthAnchorInput").value = nextMonth;
-      document.getElementById("calMonthInput").value = nextMonth;
-      renderAll();
+    function normalizeAttr(attr) {
+      const s = String(attr || "").trim();
+      if (VALID_ATTRS.includes(s)) return s;
+      if (s.includes("黃昏") || s.includes("黄昏")) return "黃昏";
+      if (s.includes("黎明")) return "黎明";
+      if (s.includes("末日")) return "末日";
+      if (s.includes("生命")) return "生命";
+      return "";
     }
 
-    function syncMonthFromCalendar() {
-      const calVal = document.getElementById("calMonthInput").value;
-      if (calVal) {
-        document.getElementById("monthAnchorInput").value = calVal;
-        renderAll();
-      }
+    function normalizeJobToken(token) {
+      const s = String(token || "").trim();
+      if (VALID_JOBS.includes(s)) return s;
+      if (s.includes("劍") || s.includes("剑")) return "劍鬥";
+      if (s.includes("騎") || s.includes("骑")) return "聖騎";
+      if (s.includes("狙")) return "狙擊";
+      if (s.includes("突")) return "突擊";
+      if (s.includes("黑") || s.includes("魔")) return "黑魔";
+      if (s.includes("徒")) return "聖徒";
+      return "";
     }
 
-    function formatHighlightedDateHtml(dateStr) {
-      const raw = String(dateStr || "");
-      const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (!m) return `<strong>${escapeHtml(raw)}</strong>`;
-      return `<span style="color:#94a3b8; font-size:12px;">${m[1]}-</span><strong style="color:#7dd3fc; font-size:14px;">${m[2]}</strong><span style="color:#94a3b8;">-</span><strong style="color:#fbbf24; font-size:15px;">${m[3]}</strong>`;
+    function getPrimaryPref(prof) {
+      if (!prof || typeof prof !== "object") return "";
+      if (typeof prof.pref === "string") return normalizeAttr(prof.pref);
+      if (Array.isArray(prof.prefs) && prof.prefs.length > 0) return normalizeAttr(prof.prefs[0]);
+      return "";
     }
 
-    function formatRaidScaleHtml(text) {
-      return escapeHtml(String(text || ""))
-        .replace(/\b24\b/g, '<span class="cap-24">24</span>')
-        .replace(/\b12\b/g, '<span class="cap-12">12</span>');
-    }
-
-    function setSyncStatus(type, pillText, hintText) {
-      const pill = document.getElementById("syncStatusPill");
-      const hint = document.getElementById("syncHintText");
-      pill.className = "sync-pill " + (type === "ok" ? "sync-ok" : type === "err" ? "sync-err" : "sync-wait");
-      pill.textContent = pillText;
-      if (hintText) hint.textContent = hintText;
-    }
-
-    function normalizeRaid(raid) {
-      let loots = [];
-      if (Array.isArray(raid.loots)) {
-        loots = raid.loots.map(item => ({
-          part: normalizePart(item.part || item.name),
-          combo: normalizeAttr(item.combo || item.attr) || "黃昏",
-          job: mapJobName(item.job),
-          qty: Number(item.qty) > 0 ? Number(item.qty) : 1,
-          recipient: item.recipient || ""
-        }));
-      }
-      const rawCount = parseInt(raid.raidCount, 10);
-      return {
-        id: raid.id || Date.now() + Math.random(),
-        date: raid.date || toLocalDateStr(new Date()),
-        raidCount: Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 1,
-        dungeon: raid.dungeon || "未命名副本",
-        participants: Array.isArray(raid.participants) ? raid.participants : [],
-        loots
-      };
-    }
-
-    function normalizeProfiles(rawProfiles) {
-      if (!rawProfiles || typeof rawProfiles !== "object") return {};
-      const out = {};
-      Object.entries(rawProfiles).forEach(([name, prof]) => {
-        if (!prof || typeof prof !== "object") return;
-        out[name] = {
-          job: mapJobName(prof.job),
-          pref: getPrimaryPref(prof)
-        };
-      });
-      return out;
-    }
-
-    function normalizeManualActions(rawActions, legacyVault) {
-      if (Array.isArray(rawActions)) {
-        return rawActions
-          .filter(a => a && a.type !== "hold" && (a.type === "swap" || (a.key && Number(a.qty) > 0)))
-          .map(a => {
-            if (a.type === "swap") {
-              return {
-                id: a.id || Date.now() + Math.random(),
-                type: "swap",
-                partner: a.partner || "",
-                giveKey: a.giveKey || "",
-                giveQty: Number(a.giveQty) > 0 ? Number(a.giveQty) : 1,
-                inKey: a.inKey || "",
-                inQty: Number(a.inQty) > 0 ? Number(a.inQty) : 1,
-                date: a.date || toLocalDateStr(new Date())
-              };
-            }
-            return {
-              id: a.id || Date.now() + Math.random(),
-              key: a.key,
-              type: "distribute",
-              target: a.target || "",
-              qty: Number(a.qty),
-              date: a.date || toLocalDateStr(new Date())
-            };
-          });
-      }
-      const migrated = [];
-      if (legacyVault && typeof legacyVault === "object") {
-        Object.entries(legacyVault).forEach(([k, v]) => {
-          if (v && Array.isArray(v.distributed)) {
-            const parts = k.split("__");
-            const newKey = makeVaultKey(v.part || parts[0], v.combo || parts[1], v.job || parts[2]);
-            v.distributed.forEach(d => {
-              if (d.recipient && Number(d.qty) > 0) {
-                migrated.push({
-                  id: Date.now() + Math.random(),
-                  key: newKey,
-                  type: "distribute",
-                  target: d.recipient,
-                  qty: Number(d.qty),
-                  date: d.date || toLocalDateStr(new Date())
-                });
-              }
-            });
-          }
-        });
-      }
-      return migrated;
-    }
-
-    function rebuildVaultFromRaids() {
-      const vaultMap = {};
-
-      function ensureEntry(part, combo, job, keyOverride) {
-        const safePart = normalizePart(part);
-        const safeCombo = normalizeAttr(combo) || "黃昏";
-        const safeJob = mapJobName(job);
-        const key = keyOverride || makeVaultKey(safePart, safeCombo, safeJob);
-        if (!vaultMap[key]) {
-          vaultMap[key] = {
-            part: safePart,
-            combo: safeCombo,
-            job: safeJob,
-            totalQty: 0,
-            remaining: 0,
-            distributed: []
-          };
-        }
-        return vaultMap[key];
-      }
-
-      appData.raids.forEach(r => {
-        (r.loots || []).forEach(item => {
-          const qty = Number(item.qty) > 0 ? Number(item.qty) : 1;
-          const entry = ensureEntry(item.part, item.combo, item.job);
-          entry.totalQty += qty;
-          if (item.recipient && item.recipient.trim()) {
-            const who = item.recipient.trim();
-            const found = entry.distributed.find(d => d.recipient === who);
-            if (found) found.qty += qty;
-            else entry.distributed.push({ recipient: who, qty, date: r.date });
-          } else {
-            entry.remaining += qty;
-          }
-        });
-      });
-
-      appData.manualActions.forEach(act => {
-        if (act.type === "hold") return;
-
-        if (act.type === "swap") {
-          if (act.giveKey) {
-            const gInfo = parseVaultKey(act.giveKey);
-            const gEntry = ensureEntry(gInfo.part, gInfo.attr, gInfo.job, act.giveKey);
-            const gQty = Math.min(Number(act.giveQty) || 1, gEntry.remaining);
-            if (gQty > 0) {
-              gEntry.remaining -= gQty;
-            }
-          }
-          if (act.inKey) {
-            const iInfo = parseVaultKey(act.inKey);
-            const iEntry = ensureEntry(iInfo.part, iInfo.attr, iInfo.job, act.inKey);
-            const iQty = Number(act.inQty) > 0 ? Number(act.inQty) : 1;
-            iEntry.totalQty += iQty;
-            iEntry.remaining += iQty;
-          }
-          return;
-        }
-
-        const parts = String(act.key || "").split("__");
-        const entry = ensureEntry(parts[0], parts[1], parts[2] === "不限职业" ? "" : parts[2], act.key);
-        const qty = Math.min(Number(act.qty) || 0, entry.remaining);
-        if (qty <= 0) return;
-        entry.remaining -= qty;
-        const who = act.target || "未填对象";
-        const found = entry.distributed.find(d => d.recipient === who);
-        if (found) found.qty += qty;
-        else entry.distributed.push({ recipient: who, qty, date: act.date || "" });
-      });
-
-      computedVault = vaultMap;
-    }
-
-    function initFirebase() {
-      try {
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        sharedDocRef = doc(db, COLLECTION_NAME, DOC_ID);
-
-        onSnapshot(sharedDocRef, (snapshot) => {
-          if (snapshot.exists()) {
-            const raw = snapshot.data();
-            appData.roster = Array.isArray(raw.roster) ? raw.roster : [];
-            appData.memberProfiles = normalizeProfiles(raw.memberProfiles);
-            appData.raids = Array.isArray(raw.raids) ? raw.raids.map(normalizeRaid) : [];
-            appData.manualActions = normalizeManualActions(raw.manualActions, raw.vault);
-          } else {
-            appData = { roster: ["玩家A", "玩家B", "玩家C"], memberProfiles: {}, raids: [], manualActions: [] };
-          }
-          rebuildVaultFromRaids();
-          setSyncStatus("ok", "🟢 云端已连线（即时同步中）", "所有人看到的都是同一份最新云端纪录");
-          renderAll();
-        }, (error) => {
-          console.error("Firestore 监听错误：", error);
-          setSyncStatus("err", "🔴 云端连线失败", "请检查 Firestore 安全性规则或网路连线");
-        });
-      } catch (err) {
-        console.error("Firebase 初始化错误：", err);
-        setSyncStatus("err", "🔴 Firebase 初始化失败", err.message);
-      }
-    }
-
-    async function saveDataToCloud() {
-      rebuildVaultFromRaids();
-      if (!sharedDocRef) {
-        alert("尚未成功连线到 Firebase 云端，无法储存！");
-        return false;
-      }
-      setSyncStatus("wait", "⏳ 正在同步到云端...", "资料上传中，请稍候");
-      try {
-        await setDoc(sharedDocRef, {
-          roster: appData.roster,
-          memberProfiles: appData.memberProfiles,
-          raids: appData.raids,
-          manualActions: appData.manualActions,
-          vault: computedVault,
-          updatedAt: new Date().toISOString()
-        });
-        setSyncStatus("ok", "🟢 云端已同步", "最新纪录已成功写入云端");
-        return true;
-      } catch (err) {
-        console.error("写入 Firestore 失败：", err);
-        setSyncStatus("err", "🔴 写入云端失败", "请检查 Firestore 安全性规则或网路连线");
-        alert("写入云端失败：" + err.message);
-        return false;
-      }
-    }
-
-    async function unlockAdmin() {
-      const input = document.getElementById("adminPwdInput");
-      const rawPwd = input.value;
-      if (!rawPwd) return;
-      if (!ADMIN_PASSWORD_HASH) {
-        ADMIN_PASSWORD_HASH = await hashPassword("raid" + "2026");
-      }
-      const digest = await hashPassword(rawPwd);
-      if (digest === ADMIN_PASSWORD_HASH) {
-        isAdminUnlocked = true;
-        sessionStorage.setItem(AUTH_SESSION_KEY, "true");
-        input.value = "";
-        applyAuthUI();
-        renderAll();
-      } else {
-        alert("管理密码不正确喔！");
-        input.value = "";
-        input.focus();
-      }
-    }
-
-    function lockAdmin() {
-      isAdminUnlocked = false;
-      sessionStorage.removeItem(AUTH_SESSION_KEY);
-      applyAuthUI();
-      renderAll();
-    }
-
-    function applyAuthUI() {
-      const roleBadge = document.getElementById("roleBadge");
-      const pwdInput = document.getElementById("adminPwdInput");
-      const unlockBtn = document.getElementById("unlockBtn");
-      const lockBtn = document.getElementById("lockBtn");
-      const banner = document.getElementById("readonlyBanner");
-
-      if (isAdminUnlocked) {
-        roleBadge.textContent = "🔓 目前：管理者编辑模式";
-        roleBadge.style.color = "#34d399";
-        pwdInput.style.display = "none";
-        unlockBtn.style.display = "none";
-        lockBtn.style.display = "inline-block";
-        banner.style.display = "none";
-      } else {
-        roleBadge.textContent = "🔒 目前：唯读检视模式";
-        roleBadge.style.color = "#fbbf24";
-        pwdInput.style.display = "inline-block";
-        unlockBtn.style.display = "inline-block";
-        lockBtn.style.display = "none";
-        banner.style.display = "block";
-      }
-
-      document.querySelectorAll(".admin-only").forEach(el => {
-        el.disabled = !isAdminUnlocked;
-      });
-    }
-
-    function requireAdmin() {
-      if (!isAdminUnlocked) {
-        alert("目前是唯读检视模式，请先在上方输入管理密码解锁后再操作！");
-        return false;
-      }
-      return true;
-    }
-
-    function toggleAllParticipants(checked) {
-      if (!requireAdmin()) return;
-      document.querySelectorAll('input[name="participant"]').forEach(cb => {
-        cb.checked = checked;
-      });
-    }
-
-    function switchVaultAttrTab(attr) {
-      activeVaultAttrTab = attr;
-      VAULT_ATTR_TABS.forEach(a => {
-        const btn = document.getElementById(`vAttrTab-${a}`);
-        if (btn) btn.classList.toggle("active", a === attr);
-      });
-      renderVaultJobBoard();
-    }
-
-    function switchVaultTab(tab) {
-      activeVaultTab = (tab === "completed" || tab === "swap" || tab === "records") ? tab : "pending";
-      ["pending", "completed", "swap", "records"].forEach(t => {
-        const btn = document.getElementById(`tabBtn-${t}`);
-        if (btn) btn.classList.toggle("active", t === activeVaultTab);
-      });
-      renderVaultTabPanel();
-    }
-
-    function switchHistoryViewMode(mode) {
-      historyViewMode = mode === "all" ? "all" : "day";
-      document.getElementById("historyMode-day").classList.toggle("active", historyViewMode === "day");
-      document.getElementById("historyMode-all").classList.toggle("active", historyViewMode === "all");
-      renderHistorySection(getMonthlyFilteredRaids());
-    }
-
-    function stepHistoryDay(delta) {
-      const monthlyRaids = getMonthlyFilteredRaids();
-      const dates = Array.from(new Set(monthlyRaids.map(r => r.date))).sort();
-      if (dates.length === 0) return;
-      const curIdx = dates.indexOf(activeHistoryDate);
-      const baseIdx = curIdx === -1 ? dates.length - 1 : curIdx;
-      const nextIdx = Math.max(0, Math.min(dates.length - 1, baseIdx + delta));
-      activeHistoryDate = dates[nextIdx];
-      selectedCalendarDate = activeHistoryDate;
-      renderCalendar();
-      renderHistorySection(monthlyRaids);
-    }
-
-    function jumpToHistoryDate(dateStr) {
-      historyViewMode = "day";
-      activeHistoryDate = dateStr;
-      selectedCalendarDate = dateStr;
-      document.getElementById("historyMode-day").classList.add("active");
-      document.getElementById("historyMode-all").classList.remove("active");
-      renderCalendar();
-      renderHistorySection(getMonthlyFilteredRaids());
-    }
-
-    function switchMatrixTab(tab) {
-      activeMatrixTab = tab === "history" ? "history" : "stock";
-      const stockBtn = document.getElementById("matrixTab-stock");
-      const histBtn = document.getElementById("matrixTab-history");
-      const titleEl = document.getElementById("totalMatrixCardTitle");
-      if (stockBtn) stockBtn.classList.toggle("active", activeMatrixTab === "stock");
-      if (histBtn) histBtn.classList.toggle("active", activeMatrixTab === "history");
-      if (titleEl) {
-        titleEl.textContent = activeMatrixTab === "stock"
-          ? "📦 目前库存总量表（职业 × 部位・末黎黃生各计）"
-          : "📜 历史全部掉落表（含已分出・职业 × 部位・末黎黃生各计）";
-      }
-      renderLiveTotalMatrix();
-    }
-
-    function toggleJobAnalysis() {
-      isJobAnalysisOpen = !isJobAnalysisOpen;
-      document.getElementById("rosterNormalView").style.display = isJobAnalysisOpen ? "none" : "block";
-      document.getElementById("jobAnalysisView").style.display = isJobAnalysisOpen ? "block" : "none";
-      const btn = document.getElementById("toggleJobAnalysisBtn");
-      if (btn) btn.textContent = isJobAnalysisOpen ? "↩ 返回名单" : "📊 职业分析";
-      if (isJobAnalysisOpen) renderJobAnalysis();
-    }
-
-    function selectAnalysisJob(job) {
-      selectedAnalysisJob = job;
-      renderJobAnalysis();
-    }
-
-    function renderJobAnalysis() {
-      if (!isJobAnalysisOpen) return;
-      const tabsEl = document.getElementById("jobTabsRow");
-      const contentEl = document.getElementById("jobAnalysisContent");
-      if (!tabsEl || !contentEl) return;
-
-      const jobList = [...VALID_JOBS, "未设职业"];
-      if (!jobList.includes(selectedAnalysisJob)) selectedAnalysisJob = VALID_JOBS[0];
-
-      tabsEl.innerHTML = jobList.map(j => {
-        const count = appData.roster.filter(name => {
-          const pJob = mapJobName((appData.memberProfiles[name] || {}).job) || "未设职业";
-          return pJob === j;
-        }).length;
-        const activeCls = j === selectedAnalysisJob ? "active" : "";
-        return `<button type="button" class="job-tab-btn ${activeCls}" onclick="selectAnalysisJob('${escapeAttr(j)}')">${escapeHtml(j)}（${count}）</button>`;
-      }).join("");
-
-      const membersInJob = appData.roster.filter(name => {
-        const pJob = mapJobName((appData.memberProfiles[name] || {}).job) || "未设职业";
-        return pJob === selectedAnalysisJob;
-      });
-
-      if (membersInJob.length === 0) {
-        contentEl.innerHTML = `<div class="empty" style="padding:10px 0;">目前「${escapeHtml(selectedAnalysisJob)}」下没有成员</div>`;
-        return;
-      }
-
-      const attrBuckets = {
-        "末日": [],
-        "黎明": [],
-        "黃昏": [],
-        "生命": [],
-        "尚未决定": []
-      };
-
-      membersInJob.forEach(name => {
-        const pref = getPrimaryPref(appData.memberProfiles[name] || {});
-        if (pref && attrBuckets[pref]) {
-          attrBuckets[pref].push(name);
-        } else {
-          attrBuckets["尚未决定"].push(name);
-        }
-      });
-
-      const order = ["末日", "黎明", "黃昏", "生命", "尚未决定"];
-      contentEl.innerHTML = order.map(attrKey => {
-        const list = attrBuckets[attrKey];
-        if (!list || list.length === 0) return "";
-        const badgeCls = attrKey === "尚未决定" ? "attr-pending" : getAttrBadgeClass(attrKey);
-        return `
-          <div class="attr-group-card">
-            <div class="attr-group-head">
-              <span class="attr-tag ${badgeCls}" style="margin:0;">${escapeHtml(attrKey)}</span>
-              <span style="color:#94a3b8; font-size:11px;">${list.length} 人</span>
-            </div>
-            <div class="member-chip-list">
-              ${list.map(n => `<span class="who-chip">${escapeHtml(n)}</span>`).join("")}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function exportBackup() {
-      const payload = {
-        app: "simple_raid_tracker_cloud",
-        version: 33,
-        exportedAt: new Date().toISOString(),
-        data: { ...appData, vault: computedVault }
-      };
-      const jsonStr = JSON.stringify(payload, null, 2);
-      const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `raid-tracker-backup-${toLocalDateStr(new Date())}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    }
-
-    function triggerImportBackup() {
-      if (!requireAdmin()) return;
-      const input = document.getElementById("importFileInput");
-      input.value = "";
-      input.click();
-    }
-
-    function handleImportFile(event) {
-      if (!requireAdmin()) return;
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async function(e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          const rawData = parsed && parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
-          if (!rawData || (!Array.isArray(rawData.raids) && !Array.isArray(rawData.roster))) {
-            alert("这个 JSON 档案格式不符合副本统计备份档喔！");
-            return;
-          }
-          appData = {
-            roster: Array.isArray(rawData.roster) ? rawData.roster.map(String) : [],
-            memberProfiles: normalizeProfiles(rawData.memberProfiles),
-            raids: Array.isArray(rawData.raids) ? rawData.raids.map(normalizeRaid) : [],
-            manualActions: normalizeManualActions(rawData.manualActions, rawData.vault)
-          };
-          selectedDungeon = ALL_DUNGEONS;
-          const ok = await saveDataToCloud();
-          if (ok) alert("资料已还原并同步到云端！");
-        } catch (err) {
-          alert("无法解析这个备份档，请确认是否为正确的 .json 档案。");
-        }
-      };
-      reader.readAsText(file, "utf-8");
-    }
-
-    function onFilterChange() {
-      selectedDungeon = document.getElementById("dungeonFilter").value;
-      const mVal = document.getElementById("monthAnchorInput").value;
-      if (mVal) {
-        document.getElementById("calMonthInput").value = mVal;
-      }
-      renderAll();
-    }
-
-    function getMonthlyFilteredRaids() {
-      const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
-      const { startStr, endStr } = getMonthBounds(anchorMonth);
-      return appData.raids.filter(r => {
-        const inMonth = r.date >= startStr && r.date <= endStr;
-        const matchDungeon = selectedDungeon === ALL_DUNGEONS || r.dungeon === selectedDungeon;
-        return inMonth && matchDungeon;
-      });
-    }
-
-    function syncDatalists() {
-      const dungeonNames = Array.from(new Set(appData.raids.map(r => (r.dungeon || "").trim()).filter(Boolean)));
-      document.getElementById("dungeonSuggestions").innerHTML = dungeonNames
-        .map(name => `<option value="${escapeAttr(name)}"></option>`)
-        .join("");
-
-      const recipientSet = new Set(appData.roster.map(n => String(n).trim()).filter(Boolean));
-      appData.raids.forEach(r => {
-        (r.loots || []).forEach(item => {
-          const who = (item.recipient || "").trim();
-          if (who) recipientSet.add(who);
-        });
-      });
-      appData.manualActions.forEach(a => {
-        if (a.target) recipientSet.add(a.target);
-      });
-      document.getElementById("recipientSuggestions").innerHTML = Array.from(recipientSet)
-        .map(name => `<option value="${escapeAttr(name)}"></option>`)
-        .join("");
-
-      const swapPartnerSet = new Set();
-      appData.manualActions.forEach(a => {
-        if (a.type === "swap" && (a.partner || "").trim()) {
-          swapPartnerSet.add(a.partner.trim());
-        }
-      });
-      document.getElementById("swapPartnerSuggestions").innerHTML = Array.from(swapPartnerSet)
-        .map(name => `<option value="${escapeAttr(name)}"></option>`)
-        .join("");
-    }
-
-    function syncDungeonFilterOptions() {
-      const select = document.getElementById("dungeonFilter");
-      const names = Array.from(new Set(appData.raids.map(r => r.dungeon).filter(Boolean)));
-      if (selectedDungeon !== ALL_DUNGEONS && !names.includes(selectedDungeon)) {
-        selectedDungeon = ALL_DUNGEONS;
-      }
-      select.innerHTML = `<option value="${ALL_DUNGEONS}">全部副本</option>` +
-        names.map(name => `<option value="${escapeAttr(name)}">${escapeHtml(name)}</option>`).join("");
-      select.value = selectedDungeon;
-    }
-
-    function updateDraftSummary() {
-      const rows = Array.from(document.querySelectorAll("#lootRowsArea .loot-row"));
-      let totalQty = 0;
-      rows.forEach(row => {
-        const q = parseInt(row.querySelector(".loot-qty")?.value, 10);
-        totalQty += Number.isFinite(q) && q > 0 ? q : 1;
-      });
-      const el = document.getElementById("lootDraftSummary");
-      if (el) el.textContent = `目前已列 ${rows.length} 项（共 ${totalQty} 件）`;
-    }
-
-    function resetLootRows() {
-      const area = document.getElementById("lootRowsArea");
-      area.innerHTML = "";
-      document.getElementById("raidCountInput").value = 1;
-      updateDraftSummary();
-    }
-
-    function quickAddPart(part) {
-      if (!requireAdmin()) return;
-      const presetAttr = normalizeAttr(document.getElementById("presetAttrSelect").value) || "黃昏";
-      const presetJob = document.getElementById("presetJobSelect").value || "";
-      const rawQty = parseInt(document.getElementById("presetQtyInput").value, 10);
-      const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
-      addLootRow(part, presetAttr, presetJob, qty, "");
-    }
-
-    function parseAndAppendLootText() {
-      if (!requireAdmin()) return;
-      const box = document.getElementById("batchLootTextarea");
-      const rawText = (box.value || "").trim();
-      if (!rawText) {
-        alert("请先在输入框贴上装备清单喔！");
-        return;
-      }
-
-      const defaultAttr = normalizeAttr(document.getElementById("presetAttrSelect").value) || "黃昏";
-      const defaultJob = document.getElementById("presetJobSelect").value || "";
-      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      let addedCount = 0;
-
-      lines.forEach(line => {
-        const cleaned = line
-          .replace(/^[-*•\d.)、\s]+/, "")
-          .replace(/[×xX*]\s*(\d+)/g, ",$1")
-          .replace(/[（()）\[\]【】]/g, ",");
-        const tokens = cleaned.split(/[,，、・/|\t\s]+/).map(t => t.trim()).filter(Boolean);
-
-        let attr = "";
-        let job = "";
-        let part = "";
-        let qty = 1;
-        let recipient = "";
-
-        tokens.forEach(tok => {
-          const maybeAttr = normalizeAttr(tok);
-          if (!attr && maybeAttr) {
-            attr = maybeAttr;
-            return;
-          }
-          const maybeJob = normalizeJobToken(tok);
-          if (!job && maybeJob) {
-            job = maybeJob;
-            return;
-          }
-          if (!part && (VALID_PARTS.includes(tok) || /^(頭|头|手|衣|腳|脚|武|盾|顿)(部|甲|盔|鞋|靴|器)?$/.test(tok))) {
-            part = normalizePart(tok);
-            return;
-          }
-          if (/^\d+$/.test(tok)) {
-            const n = parseInt(tok, 10);
-            if (n > 0) qty = n;
-            return;
-          }
-          if (!recipient && tok !== "不限" && tok !== "不限职业" && tok !== "件" && tok !== "个") {
-            recipient = tok.replace(/^→/, "");
-          }
-        });
-
-        if (part || attr || job) {
-          addLootRow(part || "頭", attr || defaultAttr, job || defaultJob, qty, recipient);
-          addedCount += 1;
-        }
-      });
-
-      if (addedCount === 0) {
-        alert("未能辨识到有效的装备格式，请确认包含部位（頭/手/衣/腳/武/盾）或属性（黃昏/黎明/末日/生命）！");
-        return;
-      }
-      box.value = "";
-    }
-
-    function buildLootRowHtml(part = "頭", combo = "黃昏", job = "", qty = 1, recipient = "", disabled = false) {
-      const disabledAttr = disabled ? "disabled" : "";
-      const safePart = normalizePart(part);
-      const safeCombo = normalizeAttr(combo) || "黃昏";
-      const safeJob = mapJobName(job);
-      return `
-        <select class="loot-part admin-only" ${disabledAttr} title="部位">
-          <option value="頭" ${safePart === "頭" ? "selected" : ""}>頭</option>
-          <option value="手" ${safePart === "手" ? "selected" : ""}>手</option>
-          <option value="衣" ${safePart === "衣" ? "selected" : ""}>衣</option>
-          <option value="腳" ${safePart === "腳" ? "selected" : ""}>腳</option>
-          <option value="武" ${safePart === "武" ? "selected" : ""}>武</option>
-          <option value="盾" ${safePart === "盾" ? "selected" : ""}>盾</option>
-        </select>
-        <select class="loot-combo admin-only" ${disabledAttr} title="属性">
-          <option value="黃昏" ${safeCombo === "黃昏" ? "selected" : ""}>黃昏</option>
-          <option value="黎明" ${safeCombo === "黎明" ? "selected" : ""}>黎明</option>
-          <option value="末日" ${safeCombo === "末日" ? "selected" : ""}>末日</option>
-          <option value="生命" ${safeCombo === "生命" ? "selected" : ""}>生命</option>
-        </select>
-        <select class="loot-job admin-only" ${disabledAttr} title="职业">
-          <option value="" ${safeJob === "" ? "selected" : ""}>不限职业</option>
-          <option value="劍鬥" ${safeJob === "劍鬥" ? "selected" : ""}>劍鬥</option>
-          <option value="聖騎" ${safeJob === "聖騎" ? "selected" : ""}>聖騎</option>
-          <option value="狙擊" ${safeJob === "狙擊" ? "selected" : ""}>狙擊</option>
-          <option value="突擊" ${safeJob === "突擊" ? "selected" : ""}>突擊</option>
-          <option value="黑魔" ${safeJob === "黑魔" ? "selected" : ""}>黑魔</option>
-          <option value="聖徒" ${safeJob === "聖徒" ? "selected" : ""}>聖徒</option>
-        </select>
-        <input type="number" class="loot-qty admin-only" ${disabledAttr} min="1" step="1" value="${qty}" title="件数" oninput="updateDraftSummary()" />
-        <input type="text" class="loot-recipient admin-only" ${disabledAttr} list="recipientSuggestions" autocomplete="off" placeholder="直接领走(可留空)" value="${escapeAttr(recipient)}" />
-        <button type="button" class="btn-icon-del admin-only" ${disabledAttr} title="移除此列" onclick="removeLootRow(this)">✕</button>
-      `;
-    }
-
-    function addLootRow(part = "頭", combo = "黃昏", job = "", qty = 1, recipient = "") {
-      const area = document.getElementById("lootRowsArea");
-      const row = document.createElement("div");
-      row.className = "loot-row";
-      row.innerHTML = buildLootRowHtml(part, combo, job, qty, recipient, !isAdminUnlocked);
-      area.appendChild(row);
-      updateDraftSummary();
-    }
-
-    function removeLootRow(btn) {
-      if (!requireAdmin()) return;
-      btn.parentElement.remove();
-      updateDraftSummary();
-    }
-
-    function collectLootFromContainer(selector) {
-      const loots = [];
-      document.querySelectorAll(selector).forEach(row => {
-        const part = normalizePart(row.querySelector(".loot-part").value);
-        const combo = normalizeAttr(row.querySelector(".loot-combo").value) || "黃昏";
-        const job = row.querySelector(".loot-job").value;
-        const rawQty = parseInt(row.querySelector(".loot-qty").value, 10);
-        const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
-        const recipient = row.querySelector(".loot-recipient").value.trim();
-        loots.push({ part, combo, job, qty, recipient });
-      });
-      return loots;
+    function makeVaultKey(part, combo, job) {
+      return `${normalizePart(part)}__${normalizeAttr(combo) || "黃昏"}__${job || "不限职业"}`;
     }
 
     function escapeAttr(str) {
@@ -2075,618 +809,238 @@
       return "attr-pending";
     }
 
-    async function addMember() {
-      if (!requireAdmin()) return;
-      const input = document.getElementById("newMemberInput");
-      const jobSelect = document.getElementById("newMemberClass");
-      const prefSelect = document.getElementById("newMemberPref");
-      const name = input.value.trim();
-      if (!name) return;
-      if (appData.roster.includes(name)) {
-        alert("这个名字已经在名单里啰！");
-        return;
-      }
-      appData.roster.push(name);
-      appData.memberProfiles[name] = {
-        job: jobSelect.value,
-        pref: normalizeAttr(prefSelect.value)
-      };
-      input.value = "";
-      jobSelect.value = "";
-      prefSelect.value = "";
-      await saveDataToCloud();
+    function formatHighlightedDateHtml(dateStr) {
+      const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return `<strong>${escapeHtml(dateStr || "")}</strong>`;
+      return `<span style="color:#94a3b8; font-size:12px;">${m[1]}-</span><strong style="color:#7dd3fc; font-size:14px;">${m[2]}</strong><span style="color:#94a3b8;">-</span><strong style="color:#fbbf24; font-size:15px;">${m[3]}</strong>`;
     }
 
-    async function updateMemberJob(name, nextJob) {
-      if (!requireAdmin()) return;
-      const cur = appData.memberProfiles[name] || { job: "", pref: "" };
-      appData.memberProfiles[name] = {
-        job: nextJob,
-        pref: getPrimaryPref(cur)
-      };
-      await saveDataToCloud();
+    function formatRaidScaleHtml(text) {
+      return escapeHtml(String(text || ""))
+        .replace(/\b24\b/g, '<span class="cap-24">24</span>')
+        .replace(/\b12\b/g, '<span class="cap-12">12</span>');
     }
 
-    async function updateMemberPref(name, nextPref) {
-      if (!requireAdmin()) return;
-      const cur = appData.memberProfiles[name] || { job: "", pref: "" };
-      appData.memberProfiles[name] = {
-        job: cur.job || "",
-        pref: normalizeAttr(nextPref)
-      };
-      await saveDataToCloud();
-    }
-
-    async function removeMember(name) {
-      if (!requireAdmin()) return;
-      appData.roster = appData.roster.filter(m => m !== name);
-      delete appData.memberProfiles[name];
-      await saveDataToCloud();
-    }
-
-    async function addRaid() {
-      if (!requireAdmin()) return;
-      const date = document.getElementById("raidDate").value || toLocalDateStr(new Date());
-      const rawCount = parseInt(document.getElementById("raidCountInput").value, 10);
-      const raidCount = Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 1;
-      const dungeon = document.getElementById("dungeonName").value.trim();
-      const participants = Array.from(document.querySelectorAll('input[name="participant"]:checked')).map(cb => cb.value);
-
-      if (!dungeon) {
-        alert("请填写副本名称或批次说明！");
-        return;
-      }
-      if (participants.length === 0) {
-        alert("请至少勾选 1 位出勤玩家！");
-        return;
-      }
-
-      const loots = collectLootFromContainer("#lootRowsArea .loot-row");
-
-      appData.raids.unshift({
-        id: Date.now(),
-        date,
-        raidCount,
-        dungeon,
-        participants,
-        loots
-      });
-
-      const ok = await saveDataToCloud();
-      if (ok) {
-        resetLootRows();
-        toggleAllParticipants(false);
-      }
-    }
-
-    function openEditRaidModal(id) {
-      if (!requireAdmin()) return;
-      const raid = appData.raids.find(r => String(r.id) === String(id));
-      if (!raid) return;
-
-      document.getElementById("editRaidId").value = raid.id;
-      document.getElementById("editRaidDate").value = raid.date;
-      document.getElementById("editRaidCount").value = Number(raid.raidCount) || 1;
-      document.getElementById("editDungeonName").value = raid.dungeon;
-
-      const allNames = Array.from(new Set([...appData.roster, ...(raid.participants || [])]));
-      const activeSet = new Set(raid.participants || []);
-      document.getElementById("editCheckMembersArea").innerHTML = allNames.map(name => `
-        <span class="check-chip">
-          <label>
-            <input type="checkbox" name="editParticipant" value="${escapeAttr(name)}" ${activeSet.has(name) ? "checked" : ""} />
-            ${escapeHtml(name)}
-          </label>
-        </span>
-      `).join("");
-
-      const editLootArea = document.getElementById("editLootRowsArea");
-      editLootArea.innerHTML = "";
-      const list = Array.isArray(raid.loots) ? raid.loots : [];
-      list.forEach(item => addEditLootRow(item.part, item.combo, item.job, item.qty, item.recipient));
-
-      document.getElementById("editRaidModalBackdrop").style.display = "flex";
-    }
-
-    function closeEditRaidModal() {
-      document.getElementById("editRaidModalBackdrop").style.display = "none";
-    }
-
-    function addEditLootRow(part = "頭", combo = "黃昏", job = "", qty = 1, recipient = "") {
-      const area = document.getElementById("editLootRowsArea");
-      const row = document.createElement("div");
-      row.className = "loot-row";
-      row.innerHTML = buildLootRowHtml(part, combo, job, qty, recipient, false);
-      row.querySelector(".btn-icon-del").onclick = function() {
-        row.remove();
-      };
-      area.appendChild(row);
-    }
-
-    async function saveEditedRaid() {
-      if (!requireAdmin()) return;
-      const idVal = document.getElementById("editRaidId").value;
-      const idx = appData.raids.findIndex(r => String(r.id) === String(idVal));
-      if (idx === -1) return;
-
-      const date = document.getElementById("editRaidDate").value || toLocalDateStr(new Date());
-      const rawCount = parseInt(document.getElementById("editRaidCount").value, 10);
-      const raidCount = Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 1;
-      const dungeon = document.getElementById("editDungeonName").value.trim();
-      const participants = Array.from(document.querySelectorAll('input[name="editParticipant"]:checked')).map(cb => cb.value);
-
-      if (!dungeon) {
-        alert("请填写副本名称或批次说明！");
-        return;
-      }
-      if (participants.length === 0) {
-        alert("请至少勾选 1 位出勤玩家！");
-        return;
-      }
-
-      const loots = collectLootFromContainer("#editLootRowsArea .loot-row");
-      appData.raids[idx] = {
-        ...appData.raids[idx],
-        date,
-        raidCount,
-        dungeon,
-        participants,
-        loots
-      };
-
-      const ok = await saveDataToCloud();
-      if (ok) {
-        closeEditRaidModal();
-      }
-    }
-
-    async function distributeFromVault() {
-      if (!requireAdmin()) return;
-      const key = document.getElementById("vaultItemSelect").value;
-      const qty = parseInt(document.getElementById("vaultDistributeQty").value, 10);
-      const target = document.getElementById("vaultRecipientInput").value.trim();
-
-      if (!key || !computedVault[key]) {
-        alert("法柜里目前没有可分配的物品！");
-        return;
-      }
-      if (!Number.isFinite(qty) || qty <= 0 || qty > computedVault[key].remaining) {
-        alert("数量不可超过法柜剩余库存！");
-        return;
-      }
-      if (!target) {
-        alert("请填写或选择要分给哪位玩家！");
-        return;
-      }
-
-      const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
-      const { startStr, endStr } = getMonthBounds(anchorMonth);
-      const todayStr = toLocalDateStr(new Date());
-      const actionDate = (todayStr >= startStr && todayStr <= endStr) ? todayStr : startStr;
-
-      appData.manualActions.unshift({
-        id: Date.now(),
-        key,
-        type: "distribute",
-        target,
-        qty,
-        date: actionDate
-      });
-
-      document.getElementById("vaultRecipientInput").value = "";
-      await saveDataToCloud();
-    }
-
-    async function recordSwapFromVault() {
-      if (!requireAdmin()) return;
-      const partner = document.getElementById("swapPartnerInput").value.trim();
-      const giveKey = document.getElementById("swapGiveVaultSelect").value;
-      const inAttr = normalizeAttr(document.getElementById("swapInAttrSelect").value) || "黃昏";
-      const inJob = document.getElementById("swapInJobSelect").value || "";
-      const inPart = normalizePart(document.getElementById("swapInPartSelect").value);
-
-      if (!partner) {
-        alert("请打字填写交换对象的名字！");
-        return;
-      }
-      if (giveKey && (!computedVault[giveKey] || computedVault[giveKey].remaining < 1)) {
-        alert("所选换出项目法柜库存不足！");
-        return;
-      }
-
-      const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
-      const { startStr, endStr } = getMonthBounds(anchorMonth);
-      const todayStr = toLocalDateStr(new Date());
-      const actionDate = (todayStr >= startStr && todayStr <= endStr) ? todayStr : startStr;
-
-      const inKey = makeVaultKey(inPart, inAttr, inJob);
-
-      appData.manualActions.unshift({
-        id: Date.now(),
-        type: "swap",
-        partner,
-        giveKey: giveKey || "",
-        giveQty: giveKey ? 1 : 0,
-        inKey,
-        inQty: 1,
-        date: actionDate
-      });
-
-      document.getElementById("swapPartnerInput").value = "";
-      await saveDataToCloud();
-    }
-
-    async function undoManualAction(actionId) {
-      if (!requireAdmin()) return;
-      const act = (appData.manualActions || []).find(a => String(a.id) === String(actionId));
-      if (!act) return;
-      const label = formatManualActionSummary(act);
-      if (!confirm(`确定要撤回这笔纪录吗？\n\n${label}\n\n撤回后装备数量会退回法柜重新计算。`)) return;
-      appData.manualActions = (appData.manualActions || []).filter(a => String(a.id) !== String(actionId));
-      await saveDataToCloud();
-    }
-
-    function formatManualActionSummary(act) {
-      if (act.type === "swap") {
-        const partner = act.partner || "未填对象";
-        const givePart = act.giveKey ? `出${formatVaultKeyLabel(act.giveKey)}×${act.giveQty || 1}` : "出(未扣库存)";
-        const inPart = act.inKey ? `入${formatVaultKeyLabel(act.inKey)}×${act.inQty || 1}` : "";
-        return `与 ${partner} 换装：${givePart} ⇄ ${inPart}`;
-      }
-      const itemLabel = formatVaultKeyLabel(act.key);
-      return `分给 ${act.target || "未填"}：${itemLabel} ×${act.qty}`;
-    }
-
-    function renderSwapStatsTab(panelEl) {
-      const swapActions = (appData.manualActions || []).filter(a => a && a.type === "swap");
-      if (swapActions.length === 0) {
-        panelEl.innerHTML = `<div class="empty">目前尚无任何换装纪录</div>`;
-        return;
-      }
-
-      const grouped = new Map();
-      swapActions.forEach(act => {
-        const name = (act.partner || "未填对象").trim() || "未填对象";
-        if (!grouped.has(name)) {
-          grouped.set(name, {
-            partner: name,
-            swapCount: 0,
-            gives: [],
-            ins: [],
-            items: []
-          });
+    function rebuildVaultFromRaids() {
+      const vaultMap = {};
+      function ensureEntry(part, combo, job, keyOverride) {
+        const safePart = normalizePart(part);
+        const safeCombo = normalizeAttr(combo) || "黃昏";
+        const safeJob = job || "";
+        const key = keyOverride || makeVaultKey(safePart, safeCombo, safeJob);
+        if (!vaultMap[key]) {
+          vaultMap[key] = { part: safePart, combo: safeCombo, job: safeJob, totalQty: 0, remaining: 0, distributed: [] };
         }
-        const g = grouped.get(name);
-        g.swapCount += 1;
-        if (act.giveKey) {
-          g.gives.push(`${formatVaultKeyLabel(act.giveKey)}×${act.giveQty || 1}`);
-        }
-        if (act.inKey) {
-          g.ins.push(`${formatVaultKeyLabel(act.inKey)}×${act.inQty || 1}`);
-        }
-        g.items.push(act);
-      });
-
-      const disabledAttr = isAdminUnlocked ? "" : "disabled";
-      const list = Array.from(grouped.values()).sort((a, b) => b.swapCount - a.swapCount || a.partner.localeCompare(b.partner, "zh-Hant"));
-
-      panelEl.innerHTML = list.map(g => {
-        const giveSummary = g.gives.length ? g.gives.join("、") : "无（仅记换入）";
-        const inSummary = g.ins.length ? g.ins.join("、") : "无";
-        const detailRows = g.items.map(act => {
-          const gTxt = act.giveKey ? `出${formatVaultKeyLabel(act.giveKey)}×${act.giveQty || 1}` : "出(未扣库存)";
-          const iTxt = act.inKey ? `入${formatVaultKeyLabel(act.inKey)}×${act.inQty || 1}` : "";
-          return `
-            <div class="swap-sub-row">
-              <span><span class="summary-log-date">${escapeHtml(act.date || "")}</span>・${escapeHtml(gTxt)} ⇄ ${escapeHtml(iTxt)}</span>
-              <button type="button" class="btn-undo" ${disabledAttr} onclick="undoManualAction('${escapeAttr(String(act.id))}')">↩ 撤回</button>
-            </div>
-          `;
-        }).join("");
-
-        return `
-          <div class="claim-card">
-            <div class="claim-top">
-              <div>
-                <strong style="color:#93c5fd; font-size:13px;">${escapeHtml(g.partner)}</strong>
-              </div>
-              <span class="pct-pill">累计换装 ${g.swapCount} 次</span>
-            </div>
-            <div class="swap-group-line">
-              <div>📤 <strong>换出：</strong>${escapeHtml(giveSummary)}</div>
-              <div>📥 <strong>换入：</strong>${escapeHtml(inSummary)}</div>
-            </div>
-            <div class="swap-sub-list">${detailRows}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderAllRecordsTab(panelEl) {
-      const combined = [];
-
-      (appData.manualActions || []).forEach(act => {
-        if (act.type === "hold") return;
-        combined.push({
-          sortDate: act.date || "",
-          dateText: act.date || "",
-          summaryText: formatManualActionSummary(act),
-          undoId: act.id,
-          sourceLabel: act.type === "swap" ? "换装同步" : "法柜处理",
-          tagClass: act.type === "swap" ? "swap-tag" : "dist-tag"
-        });
-      });
+        return vaultMap[key];
+      }
 
       (appData.raids || []).forEach(r => {
         (r.loots || []).forEach(item => {
-          const who = (item.recipient || "").trim();
-          if (!who) return;
-          const attr = normalizeAttr(item.combo) || "黃昏";
-          const job = mapJobName(item.job);
-          const part = normalizePart(item.part || item.name);
           const qty = Number(item.qty) > 0 ? Number(item.qty) : 1;
-          combined.push({
-            sortDate: r.date || "",
-            dateText: r.date || "",
-            summaryText: `分给 ${who}：${attr}${job ? "・" + job : ""}・${part}部 ×${qty}（${r.dungeon || "场次"}）`,
-            undoId: null,
-            sourceLabel: "场次直分",
-            tagClass: "dist-tag"
-          });
-        });
-      });
-
-      combined.sort((a, b) => (b.sortDate || "").localeCompare(a.sortDate || ""));
-
-      if (!combined.length) {
-        panelEl.innerHTML = `<div class="empty">目前尚无任何分装或换装记录</div>`;
-        return;
-      }
-
-      const disabledAttr = isAdminUnlocked ? "" : "disabled";
-      panelEl.innerHTML = combined.map(row => {
-        const rightAction = row.undoId !== null
-          ? `<button type="button" class="btn-undo" ${disabledAttr} onclick="undoManualAction('${escapeAttr(String(row.undoId))}')">↩ 撤回</button>`
-          : `<span style="font-size:11px; color:#94a3b8;">${escapeHtml(row.sourceLabel)}</span>`;
-        return `
-          <div class="action-log-item">
-            <div>
-              <span class="summary-log-date" style="margin-right:6px;">${escapeHtml(row.dateText)}</span>
-              <span class="${row.tagClass}" style="margin:0;">${escapeHtml(row.summaryText)}</span>
-            </div>
-            ${rightAction}
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function resetLootOnly() {
-      if (!requireAdmin()) return;
-      if (!confirm("确定要「只重置掉落物品」吗？\n\n・会清空道具法柜、分装与换装纪录及各场次掉落明细\n・会完整保留成员名单、职业／主攻属性与副本出勤场次")) return;
-      appData.manualActions = [];
-      appData.raids = appData.raids.map(r => ({
-        ...r,
-        loots: []
-      }));
-      await saveDataToCloud();
-    }
-
-    async function deleteRaid(id) {
-      if (!requireAdmin()) return;
-      if (!confirm("确定要删除这一笔云端纪录吗？删除后出勤场数与法柜库存会自动重新计算。")) return;
-      appData.raids = appData.raids.filter(r => r.id !== id);
-      await saveDataToCloud();
-    }
-
-    async function clearAllData() {
-      if (!requireAdmin()) return;
-      if (!confirm("确定要清空云端上的所有场次、名单与法柜资料吗？")) return;
-      appData = { roster: [], memberProfiles: {}, raids: [], manualActions: [] };
-      selectedDungeon = ALL_DUNGEONS;
-      await saveDataToCloud();
-    }
-
-    function formatLootItem(item) {
-      const partName = normalizePart(item.part || item.name);
-      const comboPart = item.combo ? `[${normalizeAttr(item.combo) || "黃昏"}]` : "";
-      const jobPart = item.job ? `(${item.job})` : "";
-      const whoPart = item.recipient ? ` → ${item.recipient} 拿走` : " [入法柜]";
-      return `${comboPart}${jobPart}${partName} ×${item.qty}${whoPart}`;
-    }
-
-    function buildLootMatrixHtml(loots, emptyText = "目前尚无掉落纪录") {
-      const list = Array.isArray(loots) ? loots : [];
-      if (list.length === 0) return `<div class="empty" style="padding:8px 0;">${escapeHtml(emptyText)}</div>`;
-
-      const rowLabels = [...VALID_JOBS, "不限"];
-      const grid = {};
-      rowLabels.forEach(r => {
-        grid[r] = {};
-        VALID_PARTS.forEach(p => {
-          grid[r][p] = { "末日": 0, "黎明": 0, "黃昏": 0, "生命": 0 };
-        });
-      });
-
-      list.forEach(item => {
-        const part = normalizePart(item.part || item.name);
-        if (!VALID_PARTS.includes(part)) return;
-        const jobKey = mapJobName(item.job) || "不限";
-        const targetRow = grid[jobKey] ? jobKey : "不限";
-        const q = Number(item.qty) > 0 ? Number(item.qty) : 1;
-        const attr = normalizeAttr(item.combo) || "黃昏";
-        grid[targetRow][part][attr] = (grid[targetRow][part][attr] || 0) + q;
-      });
-
-      const activeRows = rowLabels.filter(r =>
-        VALID_PARTS.some(p => ATTR_DISPLAY_ORDER.some(a => (grid[r][p][a] || 0) > 0))
-      );
-      if (activeRows.length === 0) return `<div class="empty" style="padding:8px 0;">${escapeHtml(emptyText)}</div>`;
-
-      const headerCells = `<th class="matrix-job-col">职业</th>` +
-        VALID_PARTS.map(p => `<th>${escapeHtml(p)}</th>`).join("");
-
-      const bodyRows = activeRows.map(r => {
-        const cells = VALID_PARTS.map(p => {
-          const counts = grid[r][p];
-          const pieces = ATTR_DISPLAY_ORDER
-            .filter(a => (counts[a] || 0) > 0)
-            .map(a => `${counts[a]}${ATTR_FIRST_CHAR[a]}`);
-
-          if (pieces.length === 0) return `<td class="matrix-empty">-</td>`;
-          return `<td class="matrix-hit">${escapeHtml(pieces.join(""))}</td>`;
-        }).join("");
-        return `<tr><td class="matrix-job-col">${escapeHtml(r)}</td>${cells}</tr>`;
-      }).join("");
-
-      return `<table class="matrix-table"><thead><tr>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
-    }
-
-    function renderLiveTotalMatrix() {
-      const el = document.getElementById("liveTotalMatrixArea");
-      if (!el) return;
-      if (activeMatrixTab === "history") {
-        const allLoots = [];
-        appData.raids.forEach(r => {
-          (r.loots || []).forEach(item => allLoots.push(item));
-        });
-        el.innerHTML = buildLootMatrixHtml(allLoots, "目前尚无任何历史掉落纪录");
-      } else {
-        const stockLoots = [];
-        Object.values(computedVault).forEach(v => {
-          const rem = Number(v.remaining) || 0;
-          if (rem > 0) {
-            stockLoots.push({
-              part: v.part,
-              combo: v.combo,
-              job: v.job,
-              qty: rem
-            });
+          const entry = ensureEntry(item.part, item.combo, item.job);
+          entry.totalQty += qty;
+          if (item.recipient && item.recipient.trim()) {
+            const who = item.recipient.trim();
+            const found = entry.distributed.find(d => d.recipient === who);
+            if (found) found.qty += qty;
+            else entry.distributed.push({ recipient: who, qty, date: r.date });
+          } else {
+            entry.remaining += qty;
           }
         });
-        el.innerHTML = buildLootMatrixHtml(stockLoots, "目前法柜库存已全部分配完毕");
+      });
+
+      (appData.manualActions || []).forEach(act => {
+        if (!act || act.type === "hold") return;
+        if (act.type === "swap") {
+          if (act.giveKey) {
+            const parts = String(act.giveKey).split("__");
+            const gEntry = ensureEntry(parts[0], parts[1], parts[2] === "不限职业" ? "" : parts[2], act.giveKey);
+            const gQty = Math.min(Number(act.giveQty) || 1, gEntry.remaining);
+            if (gQty > 0) gEntry.remaining -= gQty;
+          }
+          if (act.inKey) {
+            const parts = String(act.inKey).split("__");
+            const iEntry = ensureEntry(parts[0], parts[1], parts[2] === "不限职业" ? "" : parts[2], act.inKey);
+            const iQty = Number(act.inQty) > 0 ? Number(act.inQty) : 1;
+            iEntry.totalQty += iQty;
+            iEntry.remaining += iQty;
+          }
+          return;
+        }
+        const parts = String(act.key || "").split("__");
+        const entry = ensureEntry(parts[0], parts[1], parts[2] === "不限职业" ? "" : parts[2], act.key);
+        const qty = Math.min(Number(act.qty) || 0, entry.remaining);
+        if (qty <= 0) return;
+        entry.remaining -= qty;
+        const who = act.target || "未填对象";
+        const found = entry.distributed.find(d => d.recipient === who);
+        if (found) found.qty += qty;
+        else entry.distributed.push({ recipient: who, qty, date: act.date || "" });
+      });
+
+      computedVault = vaultMap;
+    }
+
+    function initFirebase() {
+      const pill = document.getElementById("syncStatusPill");
+      const hint = document.getElementById("syncHintText");
+      try {
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        sharedDocRef = doc(db, COLLECTION_NAME, DOC_ID);
+        onSnapshot(sharedDocRef, (snap) => {
+          if (snap.exists()) {
+            const raw = snap.data();
+            appData.roster = Array.isArray(raw.roster) ? raw.roster : [];
+            appData.memberProfiles = raw.memberProfiles && typeof raw.memberProfiles === "object" ? raw.memberProfiles : {};
+            appData.raids = Array.isArray(raw.raids) ? raw.raids : [];
+            appData.manualActions = Array.isArray(raw.manualActions) ? raw.manualActions : [];
+          }
+          pill.className = "sync-pill sync-ok";
+          pill.textContent = "🟢 云端已同步";
+          hint.textContent = "即时同步中";
+          renderAll();
+        }, () => {
+          pill.className = "sync-pill sync-err";
+          pill.textContent = "🔴 云端连线失败";
+        });
+      } catch (err) {
+        pill.className = "sync-pill sync-err";
+        pill.textContent = "🔴 初始化失败";
       }
+    }
+
+    async function saveDataToCloud() {
+      rebuildVaultFromRaids();
+      if (!sharedDocRef) return false;
+      try {
+        await setDoc(sharedDocRef, {
+          roster: appData.roster,
+          memberProfiles: appData.memberProfiles,
+          raids: appData.raids,
+          manualActions: appData.manualActions,
+          vault: computedVault,
+          updatedAt: new Date().toISOString()
+        });
+        return true;
+      } catch (err) {
+        alert("写入云端失败：" + err.message);
+        return false;
+      }
+    }
+
+    function switchMgmtTab(tabNum) {
+      activeMgmtTab = [1, 2, 3].includes(tabNum) ? tabNum : 1;
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`mgmtTab-${n}`)?.classList.toggle("active", n === activeMgmtTab);
+        const panel = document.getElementById(`mgmtPanel-${n}`);
+        if (panel) panel.style.display = n === activeMgmtTab ? "block" : "none";
+      });
+    }
+
+    function getMonthlyFilteredRaids() {
+      const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
+      const { startStr, endStr } = getMonthBounds(anchorMonth);
+      return (appData.raids || []).filter(r => {
+        const inMonth = r.date >= startStr && r.date <= endStr;
+        const matchDungeon = selectedDungeon === ALL_DUNGEONS || r.dungeon === selectedDungeon;
+        return inMonth && matchDungeon;
+      });
     }
 
     function getMonthlyAttendance(raids) {
       const map = {};
-      appData.roster.forEach(name => { map[name] = 0; });
+      (appData.roster || []).forEach(name => { map[name] = 0; });
       let totalCheckins = 0;
       let totalRaidSessions = 0;
-
       raids.forEach(r => {
-        const countVal = Number(r.raidCount) > 0 ? Number(r.raidCount) : 1;
-        totalRaidSessions += countVal;
-        r.participants.forEach(p => {
-          map[p] = (map[p] || 0) + countVal;
-          totalCheckins += countVal;
+        const c = Number(r.raidCount) > 0 ? Number(r.raidCount) : 1;
+        totalRaidSessions += c;
+        (r.participants || []).forEach(p => {
+          map[p] = (map[p] || 0) + c;
+          totalCheckins += c;
         });
       });
-
-      const list = Object.keys(map)
-        .map(name => ({
-          name,
-          count: map[name],
-          sharePct: totalCheckins > 0 ? ((map[name] / totalCheckins) * 100).toFixed(1) : "0.0"
-        }))
-        .sort((a, b) => b.count - a.count);
-
-      return { list, totalCheckins, totalRaidSessions };
+      const list = Object.keys(map).map(name => ({
+        name,
+        count: map[name],
+        sharePct: totalCheckins > 0 ? ((map[name] / totalCheckins) * 100).toFixed(1) : "0.0"
+      })).sort((a, b) => b.count - a.count);
+      return { list, totalRaidSessions };
     }
 
-    function rankCandidatesForItem(item, monthlyRaids) {
-      const targetAttr = normalizeAttr(item.combo) || "黃昏";
-      const { list: attList } = getMonthlyAttendance(monthlyRaids);
-      const countMap = Object.fromEntries(attList.map(x => [x.name, x.count]));
-      const shareMap = Object.fromEntries(attList.map(x => [x.name, x.sharePct]));
-
-      return appData.roster.map(name => {
-        const prof = appData.memberProfiles[name] || { job: "", pref: "" };
-        const pref = getPrimaryPref(prof);
-        const prefMatch = pref === targetAttr;
-        const jobMatch = !item.job || prof.job === item.job;
-        const moCount = countMap[name] || 0;
-        const moShare = shareMap[name] || "0.0";
-        const score = (jobMatch && prefMatch ? 1000 : 0) + (prefMatch ? 200 : 0) + (jobMatch ? 50 : 0) + moCount;
-        return { name, job: prof.job, pref, jobMatch, prefMatch, moCount, moShare, score };
-      }).sort((a, b) => b.score - a.score || b.moCount - a.moCount);
+    function setThisMonth() {
+      const nowM = toLocalMonthStr(new Date());
+      document.getElementById("monthAnchorInput").value = nowM;
+      document.getElementById("calMonthInput").value = nowM;
+      renderAll();
     }
 
-    function renderSpotlightAndSummary(monthlyRaids, totalSessions) {
-      const spotlightEl = document.getElementById("spotlightList");
-      const summaryEl = document.getElementById("quickSummaryBox");
-      const entries = getSortedVaultEntries(computedVault);
-      const available = entries.filter(([, v]) => (v.remaining || 0) > 0);
+    function syncMonthFromCalendar() {
+      const v = document.getElementById("calMonthInput").value;
+      if (v) {
+        document.getElementById("monthAnchorInput").value = v;
+        renderAll();
+      }
+    }
 
-      const picks = [];
-      available.forEach(([, item]) => {
-        const ranked = rankCandidatesForItem(item, monthlyRaids);
-        if (ranked.length === 0) return;
-        const top1 = ranked[0];
-        const top2 = ranked[1];
-        const isDualMatch = top1.jobMatch && top1.prefMatch;
-        const secondAlsoDual = top2 && top2.jobMatch && top2.prefMatch;
-        const clearlyAhead = (isDualMatch && !secondAlsoDual) ||
-          (top1.score >= 200 && (!top2 || top1.score - top2.score >= 50 || top1.moCount > top2.moCount));
+    function onFilterChange() {
+      selectedDungeon = document.getElementById("dungeonFilter").value;
+      const v = document.getElementById("monthAnchorInput").value;
+      if (v) document.getElementById("calMonthInput").value = v;
+      renderAll();
+    }
 
-        if (clearlyAhead && top1.moCount > 0) {
-          picks.push({
-            label: `${normalizeAttr(item.combo) || "黃昏"}${item.job ? "・" + item.job : ""}・${item.part}部(剩${item.remaining})`,
-            winner: top1.name,
-            reason: isDualMatch
-              ? `主攻＋职业皆合，本月参与 ${top1.moCount}/${totalSessions} 场（份额${top1.moShare}%）`
-              : `顺位领先，本月参与 ${top1.moCount}/${totalSessions} 场（份额${top1.moShare}%）`
-          });
-        }
+    function switchVaultAttrTab(attr) {
+      activeVaultAttrTab = attr;
+      VAULT_ATTR_TABS.forEach(a => {
+        document.getElementById(`vAttrTab-${a}`)?.classList.toggle("active", a === attr);
+      });
+      renderVaultJobBoard();
+    }
+
+    function switchVaultTab(tab) {
+      activeVaultTab = tab === "completed" ? "completed" : "pending";
+      document.getElementById("tabBtn-pending").classList.toggle("active", activeVaultTab === "pending");
+      document.getElementById("tabBtn-completed").classList.toggle("active", activeVaultTab === "completed");
+      renderDistributeTab();
+    }
+
+    function renderVaultJobBoard() {
+      const area = document.getElementById("vaultJobBoardArea");
+      const rows = [...VALID_JOBS, "不限"];
+      const byJob = Object.fromEntries(rows.map(r => [r, []]));
+
+      Object.values(computedVault).forEach(v => {
+        const rem = v.remaining || 0;
+        if (rem <= 0) return;
+        const attrKey = normalizeAttr(v.combo) || "黃昏";
+        if (attrKey !== activeVaultAttrTab) return;
+        const jobKey = v.job || "不限";
+        const targetRow = byJob[jobKey] ? jobKey : "不限";
+        byJob[targetRow].push({ part: normalizePart(v.part), rem });
       });
 
-      if (picks.length > 0) {
-        spotlightEl.innerHTML = picks.map(p =>
-          `<div style="margin-bottom:4px;">• <strong>${escapeHtml(p.label)}</strong> → 建议优先参考 <strong>${escapeHtml(p.winner)}</strong>（${escapeHtml(p.reason)}）</div>`
-        ).join("");
-      } else {
-        spotlightEl.innerHTML = available.length > 0
-          ? `<div style="color:#cbd5e1;">目前有 ${available.length} 种库存，多位成员条件相近或尚未设定意向，建议依本月参与场数与近期领装状况协调。</div>`
-          : `<div style="color:#94a3b8;">目前法柜没有待分配库存。</div>`;
-      }
-
-      const { list: attList } = getMonthlyAttendance(monthlyRaids);
-      const topAttendee = attList[0] && attList[0].count > 0 ? `${attList[0].name}（参与 ${attList[0].count}/${totalSessions} 场）` : "暂无出勤";
-      const pickNames = picks.slice(0, 3).map(p => `${p.winner}（${p.label.split("(剩")[0]}）`).join("、");
-      summaryEl.innerHTML =
-        `<strong>【月结算摘要】</strong>本月累计打了 <strong>${totalSessions}</strong> 场，目前参与最多為 <strong>${escapeHtml(topAttendee)}</strong>；` +
-        (pickNames
-          ? `法柜明显优先参考：<strong>${escapeHtml(pickNames)}</strong>，其余库存可依本月参与场数或凑齐部位时分装。`
-          : `法柜目前无单一大幅领先人选，可依本月参与场数或凑齐部位时统一分装。`);
-    }
-
-    function renderVaultCandidates() {
-      const hintEl = document.getElementById("vaultCandidateHint");
-      const key = document.getElementById("vaultItemSelect").value;
-      if (!key || !computedVault[key]) {
-        hintEl.textContent = "目前法柜没有待分配库存；修改或删除场次时，法柜库存会自动重新计算。";
+      const activeRows = rows.filter(r => byJob[r].length > 0);
+      if (activeRows.length === 0) {
+        area.innerHTML = `<div class="empty" style="padding:12px 0;">「${escapeHtml(activeVaultAttrTab)}」目前无剩余库存</div>`;
         return;
       }
 
-      const item = computedVault[key];
-      const monthlyRaids = getMonthlyFilteredRaids();
-      const { totalRaidSessions } = getMonthlyAttendance(monthlyRaids);
-      const candidates = rankCandidatesForItem(item, monthlyRaids);
-
-      const topList = candidates.slice(0, 5).map(c => {
-        const tags = [];
-        if (c.pref) tags.push(`主攻:${c.pref}`);
-        else tags.push("尚未决定");
-        if (item.job) tags.push(c.jobMatch ? `职业合(${c.job || "未设"})` : `职业不合(${c.job || "未设"})`);
-        tags.push(`参与${c.moCount}/${totalRaidSessions}场/份额${c.moShare}%`);
-        return `<strong>${escapeHtml(c.name)}</strong>（${tags.join("・")}）`;
-      });
-
-      hintEl.innerHTML = `针对 <strong>${escapeHtml(normalizeAttr(item.combo) || "黃昏")}</strong>${item.job ? `・<strong>${escapeHtml(item.job)}</strong>` : ""}・<strong>${escapeHtml(item.part)}部</strong> 顺位参考：` + topList.join(" ＞ ");
+      area.innerHTML = activeRows.map(jobLabel => `
+        <div class="vault-job-line">
+          <div class="vault-job-label">${escapeHtml(jobLabel)}</div>
+          <div class="vault-part-chips">
+            ${byJob[jobLabel].map(it => `<span class="vault-part-chip">${escapeHtml(it.rem > 1 ? `${it.part}部 ×${it.rem}` : `${it.part}部`)}</span>`).join("")}
+          </div>
+        </div>
+      `).join("");
     }
 
-    function renderDistributeTab(panelEl, mode) {
+    function renderDistributeTab() {
+      const panelEl = document.getElementById("vaultTabPanelArea");
       const playerAttrMap = {};
-
       Object.values(computedVault).forEach(v => {
         const attr = normalizeAttr(v.combo) || "黃昏";
         const part = normalizePart(v.part);
@@ -2694,88 +1048,48 @@
           const who = (d.recipient || "").trim();
           if (!who) return;
           if (!playerAttrMap[who]) playerAttrMap[who] = {};
-          if (!playerAttrMap[who][attr]) {
-            playerAttrMap[who][attr] = { parts: new Set(), qty: 0 };
-          }
+          if (!playerAttrMap[who][attr]) playerAttrMap[who][attr] = { parts: new Set(), qty: 0 };
           playerAttrMap[who][attr].parts.add(part);
           playerAttrMap[who][attr].qty += Number(d.qty) || 1;
         });
       });
 
-      const names = Object.keys(playerAttrMap).sort((a, b) => a.localeCompare(b, "zh-Hant"));
       const cardsHtml = [];
-
-      names.forEach(name => {
+      Object.keys(playerAttrMap).sort((a, b) => a.localeCompare(b, "zh-Hant")).forEach(name => {
         const prof = appData.memberProfiles[name] || { job: "", pref: "" };
-        const job = mapJobName(prof.job);
         const pref = getPrimaryPref(prof);
-        const denom = job === "聖騎" ? 6 : 5;
-        const attrEntries = Object.entries(playerAttrMap[name]);
+        const denom = prof.job === "聖騎" ? 6 : 5;
+        const lines = [];
 
-        attrEntries.sort(([a], [b]) => {
-          if (a === pref) return -1;
-          if (b === pref) return 1;
-          return ATTR_DISPLAY_ORDER.indexOf(a) - ATTR_DISPLAY_ORDER.indexOf(b);
-        });
-
-        const filteredLines = [];
-        attrEntries.forEach(([attr, info]) => {
+        Object.entries(playerAttrMap[name]).forEach(([attr, info]) => {
           const uniqueCount = Math.min(denom, info.parts.size);
           const pct = Math.round((uniqueCount / denom) * 100);
           const isCompleted = pct >= 100;
-          if (mode === "completed" && !isCompleted) return;
-          if (mode === "pending" && isCompleted) return;
+          if (activeVaultTab === "completed" && !isCompleted) return;
+          if (activeVaultTab === "pending" && isCompleted) return;
 
-          const partListText = Array.from(info.parts).join("、");
-          const isPrefMark = pref === attr ? " ★主攻" : "";
-          const warnClass = pct >= 80 ? "" : "pct-pill-warn";
-          filteredLines.push(`
+          lines.push(`
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
-              <span>
-                <strong>${escapeHtml(attr)}${escapeHtml(isPrefMark)}</strong>：
-                <span style="color:#cbd5e1;">${escapeHtml(partListText)}</span>
-                <span style="color:#94a3b8;">（共${info.qty}件・${uniqueCount}/${denom}部位）</span>
-              </span>
-              <span class="pct-pill ${warnClass}">${escapeHtml(attr)}达成 ${pct}%</span>
+              <span><strong>${escapeHtml(attr)}${pref === attr ? " ★主攻" : ""}</strong>：${escapeHtml(Array.from(info.parts).join("、"))}（共${info.qty}件・${uniqueCount}/${denom}）</span>
+              <span class="pct-pill ${pct >= 80 ? "" : "pct-pill-warn"}">${pct}%</span>
             </div>
           `);
         });
 
-        if (filteredLines.length > 0) {
+        if (lines.length > 0) {
           cardsHtml.push(`
             <div class="claim-card">
               <div class="claim-top">
-                <div>
-                  <strong>${escapeHtml(name)}</strong>
-                  ${job ? `<span class="attr-tag attr-job">${escapeHtml(job)}</span>` : `<span class="attr-tag attr-pending">未设职业(5部位)</span>`}
-                  ${pref ? `<span class="attr-tag ${getAttrBadgeClass(pref)}">主攻:${escapeHtml(pref)}</span>` : ""}
-                </div>
-                <span style="font-size:11px; color:#94a3b8;">套组基准：${denom} 部位</span>
+                <div><strong>${escapeHtml(name)}</strong>${prof.job ? `<span class="attr-tag attr-job">${escapeHtml(prof.job)}</span>` : ""}${pref ? `<span class="attr-tag ${getAttrBadgeClass(pref)}">主攻:${escapeHtml(pref)}</span>` : ""}</div>
+                <span style="font-size:11px; color:#94a3b8;">${denom} 部位</span>
               </div>
-              ${filteredLines.join("")}
+              ${lines.join("")}
             </div>
           `);
         }
       });
 
-      if (cardsHtml.length === 0) {
-        panelEl.innerHTML = `<div class="empty">${mode === "completed" ? "目前尚无达成 100% 的纪录" : "目前没有尚未完成的领走纪录"}</div>`;
-        return;
-      }
-
-      panelEl.innerHTML = cardsHtml.join("");
-    }
-
-    function renderVaultTabPanel() {
-      const panelEl = document.getElementById("vaultTabPanelArea");
-      if (!panelEl) return;
-      if (activeVaultTab === "swap") {
-        renderSwapStatsTab(panelEl);
-      } else if (activeVaultTab === "records") {
-        renderAllRecordsTab(panelEl);
-      } else {
-        renderDistributeTab(panelEl, activeVaultTab);
-      }
+      panelEl.innerHTML = cardsHtml.length ? cardsHtml.join("") : `<div class="empty">目前没有对应纪录</div>`;
     }
 
     function renderCalendar() {
@@ -2787,40 +1101,30 @@
       const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
 
       const raidsByDate = {};
-      appData.raids.forEach(r => {
+      (appData.raids || []).forEach(r => {
         if (!raidsByDate[r.date]) raidsByDate[r.date] = [];
         raidsByDate[r.date].push(r);
       });
 
-      const dows = ["一", "二", "三", "四", "五", "六", "日"];
-      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
-
-      for (let i = 0; i < startOffset; i++) {
-        html += `<div class="cal-day empty-cell"></div>`;
-      }
-
+      let html = ["一", "二", "三", "四", "五", "六", "日"].map(d => `<div class="cal-dow">${d}</div>`).join("");
+      for (let i = 0; i < startOffset; i++) html += `<div class="cal-day empty-cell"></div>`;
       for (let day = 1; day <= lastDay.getDate(); day++) {
         const dateStr = `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
         const dayRaids = raidsByDate[dateStr] || [];
-        const hasRaid = dayRaids.length > 0;
-        const selClass = selectedCalendarDate === dateStr ? "selected-day" : "";
-
-        let hoverTitle = `${dateStr}：无场次纪录`;
-        if (hasRaid) {
-          const totalSess = dayRaids.reduce((s, r) => s + (Number(r.raidCount) || 1), 0);
-          const breakdown = dayRaids.map(r => `${r.dungeon} ${Number(r.raidCount) || 1}场`).join("、");
-          hoverTitle = `${dateStr}｜总计 ${totalSess} 场（${breakdown}）`;
-        }
-
-        html += `
-          <div class="cal-day ${hasRaid ? "has-raid" : ""} ${selClass}" title="${escapeAttr(hoverTitle)}" onclick="selectCalendarDate('${dateStr}')">
-            ${day}
-          </div>
-        `;
+        html += `<div class="cal-day ${dayRaids.length ? "has-raid" : ""} ${selectedCalendarDate === dateStr ? "selected-day" : ""}" onclick="selectCalendarDate('${dateStr}')">${day}</div>`;
       }
-
       document.getElementById("calendarGrid").innerHTML = html;
-      renderSelectedDayDetail();
+
+      const targetDate = selectedCalendarDate || toLocalDateStr(new Date());
+      document.getElementById("selectedDayLabel").textContent = selectedCalendarDate ? `📆 ${targetDate}` : `今日（${targetDate}）`;
+      const dayList = raidsByDate[targetDate] || [];
+      const box = document.getElementById("selectedDayRaids");
+      if (!dayList.length) {
+        box.innerHTML = `<span style="color:#64748b;">这一天没有场次纪录</span>`;
+      } else {
+        const totalSess = dayList.reduce((s, r) => s + (Number(r.raidCount) || 1), 0);
+        box.innerHTML = `共 <strong style="color:#fff;">${totalSess}</strong> 场：` + dayList.map(r => `${formatRaidScaleHtml(r.dungeon)}（${Number(r.raidCount) || 1}场・${(r.participants || []).length}人）`).join("、");
+      }
     }
 
     function selectCalendarDate(dateStr) {
@@ -2835,123 +1139,32 @@
       renderHistorySection(getMonthlyFilteredRaids());
     }
 
-    function renderSelectedDayDetail() {
-      const label = document.getElementById("selectedDayLabel");
-      const box = document.getElementById("selectedDayRaids");
-      const targetDate = selectedCalendarDate || toLocalDateStr(new Date());
-      const list = appData.raids.filter(r => r.date === targetDate);
-
-      if (!selectedCalendarDate) {
-        label.textContent = `今日（${targetDate}）`;
-      } else {
-        label.textContent = `📆 ${targetDate}`;
-      }
-
-      if (list.length === 0) {
-        box.innerHTML = `<span style="color:#64748b;">这一天没有副本场次纪录（点选亮色日期可查看场次并切到该日明细）</span>`;
-        return;
-      }
-
-      const totalSess = list.reduce((s, r) => s + (Number(r.raidCount) || 1), 0);
-      const parts = list.map(r => {
-        const cnt = Number(r.raidCount) || 1;
-        return `${formatRaidScaleHtml(r.dungeon)}（<strong style="color:#e2e8f0;">${cnt}场</strong>・${r.participants.length}人）`;
-      });
-
-      box.innerHTML = `共 <strong style="color:#fff; font-size:14px;">${totalSess}</strong> 场：${parts.join("、")}`;
+    function switchHistoryViewMode(mode) {
+      historyViewMode = mode === "all" ? "all" : "day";
+      document.getElementById("historyMode-day").classList.toggle("active", historyViewMode === "day");
+      document.getElementById("historyMode-all").classList.toggle("active", historyViewMode === "all");
+      renderHistorySection(getMonthlyFilteredRaids());
     }
 
-    function selectVaultByKey(key) {
-      const select = document.getElementById("vaultItemSelect");
-      if (!select) return;
-      const optionExists = Array.from(select.options).some(opt => opt.value === key);
-      if (optionExists) {
-        select.value = key;
-        renderVaultJobBoard();
-        renderVaultCandidates();
-      }
+    function stepHistoryDay(delta) {
+      const dates = Array.from(new Set(getMonthlyFilteredRaids().map(r => r.date))).sort();
+      if (!dates.length) return;
+      const curIdx = dates.indexOf(activeHistoryDate);
+      const nextIdx = Math.max(0, Math.min(dates.length - 1, (curIdx === -1 ? dates.length - 1 : curIdx) + delta));
+      activeHistoryDate = dates[nextIdx];
+      selectedCalendarDate = activeHistoryDate;
+      renderCalendar();
+      renderHistorySection(getMonthlyFilteredRaids());
     }
 
-    function renderVaultJobBoard() {
-      const area = document.getElementById("vaultJobBoardArea");
-      if (!area) return;
-
-      const rows = [...VALID_JOBS, "不限"];
-      const byJob = {};
-      rows.forEach(r => { byJob[r] = []; });
-
-      getSortedVaultEntries(computedVault).forEach(([key, v]) => {
-        const rem = v.remaining || 0;
-        if (rem <= 0) return;
-        const attrKey = normalizeAttr(v.combo) || "黃昏";
-        if (attrKey !== activeVaultAttrTab) return;
-        const jobKey = mapJobName(v.job) || "不限";
-        const targetRow = byJob[jobKey] ? jobKey : "不限";
-        byJob[targetRow].push({
-          key,
-          part: normalizePart(v.part),
-          rem
-        });
-      });
-
-      const activeRows = rows.filter(r => byJob[r].length > 0);
-      if (activeRows.length === 0) {
-        area.innerHTML = `<div class="empty" style="padding:12px 0;">「${escapeHtml(activeVaultAttrTab)}」属性目前无剩余库存</div>`;
-        return;
-      }
-
-      const currentSelectedKey = document.getElementById("vaultItemSelect")?.value || "";
-
-      area.innerHTML = activeRows.map(jobLabel => {
-        const chipsHtml = byJob[jobLabel].map(it => {
-          const isSel = it.key === currentSelectedKey ? "selected-chip" : "";
-          const labelTxt = it.rem > 1 ? `${it.part}部 ×${it.rem}` : `${it.part}部`;
-          return `<button type="button" class="vault-part-chip ${isSel}" onclick="selectVaultByKey('${escapeAttr(it.key)}')">${escapeHtml(labelTxt)}</button>`;
-        }).join("");
-
-        return `
-          <div class="vault-job-line">
-            <div class="vault-job-label">${escapeHtml(jobLabel)}</div>
-            <div class="vault-part-chips">${chipsHtml}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderVault() {
-      const entries = getSortedVaultEntries(computedVault);
-      const select = document.getElementById("vaultItemSelect");
-      const swapGiveSelect = document.getElementById("swapGiveVaultSelect");
-
-      const availableItems = entries.filter(([, v]) => (v.remaining || 0) > 0);
-      const prevVal = select.value;
-      select.innerHTML = availableItems.length
-        ? availableItems.map(([key, v]) => {
-            const attrLabel = normalizeAttr(v.combo) || "黃昏";
-            const meta = `${v.job ? v.job + "・" : ""}${v.part}部`;
-            return `<option value="${escapeAttr(key)}">[${escapeHtml(attrLabel)}] ${escapeHtml(meta)}（剩 ${v.remaining}/${v.totalQty}）</option>`;
-          }).join("")
-        : `<option value="">目前法柜无剩余库存</option>`;
-      if (availableItems.some(([k]) => k === prevVal)) {
-        select.value = prevVal;
-      }
-
-      if (swapGiveSelect) {
-        const prevGive = swapGiveSelect.value;
-        swapGiveSelect.innerHTML = `<option value="">换出：不扣法柜</option>` +
-          availableItems.map(([key, v]) => {
-            const attrLabel = normalizeAttr(v.combo) || "黃昏";
-            const meta = `${v.job ? v.job + "・" : ""}${v.part}部`;
-            return `<option value="${escapeAttr(key)}">出:[${escapeHtml(attrLabel)}] ${escapeHtml(meta)}(剩${v.remaining})</option>`;
-          }).join("");
-        if (availableItems.some(([k]) => k === prevGive)) {
-          swapGiveSelect.value = prevGive;
-        }
-      }
-
-      renderVaultJobBoard();
-      renderVaultCandidates();
-      renderVaultTabPanel();
+    function jumpToHistoryDate(dateStr) {
+      historyViewMode = "day";
+      activeHistoryDate = dateStr;
+      selectedCalendarDate = dateStr;
+      document.getElementById("historyMode-day").classList.add("active");
+      document.getElementById("historyMode-all").classList.remove("active");
+      renderCalendar();
+      renderHistorySection(getMonthlyFilteredRaids());
     }
 
     function renderHistorySection(monthlyRaids) {
@@ -2959,256 +1172,330 @@
       const dateLabelEl = document.getElementById("historyCurrentDateLabel");
       const quickBtnsEl = document.getElementById("historyDayQuickButtons");
       const histTable = document.getElementById("raidHistoryTable");
-      const disabledAttr = isAdminUnlocked ? "" : "disabled";
-
       const datesDesc = Array.from(new Set(monthlyRaids.map(r => r.date))).sort((a, b) => b.localeCompare(a));
+
+      const renderRow = (r) => {
+        const lootHtml = (r.loots || []).length
+          ? r.loots.map(it => `<span class="loot-tag">🎁 [${escapeHtml(normalizeAttr(it.combo) || "黃昏")}]${it.job ? `(${escapeHtml(it.job)})` : ""}${escapeHtml(normalizePart(it.part))} ×${it.qty}${it.recipient ? ` → ${escapeHtml(it.recipient)}` : " [法柜]"}</span>`).join("")
+          : `<span style="font-size:12px; color:#64748b;">🎁 无掉落纪录</span>`;
+        return `
+          <tr>
+            <td><div>${formatHighlightedDateHtml(r.date)}</div><div>${formatRaidScaleHtml(r.dungeon)}</div></td>
+            <td><div style="font-size:12px; margin-bottom:4px;">👥 <strong>${Number(r.raidCount) || 1}</strong> 场（${(r.participants || []).length}人）：${escapeHtml((r.participants || []).join("、"))}</div><div>${lootHtml}</div></td>
+          </tr>
+        `;
+      };
 
       if (historyViewMode === "day") {
         pagerBar.style.display = "flex";
-        if (datesDesc.length === 0) {
-          activeHistoryDate = "";
+        if (!datesDesc.length) {
           dateLabelEl.textContent = "本月无纪录";
           quickBtnsEl.innerHTML = "";
-          histTable.innerHTML = `<tr><td colspan="3" class="empty">选定月份内没有符合的场次</td></tr>`;
+          histTable.innerHTML = `<tr><td colspan="2" class="empty">选定月份内没有场次</td></tr>`;
           return;
         }
-
-        if (!activeHistoryDate || !datesDesc.includes(activeHistoryDate)) {
-          activeHistoryDate = datesDesc[0];
-        }
-
-        dateLabelEl.innerHTML = `日期：${formatHighlightedDateHtml(activeHistoryDate)}（共 ${datesDesc.length} 天有纪录）`;
-        quickBtnsEl.innerHTML = datesDesc.slice(0, 8).map(d => {
-          const shortDay = d.slice(5).replace("-", "/");
-          const isCur = d === activeHistoryDate ? "active" : "";
-          return `<button type="button" class="vault-tab-btn ${isCur}" onclick="jumpToHistoryDate('${escapeAttr(d)}')">${escapeHtml(shortDay)}</button>`;
-        }).join("");
-
-        const dayRaids = monthlyRaids.filter(r => r.date === activeHistoryDate);
-        histTable.innerHTML = dayRaids.map(r => renderRaidRowHtml(r, disabledAttr)).join("");
+        if (!activeHistoryDate || !datesDesc.includes(activeHistoryDate)) activeHistoryDate = datesDesc[0];
+        dateLabelEl.innerHTML = `日期：${formatHighlightedDateHtml(activeHistoryDate)}`;
+        quickBtnsEl.innerHTML = datesDesc.slice(0, 8).map(d => `<button type="button" class="vault-tab-btn ${d === activeHistoryDate ? "active" : ""}" onclick="jumpToHistoryDate('${escapeAttr(d)}')">${escapeHtml(d.slice(5).replace("-", "/"))}</button>`).join("");
+        histTable.innerHTML = monthlyRaids.filter(r => r.date === activeHistoryDate).map(renderRow).join("");
       } else {
         pagerBar.style.display = "none";
-        histTable.innerHTML = monthlyRaids.length
-          ? monthlyRaids.map(r => renderRaidRowHtml(r, disabledAttr)).join("")
-          : `<tr><td colspan="3" class="empty">选定月份内没有符合的场次</td></tr>`;
+        histTable.innerHTML = monthlyRaids.length ? monthlyRaids.map(renderRow).join("") : `<tr><td colspan="2" class="empty">选定月份内没有场次</td></tr>`;
       }
     }
 
-    function renderRaidRowHtml(r, disabledAttr) {
-      const sessions = Number(r.raidCount) > 0 ? Number(r.raidCount) : 1;
-      const lootHtml = (r.loots || []).length
-        ? r.loots.map(item => `<span class="loot-tag">🎁 ${escapeHtml(formatLootItem(item))}</span>`).join("")
-        : `<span style="font-size:12px; color:#64748b;">🎁 无记录掉落</span>`;
+    async function addMember() {
+      const name = document.getElementById("newMemberInput").value.trim();
+      const job = document.getElementById("newMemberClass").value;
+      const pref = normalizeAttr(document.getElementById("newMemberPref").value);
+      if (!name) return;
+      if (appData.roster.includes(name)) {
+        alert("这个名字已经在名单里啰！");
+        return;
+      }
+      appData.roster.push(name);
+      appData.memberProfiles[name] = { job, pref };
+      document.getElementById("newMemberInput").value = "";
+      document.getElementById("newMemberClass").value = "";
+      document.getElementById("newMemberPref").value = "";
+      await saveDataToCloud();
+    }
 
-      return `
-        <tr>
-          <td>
-            <div style="margin-bottom:2px;">${formatHighlightedDateHtml(r.date)}</div>
-            <div>${formatRaidScaleHtml(r.dungeon)}</div>
-          </td>
-          <td>
-            <div style="font-size:12px; margin-bottom:4px;">👥 <strong style="color:#fff;">${sessions}</strong> 场（${r.participants.length}人）：${escapeHtml(r.participants.join("、"))}</div>
-            <div>${lootHtml}</div>
-          </td>
-          <td>
-            <div class="row" style="gap:4px;">
-              <button class="btn-sub btn-sm" ${disabledAttr} onclick="openEditRaidModal('${escapeAttr(String(r.id))}')">编辑</button>
-              <button class="btn-danger" ${disabledAttr} onclick="deleteRaid(${r.id})">删除</button>
-            </div>
-          </td>
-        </tr>
+    async function updateMemberJob(name, nextJob) {
+      const cur = appData.memberProfiles[name] || { job: "", pref: "" };
+      appData.memberProfiles[name] = { job: nextJob, pref: getPrimaryPref(cur) };
+      await saveDataToCloud();
+    }
+
+    async function updateMemberPref(name, nextPref) {
+      const cur = appData.memberProfiles[name] || { job: "", pref: "" };
+      appData.memberProfiles[name] = { job: cur.job || "", pref: normalizeAttr(nextPref) };
+      await saveDataToCloud();
+    }
+
+    async function removeMember(name) {
+      appData.roster = appData.roster.filter(m => m !== name);
+      delete appData.memberProfiles[name];
+      await saveDataToCloud();
+    }
+
+    function toggleAllParticipants(checked) {
+      document.querySelectorAll('input[name="participant"]').forEach(cb => { cb.checked = checked; });
+    }
+
+    function updateDraftSummary() {
+      const rows = Array.from(document.querySelectorAll("#lootRowsArea .loot-row"));
+      let totalQty = 0;
+      rows.forEach(row => {
+        const q = parseInt(row.querySelector(".loot-qty")?.value, 10);
+        totalQty += Number.isFinite(q) && q > 0 ? q : 1;
+      });
+      const el = document.getElementById("lootDraftSummary");
+      if (el) el.textContent = `目前已列 ${rows.length} 项（共 ${totalQty} 件）`;
+    }
+
+    function addLootRow(part = "頭", combo = "黃昏", job = "", qty = 1, recipient = "") {
+      const row = document.createElement("div");
+      row.className = "loot-row";
+      const safePart = normalizePart(part);
+      const safeCombo = normalizeAttr(combo) || "黃昏";
+      row.innerHTML = `
+        <select class="loot-part">
+          ${VALID_PARTS.map(p => `<option value="${p}" ${safePart === p ? "selected" : ""}>${p}</option>`).join("")}
+        </select>
+        <select class="loot-combo">
+          ${VALID_ATTRS.map(a => `<option value="${a}" ${safeCombo === a ? "selected" : ""}>${a}</option>`).join("")}
+        </select>
+        <select class="loot-job">
+          <option value="" ${!job ? "selected" : ""}>不限职业</option>
+          ${VALID_JOBS.map(j => `<option value="${j}" ${job === j ? "selected" : ""}>${j}</option>`).join("")}
+        </select>
+        <input type="number" class="loot-qty" min="1" step="1" value="${qty}" oninput="updateDraftSummary()" />
+        <input type="text" class="loot-recipient" list="recipientSuggestions" autocomplete="off" placeholder="直接领走(可留空)" value="${escapeAttr(recipient)}" />
+        <button type="button" class="btn-icon-del" onclick="this.parentElement.remove(); updateDraftSummary();">✕</button>
       `;
+      document.getElementById("lootRowsArea").appendChild(row);
+      updateDraftSummary();
+    }
+
+    function quickAddPart(part) {
+      const presetAttr = normalizeAttr(document.getElementById("presetAttrSelect").value) || "黃昏";
+      const presetJob = document.getElementById("presetJobSelect").value || "";
+      const qty = Math.max(1, parseInt(document.getElementById("presetQtyInput").value, 10) || 1);
+      addLootRow(part, presetAttr, presetJob, qty, "");
+    }
+
+    function parseAndAppendLootText() {
+      const box = document.getElementById("batchLootTextarea");
+      const raw = (box.value || "").trim();
+      if (!raw) return;
+      const defaultAttr = normalizeAttr(document.getElementById("presetAttrSelect").value) || "黃昏";
+      const defaultJob = document.getElementById("presetJobSelect").value || "";
+      let added = 0;
+
+      raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(line => {
+        const cleaned = line.replace(/^[-*•\d.)、\s]+/, "").replace(/[×xX*]\s*(\d+)/g, ",$1").replace(/[（()）\[\]【】]/g, ",");
+        const tokens = cleaned.split(/[,，、・/|\t\s]+/).map(t => t.trim()).filter(Boolean);
+        let attr = "", job = "", part = "", qty = 1, recipient = "";
+        tokens.forEach(tok => {
+          const a = normalizeAttr(tok);
+          if (!attr && a) { attr = a; return; }
+          const j = normalizeJobToken(tok);
+          if (!job && j) { job = j; return; }
+          if (!part && (VALID_PARTS.includes(tok) || /^(頭|头|手|衣|腳|脚|武|盾|顿)(部|甲|盔|鞋|靴|器)?$/.test(tok))) { part = normalizePart(tok); return; }
+          if (/^\d+$/.test(tok)) { qty = Math.max(1, parseInt(tok, 10)); return; }
+          if (!recipient && tok !== "不限" && tok !== "不限职业") recipient = tok.replace(/^→/, "");
+        });
+        if (part || attr || job) {
+          addLootRow(part || "頭", attr || defaultAttr, job || defaultJob, qty, recipient);
+          added += 1;
+        }
+      });
+      if (added > 0) box.value = "";
+    }
+
+    async function addRaid() {
+      const date = document.getElementById("raidDate").value || toLocalDateStr(new Date());
+      const raidCount = Math.max(1, parseInt(document.getElementById("raidCountInput").value, 10) || 1);
+      const dungeon = document.getElementById("dungeonName").value.trim();
+      const participants = Array.from(document.querySelectorAll('input[name="participant"]:checked')).map(cb => cb.value);
+      if (!dungeon) { alert("请填写副本或批次说明！"); return; }
+      if (!participants.length) { alert("请至少勾选 1 位出勤成员！"); return; }
+
+      const loots = Array.from(document.querySelectorAll("#lootRowsArea .loot-row")).map(row => ({
+        part: normalizePart(row.querySelector(".loot-part").value),
+        combo: normalizeAttr(row.querySelector(".loot-combo").value) || "黃昏",
+        job: row.querySelector(".loot-job").value,
+        qty: Math.max(1, parseInt(row.querySelector(".loot-qty").value, 10) || 1),
+        recipient: row.querySelector(".loot-recipient").value.trim()
+      }));
+
+      appData.raids.unshift({ id: Date.now(), date, raidCount, dungeon, participants, loots });
+      const ok = await saveDataToCloud();
+      if (ok) {
+        document.getElementById("lootRowsArea").innerHTML = "";
+        document.getElementById("raidCountInput").value = 1;
+        updateDraftSummary();
+        toggleAllParticipants(false);
+      }
+    }
+
+    function loadScreenshotForDate(dateStr) {
+      const target = dateStr || toLocalDateStr(new Date());
+      document.getElementById("shotDateInput").value = target;
+      const area = document.getElementById("screenshotPreviewArea");
+      const savedDataUrl = localStorage.getItem(SHOT_STORAGE_PREFIX + target);
+      if (savedDataUrl) {
+        area.innerHTML = `<div style="font-size:12px; color:#6ee7b7; margin-bottom:6px;">📅 ${escapeHtml(target)} 仓库截图</div><img src="${savedDataUrl}" alt="${escapeAttr(target)} 仓库截图" />`;
+        return;
+      }
+      const repoPath = `images/${target}.png`;
+      const probe = new Image();
+      probe.onload = () => {
+        area.innerHTML = `<div style="font-size:12px; color:#7dd3fc; margin-bottom:6px;">📅 ${escapeHtml(target)} 仓库截图</div><img src="${repoPath}" alt="${escapeAttr(target)} 仓库截图" />`;
+      };
+      probe.onerror = () => {
+        area.innerHTML = `<div class="empty">📅 ${escapeHtml(target)} 尚无截图，可点「选图看／存当天」或放 <code>images/${escapeHtml(target)}.png</code></div>`;
+      };
+      probe.src = repoPath;
+    }
+
+    function handleShotUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const dateStr = document.getElementById("shotDateInput").value || toLocalDateStr(new Date());
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1200;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          try {
+            localStorage.setItem(SHOT_STORAGE_PREFIX + dateStr, canvas.toDataURL("image/jpeg", 0.78));
+          } catch (_) {}
+          loadScreenshotForDate(dateStr);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
     }
 
     function copyReport() {
       const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
-      const { monthStr, startStr, endStr } = getMonthBounds(anchorMonth);
-      const targetRaids = getMonthlyFilteredRaids();
-      const { list, totalRaidSessions } = getMonthlyAttendance(targetRaids);
-      if (totalRaidSessions === 0) {
-        alert("目前选定月份内还没有任何场次纪录可以复制喔！");
-        return;
-      }
-
-      let text = `【月出勤统计（${monthStr}｜${startStr} ～ ${endStr}）】共打了 ${totalRaidSessions} 场\n`;
-      list.forEach(item => {
-        const rate = totalRaidSessions > 0 ? ((item.count / totalRaidSessions) * 100).toFixed(0) : 0;
-        const prof = appData.memberProfiles[item.name] || { job: "", pref: "" };
-        const pref = getPrimaryPref(prof);
-        const jobStr = prof.job ? `[${prof.job}]` : "";
-        const prefStr = pref ? `｜主攻:${pref}` : "｜主攻:尚未决定";
-        text += `${item.name}${jobStr}：参与 ${item.count}/${totalRaidSessions} 场（出勤率 ${rate}%｜份额 ${item.sharePct}%${prefStr}）\n`;
-      });
-
-      const vaultEntries = getSortedVaultEntries(computedVault).map(([, v]) => v);
-      if (vaultEntries.length > 0) {
-        text += `\n【道具法柜库存与分装明细】\n`;
-        vaultEntries.forEach(v => {
-          const attrLabel = normalizeAttr(v.combo) || "黃昏";
-          const distStr = (v.distributed || []).length
-            ? "｜领走:" + v.distributed.map(d => `${d.recipient}×${d.qty}`).join("、")
-            : "";
-          text += `${attrLabel}[${v.job ? v.job + "・" : ""}${v.part}部]：剩 ${v.remaining} / 共 ${v.totalQty} 件${distStr}\n`;
-        });
-      }
-
-      navigator.clipboard.writeText(text).then(() => {
-        alert("本月总场次、每人参与场数、出勤率、份额与法柜战报已复制！");
-      });
+      const monthlyRaids = getMonthlyFilteredRaids();
+      const { list, totalRaidSessions } = getMonthlyAttendance(monthlyRaids);
+      if (!totalRaidSessions) { alert("目前选定月份内没有场次可复制喔！"); return; }
+      let text = `【出勤统计（${anchorMonth}）】共 ${totalRaidSessions} 场\n`;
+      list.forEach(item => { text += `${item.name}：${item.count}/${totalRaidSessions} 场（份额 ${item.sharePct}%）\n`; });
+      navigator.clipboard.writeText(text).then(() => alert("已复制战报！"));
     }
 
     function renderAll() {
       rebuildVaultFromRaids();
-      syncDungeonFilterOptions();
-      syncDatalists();
-      updateDraftSummary();
+
+      const names = Array.from(new Set((appData.raids || []).map(r => r.dungeon).filter(Boolean)));
+      document.getElementById("dungeonSuggestions").innerHTML = names.map(n => `<option value="${escapeAttr(n)}"></option>`).join("");
+      const dSelect = document.getElementById("dungeonFilter");
+      if (selectedDungeon !== ALL_DUNGEONS && !names.includes(selectedDungeon)) selectedDungeon = ALL_DUNGEONS;
+      dSelect.innerHTML = `<option value="${ALL_DUNGEONS}">全部副本</option>` + names.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join("");
+      dSelect.value = selectedDungeon;
+
+      const recipients = new Set((appData.roster || []).map(n => String(n).trim()).filter(Boolean));
+      (appData.raids || []).forEach(r => (r.loots || []).forEach(it => { if (it.recipient) recipients.add(it.recipient.trim()); }));
+      document.getElementById("recipientSuggestions").innerHTML = Array.from(recipients).map(n => `<option value="${escapeAttr(n)}"></option>`).join("");
 
       const anchorMonth = document.getElementById("monthAnchorInput").value || toLocalMonthStr(new Date());
-      const { monthStr, startStr, endStr } = getMonthBounds(anchorMonth);
-      document.getElementById("monthRangeBadge").textContent = `${monthStr}（${startStr} ～ ${endStr}）`;
-
       const monthlyRaids = getMonthlyFilteredRaids();
       const { list: attList, totalRaidSessions } = getMonthlyAttendance(monthlyRaids);
-      document.getElementById("monthSessionsBadge").textContent = `本月共 ${totalRaidSessions} 场`;
 
-      const scopeLabel = selectedDungeon === ALL_DUNGEONS ? `${monthStr}・全部副本` : `${monthStr}・${selectedDungeon}`;
-      document.getElementById("monthScopeLabel").textContent = scopeLabel;
+      document.getElementById("monthSessionsBadge").textContent = `本月共 ${totalRaidSessions} 场`;
+      document.getElementById("monthScopeLabel").textContent = `${anchorMonth}・${selectedDungeon === ALL_DUNGEONS ? "全部副本" : selectedDungeon}`;
       document.getElementById("totalRaidsCount").textContent = totalRaidSessions;
 
-      const rosterArea = document.getElementById("rosterArea");
-      rosterArea.innerHTML = appData.roster.length
+      const topAtt = attList[0] && attList[0].count > 0 ? `${attList[0].name}（${attList[0].count}/${totalRaidSessions}场）` : "暂无";
+      document.getElementById("quickSummaryBox").innerHTML = `本月累计 <strong>${totalRaidSessions}</strong> 场，参与最多为 <strong>${escapeHtml(topAtt)}</strong>。仅供参考，以仓库为准。`;
+
+      const maxCount = Math.max(1, ...attList.map(x => x.count || 0));
+      document.getElementById("attendanceChartArea").innerHTML = attList.length
+        ? attList.map(item => `
+            <div class="att-bar-row">
+              <div class="att-bar-name">${escapeHtml(item.name)}</div>
+              <div class="att-bar-track"><div class="att-bar-fill" style="width:${Math.min(100, Math.round(((item.count || 0) / maxCount) * 100))}%;"></div></div>
+              <div class="att-bar-stat">${item.count}/${totalRaidSessions}场 (${item.sharePct}%)</div>
+            </div>
+          `).join("")
+        : `<div class="empty">暂无出勤纪录</div>`;
+
+      document.getElementById("rosterArea").innerHTML = (appData.roster || []).length
         ? appData.roster.map(name => {
             const prof = appData.memberProfiles[name] || { job: "", pref: "" };
             const pref = getPrimaryPref(prof);
-            if (!isAdminUnlocked) {
-              const jobBadge = prof.job ? `<span class="attr-tag attr-job">${escapeHtml(prof.job)}</span>` : "";
-              const prefLabel = pref || "尚未决定";
-              const prefBadge = `<span class="attr-tag ${getAttrBadgeClass(pref)}">${escapeHtml(prefLabel)}</span>`;
-              return `
-                <div class="member-card-item">
-                  <div><strong>${escapeHtml(name)}</strong>${jobBadge}${prefBadge}</div>
-                </div>
-              `;
-            }
-
-            const jobOptions = [`<option value="" ${!prof.job ? "selected" : ""}>未设职业</option>`]
-              .concat(VALID_JOBS.map(j => `<option value="${j}" ${prof.job === j ? "selected" : ""}>${j}</option>`))
-              .join("");
-
-            const prefOptions = [`<option value="" ${!pref ? "selected" : ""}>尚未决定</option>`]
-              .concat(VALID_ATTRS.map(a => `<option value="${a}" ${pref === a ? "selected" : ""}>${a}</option>`))
-              .join("");
-
             return `
               <div class="member-card-item">
                 <div class="member-edit-controls">
                   <strong>${escapeHtml(name)}</strong>
-                  <select class="inline-select" title="职业" onchange="updateMemberJob('${escapeAttr(name)}', this.value)">${jobOptions}</select>
-                  <select class="inline-select" title="主攻属性" onchange="updateMemberPref('${escapeAttr(name)}', this.value)">${prefOptions}</select>
+                  <select class="inline-select" onchange="updateMemberJob('${escapeAttr(name)}', this.value)">
+                    <option value="" ${!prof.job ? "selected" : ""}>未设职业</option>
+                    ${VALID_JOBS.map(j => `<option value="${j}" ${prof.job === j ? "selected" : ""}>${j}</option>`).join("")}
+                  </select>
+                  <select class="inline-select" onchange="updateMemberPref('${escapeAttr(name)}', this.value)">
+                    <option value="" ${!pref ? "selected" : ""}>尚未决定</option>
+                    ${VALID_ATTRS.map(a => `<option value="${a}" ${pref === a ? "selected" : ""}>${a}</option>`).join("")}
+                  </select>
                 </div>
-                <span class="member-del" title="移除" onclick="removeMember('${escapeAttr(name)}')">×</span>
+                <span class="member-del" onclick="removeMember('${escapeAttr(name)}')">×</span>
               </div>
             `;
           }).join("")
-        : `<div class="empty">尚无常用玩家名单</div>`;
+        : `<div class="empty">尚无成员名单</div>`;
 
-      renderJobAnalysis();
+      document.getElementById("checkMembersArea").innerHTML = (appData.roster || []).length
+        ? appData.roster.map(name => `<span class="check-chip"><label><input type="checkbox" name="participant" value="${escapeAttr(name)}" />${escapeHtml(name)}</label></span>`).join("")
+        : `<span class="empty">新增成员后，这里会出现勾选框</span>`;
 
-      const checkArea = document.getElementById("checkMembersArea");
-      const disabledAttr = isAdminUnlocked ? "" : "disabled";
-      checkArea.innerHTML = appData.roster.length
-        ? appData.roster.map(name => `
-            <span class="check-chip">
-              <label>
-                <input type="checkbox" name="participant" value="${escapeAttr(name)}" ${disabledAttr} />
-                ${escapeHtml(name)}
-              </label>
-            </span>
-          `).join("")
-        : `<span class="empty">新增常用成员后，这里会出现勾选框</span>`;
-
-      const chartArea = document.getElementById("attendanceChartArea");
-      const maxCount = Math.max(1, ...attList.map(x => x.count || 0));
-      chartArea.innerHTML = attList.length
-        ? attList.map(item => {
-            const rate = totalRaidSessions > 0 ? ((item.count / totalRaidSessions) * 100).toFixed(0) : "0";
-            const barWidth = Math.min(100, Math.round(((item.count || 0) / maxCount) * 100));
-            const prof = appData.memberProfiles[item.name] || { job: "", pref: "" };
-            const pref = getPrimaryPref(prof) || "未定";
-            const jobTxt = prof.job ? `${prof.job}・` : "";
-            const detailTitle = `${item.name}（${jobTxt}主攻:${pref}）｜参与 ${item.count}/${totalRaidSessions} 场（出勤率 ${rate}%｜份额 ${item.sharePct}%）`;
-            return `
-              <div class="att-bar-row" title="${escapeAttr(detailTitle)}">
-                <div class="att-bar-name">${escapeHtml(item.name)}</div>
-                <div class="att-bar-track">
-                  <div class="att-bar-fill" style="width:${barWidth}%;"></div>
-                </div>
-                <div class="att-bar-stat">${item.count}/${totalRaidSessions}场 (${item.sharePct}%)</div>
-              </div>
-            `;
-          }).join("")
-        : `<div class="empty">尚无名单或本月无出勤纪录</div>`;
-
-      renderSpotlightAndSummary(monthlyRaids, totalRaidSessions);
-      renderVault();
-      renderLiveTotalMatrix();
+      renderVaultJobBoard();
+      renderDistributeTab();
       renderCalendar();
       renderHistorySection(monthlyRaids);
-
-      applyAuthUI();
+      updateDraftSummary();
     }
 
-    window.unlockAdmin = unlockAdmin;
-    window.lockAdmin = lockAdmin;
+    window.onFilterChange = onFilterChange;
+    window.setThisMonth = setThisMonth;
+    window.syncMonthFromCalendar = syncMonthFromCalendar;
+    window.selectCalendarDate = selectCalendarDate;
+    window.switchVaultAttrTab = switchVaultAttrTab;
+    window.switchVaultTab = switchVaultTab;
+    window.switchMgmtTab = switchMgmtTab;
+    window.switchHistoryViewMode = switchHistoryViewMode;
+    window.stepHistoryDay = stepHistoryDay;
+    window.jumpToHistoryDate = jumpToHistoryDate;
+    window.loadScreenshotForDate = loadScreenshotForDate;
+    window.handleShotUpload = handleShotUpload;
+    window.copyReport = copyReport;
     window.addMember = addMember;
     window.updateMemberJob = updateMemberJob;
     window.updateMemberPref = updateMemberPref;
     window.removeMember = removeMember;
-    window.toggleJobAnalysis = toggleJobAnalysis;
-    window.selectAnalysisJob = selectAnalysisJob;
     window.toggleAllParticipants = toggleAllParticipants;
     window.quickAddPart = quickAddPart;
     window.parseAndAppendLootText = parseAndAppendLootText;
     window.addLootRow = addLootRow;
-    window.removeLootRow = removeLootRow;
     window.updateDraftSummary = updateDraftSummary;
     window.addRaid = addRaid;
-    window.openEditRaidModal = openEditRaidModal;
-    window.closeEditRaidModal = closeEditRaidModal;
-    window.addEditLootRow = addEditLootRow;
-    window.saveEditedRaid = saveEditedRaid;
-    window.distributeFromVault = distributeFromVault;
-    window.recordSwapFromVault = recordSwapFromVault;
-    window.undoManualAction = undoManualAction;
-    window.selectVaultByKey = selectVaultByKey;
-    window.switchVaultAttrTab = switchVaultAttrTab;
-    window.renderVaultCandidates = renderVaultCandidates;
-    window.switchVaultTab = switchVaultTab;
-    window.switchHistoryViewMode = switchHistoryViewMode;
-    window.stepHistoryDay = stepHistoryDay;
-    window.jumpToHistoryDate = jumpToHistoryDate;
-    window.switchMatrixTab = switchMatrixTab;
-    window.resetLootOnly = resetLootOnly;
-    window.deleteRaid = deleteRaid;
-    window.clearAllData = clearAllData;
-    window.copyReport = copyReport;
-    window.exportBackup = exportBackup;
-    window.triggerImportBackup = triggerImportBackup;
-    window.handleImportFile = handleImportFile;
-    window.onFilterChange = onFilterChange;
-    window.setThisMonth = setThisMonth;
-    window.shiftMonth = shiftMonth;
-    window.syncMonthFromCalendar = syncMonthFromCalendar;
-    window.renderCalendar = renderCalendar;
-    window.selectCalendarDate = selectCalendarDate;
 
-    const todayStr = toLocalDateStr(new Date());
-    const thisMonthStr = toLocalMonthStr(new Date());
-    document.getElementById("raidDate").value = todayStr;
-    document.getElementById("monthAnchorInput").value = thisMonthStr;
-    document.getElementById("calMonthInput").value = thisMonthStr;
-    resetLootRows();
-    applyAuthUI();
+    const today = toLocalDateStr(new Date());
+    const thisMonth = toLocalMonthStr(new Date());
+    document.getElementById("raidDate").value = today;
+    document.getElementById("monthAnchorInput").value = thisMonth;
+    document.getElementById("calMonthInput").value = thisMonth;
+    loadScreenshotForDate(today);
+    switchMgmtTab(1);
     renderAll();
     initFirebase();
   </script>
