@@ -121,15 +121,6 @@
     .btn-danger:hover { background: #5c2228; }
     .badge { background: #0f2942; color: #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
 
-    .latest-only-pill {
-      background: #103326;
-      color: #6ee7b7;
-      border: 1px solid #1f5c42;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: bold;
-    }
     .shot-date-tag {
       background: #162e4a;
       color: #bae6fd;
@@ -138,6 +129,27 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: bold;
+    }
+    .shot-latest-badge {
+      background: #103326;
+      color: #6ee7b7;
+      border: 1px solid #1f5c42;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .shot-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #161b26;
+      border: 1px solid #2c3750;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
     }
     .screenshot-preview {
       text-align: center;
@@ -148,7 +160,7 @@
     }
     .screenshot-preview img {
       max-width: 100%;
-      max-height: 450px;
+      max-height: 460px;
       border-radius: 6px;
       display: block;
       margin: 0 auto;
@@ -465,18 +477,30 @@
       </div>
     </div>
 
-    <!-- 仓库截图区（只看最新版 + 日期） -->
+    <!-- 仓库截图区（自动抓所有已上传截图，点开下拉选单切换日期） -->
     <div class="card" id="daily-screenshot-card">
       <div class="card-head">
         <div class="row">
           <h2>📷 仓库／背包截图</h2>
-          <span class="latest-only-pill">只看最新版</span>
           <span id="latestShotDateBadge" class="shot-date-tag">日期：侦测中...</span>
+          <span id="latestShotStatusBadge" class="shot-latest-badge" style="display:none;">最新</span>
         </div>
         <span id="latestShotFileLabel" style="font-size:12px; color:#94a3b8;"></span>
       </div>
+
+      <div id="shotNavBar" class="shot-nav-bar" style="display:none;">
+        <div class="row" style="gap:6px;">
+          <button type="button" id="shotPrevBtn" class="btn-sub btn-sm" onclick="stepScreenshot(-1)">◀ 较新</button>
+          <button type="button" id="shotNextBtn" class="btn-sub btn-sm" onclick="stepScreenshot(1)">较旧 ▶</button>
+        </div>
+        <div class="row" style="gap:6px;">
+          <label for="shotDateSelect" style="margin:0; font-size:12px; color:#94a3b8;">选择日期：</label>
+          <select id="shotDateSelect" class="inline-select" onchange="selectScreenshot(Number(this.value))"></select>
+        </div>
+      </div>
+
       <div class="screenshot-preview" id="screenshotPreviewArea">
-        <div class="empty">正在寻找最新仓库截图...</div>
+        <div class="empty">正在寻找仓库截图...</div>
       </div>
     </div>
 
@@ -697,6 +721,7 @@
       measurementId: "G-0GN1XC33NL"
     };
 
+    const GITHUB_REPO = "megasida/raid-tracker";
     const ADMIN_PASSWORD = "raid2026";
     const ADMIN_AUTH_KEY = "raid_admin_unlocked_v1";
     const COLLECTION_NAME = "raid_tracker";
@@ -717,6 +742,9 @@
     let activeMgmtTab = 1;
     let editingRaidId = null;
     let isAdminUnlocked = sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
+
+    let screenshotGallery = [];
+    let currentShotIndex = 0;
 
     function applyAdminLockState() {
       const badge = document.getElementById("adminLockBadge");
@@ -862,51 +890,146 @@
         .replace(/\b12\b/g, '<span class="cap-12">12</span>');
     }
 
-    function loadLatestScreenshot() {
+    function parseScreenshotMeta(fileName) {
+      const base = fileName.replace(/\.(png|jpg|jpeg|webp)$/i, "");
+      const mDash = base.match(/^(\d{4})-(\d{2})-(\d{2})(?:-(.+))?$/);
+      if (mDash) {
+        const suffix = mDash[4] ? `-${mDash[4]}` : "";
+        return {
+          sortKey: `${mDash[1]}${mDash[2]}${mDash[3]}_${String(mDash[4] || "0").padStart(4, "0")}`,
+          dateLabel: `${mDash[1]}-${mDash[2]}-${mDash[3]}${suffix}`
+        };
+      }
+      const mCompact = base.match(/^(\d{4})(\d{2})(\d{2})(?:-(.+))?$/);
+      if (mCompact) {
+        const suffix = mCompact[4] ? `-${mCompact[4]}` : "";
+        return {
+          sortKey: `${mCompact[1]}${mCompact[2]}${mCompact[3]}_${String(mCompact[4] || "0").padStart(4, "0")}`,
+          dateLabel: `${mCompact[1]}-${mCompact[2]}-${mCompact[3]}${suffix}`
+        };
+      }
+      return {
+        sortKey: `00000000_${base}`,
+        dateLabel: base
+      };
+    }
+
+    function selectScreenshot(idx) {
+      if (!screenshotGallery.length) return;
+      currentShotIndex = Math.max(0, Math.min(screenshotGallery.length - 1, idx));
+      renderScreenshotGallery();
+    }
+
+    function stepScreenshot(delta) {
+      selectScreenshot(currentShotIndex + delta);
+    }
+
+    function renderScreenshotGallery() {
       const badgeEl = document.getElementById("latestShotDateBadge");
+      const statusEl = document.getElementById("latestShotStatusBadge");
       const fileLabelEl = document.getElementById("latestShotFileLabel");
+      const navBarEl = document.getElementById("shotNavBar");
+      const selectEl = document.getElementById("shotDateSelect");
+      const prevBtnEl = document.getElementById("shotPrevBtn");
+      const nextBtnEl = document.getElementById("shotNextBtn");
       const areaEl = document.getElementById("screenshotPreviewArea");
 
-      const candidates = [];
+      if (!screenshotGallery.length) {
+        badgeEl.textContent = "日期：无图档";
+        statusEl.style.display = "none";
+        fileLabelEl.textContent = "";
+        navBarEl.style.display = "none";
+        areaEl.innerHTML = `<div class="empty">目前没有仓库截图（将截图上传到仓库后会自动显示）</div>`;
+        return;
+      }
+
+      const item = screenshotGallery[currentShotIndex];
+      const cacheBustUrl = `${item.path}?v=${Date.now()}`;
+      badgeEl.textContent = `日期：${item.dateLabel}`;
+      statusEl.style.display = currentShotIndex === 0 ? "inline-block" : "none";
+      fileLabelEl.textContent = `档案：${item.path}（${currentShotIndex + 1}/${screenshotGallery.length}）`;
+
+      navBarEl.style.display = "flex";
+      prevBtnEl.disabled = currentShotIndex <= 0;
+      nextBtnEl.disabled = currentShotIndex >= screenshotGallery.length - 1;
+      prevBtnEl.style.opacity = prevBtnEl.disabled ? "0.45" : "1";
+      nextBtnEl.style.opacity = nextBtnEl.disabled ? "0.45" : "1";
+
+      selectEl.innerHTML = screenshotGallery.map((g, i) => `
+        <option value="${i}" ${i === currentShotIndex ? "selected" : ""}>
+          ${escapeHtml(g.dateLabel)}${i === 0 ? "（最新）" : ""}
+        </option>
+      `).join("");
+
+      areaEl.innerHTML = `<img src="${escapeAttr(cacheBustUrl)}" alt="仓库截图 ${escapeAttr(item.dateLabel)}" />`;
+    }
+
+    async function loadAllScreenshotsFromRepo() {
+      const isImageFile = (name) => /\.(png|jpg|jpeg|webp)$/i.test(name);
+      const foundItems = [];
+
+      try {
+        const resRoot = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/?t=${Date.now()}`);
+        if (resRoot.ok) {
+          const list = await resRoot.json();
+          if (Array.isArray(list)) {
+            list.forEach(f => {
+              if (f.type === "file" && isImageFile(f.name)) {
+                foundItems.push({ path: f.path, ...parseScreenshotMeta(f.name) });
+              }
+            });
+            const hasImagesDir = list.some(f => f.type === "dir" && f.name === "images");
+            if (hasImagesDir) {
+              const resSub = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/images?t=${Date.now()}`);
+              if (resSub.ok) {
+                const subList = await resSub.json();
+                if (Array.isArray(subList)) {
+                  subList.forEach(f => {
+                    if (f.type === "file" && isImageFile(f.name)) {
+                      foundItems.push({ path: f.path, ...parseScreenshotMeta(f.name) });
+                    }
+                  });
+                }
+              }
+            }
+          }
+        }
+      } catch (err) {}
+
+      if (foundItems.length > 0) {
+        foundItems.sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+        screenshotGallery = foundItems;
+        currentShotIndex = 0;
+        renderScreenshotGallery();
+        return;
+      }
+
+      const fallbackFound = [];
       const baseDate = new Date();
-      for (let offset = 0; offset <= 30; offset++) {
+      for (let offset = 0; offset <= 14; offset++) {
         const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() - offset);
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, "0");
         const day = String(d.getDate()).padStart(2, "0");
         const dashed = `${y}-${m}-${day}`;
         const compact = `${y}${m}${day}`;
-
-        candidates.push({ path: `${dashed}.png`, dateLabel: dashed });
-        candidates.push({ path: `${dashed}.jpg`, dateLabel: dashed });
-        candidates.push({ path: `${compact}.png`, dateLabel: dashed });
-        candidates.push({ path: `${compact}.jpg`, dateLabel: dashed });
-        candidates.push({ path: `images/${dashed}.png`, dateLabel: dashed });
-        candidates.push({ path: `images/${dashed}.jpg`, dateLabel: dashed });
-        candidates.push({ path: `images/${compact}.png`, dateLabel: dashed });
-        candidates.push({ path: `images/${compact}.jpg`, dateLabel: dashed });
-      }
-
-      let idx = 0;
-      function tryNext() {
-        if (idx >= candidates.length) {
-          badgeEl.textContent = "日期：无图档";
-          fileLabelEl.textContent = "";
-          areaEl.innerHTML = `<div class="empty">目前没有仓库截图（上传后会自动显示最新版）</div>`;
-          return;
+        const paths = [`${dashed}.png`, `${compact}.png`, `images/${dashed}.png`, `images/${compact}.png`];
+        for (const p of paths) {
+          const ok = await new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => resolve(true);
+            img.onerror = () => resolve(false);
+            img.src = `${p}?v=${Date.now()}`;
+          });
+          if (ok) {
+            fallbackFound.push({ path: p, sortKey: compact, dateLabel: dashed });
+            break;
+          }
         }
-        const item = candidates[idx++];
-        const probe = new Image();
-        probe.onload = () => {
-          badgeEl.textContent = `日期：${item.dateLabel}`;
-          fileLabelEl.textContent = `档案：${item.path}`;
-          areaEl.innerHTML = `<img src="${escapeAttr(item.path)}" alt="最新仓库截图 ${escapeAttr(item.dateLabel)}" />`;
-        };
-        probe.onerror = tryNext;
-        probe.src = item.path;
       }
-
-      tryNext();
+      screenshotGallery = fallbackFound;
+      currentShotIndex = 0;
+      renderScreenshotGallery();
     }
 
     function rebuildVaultFromRaids() {
@@ -1628,6 +1751,8 @@
       updateDraftSummary();
     }
 
+    window.selectScreenshot = selectScreenshot;
+    window.stepScreenshot = stepScreenshot;
     window.unlockAdminSection = unlockAdminSection;
     window.lockAdminSection = lockAdminSection;
     window.onFilterChange = onFilterChange;
@@ -1663,7 +1788,7 @@
     document.getElementById("monthAnchorInput").value = thisMonth;
     document.getElementById("calMonthInput").value = thisMonth;
     applyAdminLockState();
-    loadLatestScreenshot();
+    loadAllScreenshotsFromRepo();
     renderAll();
     initFirebase();
   </script>
