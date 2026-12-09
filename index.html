@@ -117,6 +117,8 @@
     .btn-sub:hover { background: #475569; }
     .btn-ok { background: #047857; color: #d1fae5; }
     .btn-ok:hover { background: #065f46; }
+    .btn-danger { background: #451a1f; color: #fca5a5; border: 1px solid #7f1d1d; }
+    .btn-danger:hover { background: #5c2228; }
     .badge { background: #0f2942; color: #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
 
     .latest-only-pill {
@@ -152,7 +154,6 @@
       margin: 0 auto;
     }
 
-    /* 左右均高平行 */
     .parallel-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -410,7 +411,7 @@
       margin-bottom: 10px;
       font-size: 12px;
     }
-    .scroll-panel-xl { max-height: 440px; overflow-y: auto; border: 1px solid #293144; border-radius: 8px; background: #171b26; }
+    .scroll-panel-xl { max-height: 520px; overflow-y: auto; border: 1px solid #293144; border-radius: 8px; background: #171b26; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2a3142; vertical-align: top; }
     th { color: #94a3b8; font-weight: normal; font-size: 12px; position: sticky; top: 0; background: #1c2130; z-index: 1; }
@@ -423,6 +424,14 @@
       border-radius: 6px;
       font-size: 11px;
       margin: 2px 4px 2px 0;
+    }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .edit-box {
+      margin-top: 8px;
+      padding: 10px;
+      background: #131722;
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
     }
     .empty { color: #64748b; text-align: center; padding: 14px 0; font-size: 13px; }
   </style>
@@ -559,7 +568,7 @@
             <table>
               <thead>
                 <tr>
-                  <th style="width:120px;">日期 / 副本</th>
+                  <th style="width:125px;">日期 / 副本</th>
                   <th>出勤场次与掉落</th>
                 </tr>
               </thead>
@@ -706,6 +715,7 @@
     let activeHistoryDate = "";
     let activeVaultTab = "pending";
     let activeMgmtTab = 1;
+    let editingRaidId = null;
     let isAdminUnlocked = sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
 
     function applyAdminLockState() {
@@ -749,6 +759,7 @@
 
     function lockAdminSection() {
       isAdminUnlocked = false;
+      editingRaidId = null;
       sessionStorage.removeItem(ADMIN_AUTH_KEY);
       applyAdminLockState();
     }
@@ -1193,6 +1204,7 @@
       const nextIdx = Math.max(0, Math.min(dates.length - 1, (curIdx === -1 ? dates.length - 1 : curIdx) + delta));
       activeHistoryDate = dates[nextIdx];
       selectedCalendarDate = activeHistoryDate;
+      editingRaidId = null;
       renderCalendar();
       renderHistorySection(getMonthlyFilteredRaids());
     }
@@ -1201,10 +1213,90 @@
       historyViewMode = "day";
       activeHistoryDate = dateStr;
       selectedCalendarDate = dateStr;
+      editingRaidId = null;
       document.getElementById("historyMode-day").classList.add("active");
       document.getElementById("historyMode-all").classList.remove("active");
       renderCalendar();
       renderHistorySection(getMonthlyFilteredRaids());
+    }
+
+    function startEditRaid(raidId) {
+      editingRaidId = raidId;
+      renderHistorySection(getMonthlyFilteredRaids());
+    }
+
+    function cancelEditRaid() {
+      editingRaidId = null;
+      renderHistorySection(getMonthlyFilteredRaids());
+    }
+
+    function addEditLootLine(raidId, part = "頭", combo = "黃昏", job = "", qty = 1, recipient = "") {
+      const container = document.getElementById(`editLootList-${raidId}`);
+      if (!container) return;
+      const safePart = normalizePart(part);
+      const safeCombo = normalizeAttr(combo) || "黃昏";
+      const div = document.createElement("div");
+      div.className = "loot-row edit-loot-item";
+      div.innerHTML = `
+        <select class="el-part">
+          ${VALID_PARTS.map(p => `<option value="${p}" ${safePart === p ? "selected" : ""}>${p}</option>`).join("")}
+        </select>
+        <select class="el-combo">
+          ${VALID_ATTRS.map(a => `<option value="${a}" ${safeCombo === a ? "selected" : ""}>${a}</option>`).join("")}
+        </select>
+        <select class="el-job">
+          <option value="" ${!job ? "selected" : ""}>不限职业</option>
+          ${VALID_JOBS.map(j => `<option value="${j}" ${job === j ? "selected" : ""}>${j}</option>`).join("")}
+        </select>
+        <input type="number" class="el-qty" min="1" step="1" value="${qty}" />
+        <input type="text" class="el-recipient" list="recipientSuggestions" autocomplete="off" placeholder="领走人(可留空)" value="${escapeAttr(recipient)}" />
+        <button type="button" class="btn-icon-del" onclick="this.parentElement.remove()">✕</button>
+      `;
+      container.appendChild(div);
+    }
+
+    function toggleEditParticipants(raidId, checked) {
+      document.querySelectorAll(`.edit-part-cb-${raidId}`).forEach(cb => { cb.checked = checked; });
+    }
+
+    async function saveEditedRaid(raidId) {
+      const idx = (appData.raids || []).findIndex(r => String(r.id) === String(raidId));
+      if (idx === -1) return;
+
+      const dateVal = document.getElementById(`editDate-${raidId}`).value || appData.raids[idx].date;
+      const countVal = Math.max(1, parseInt(document.getElementById(`editCount-${raidId}`).value, 10) || 1);
+      const dungeonVal = document.getElementById(`editDungeon-${raidId}`).value.trim();
+      const participants = Array.from(document.querySelectorAll(`.edit-part-cb-${raidId}:checked`)).map(cb => cb.value);
+
+      if (!dungeonVal) { alert("副本或批次说明不能留空！"); return; }
+      if (!participants.length) { alert("请至少勾选 1 位出勤成员！"); return; }
+
+      const loots = Array.from(document.querySelectorAll(`#editLootList-${raidId} .edit-loot-item`)).map(item => ({
+        part: normalizePart(item.querySelector(".el-part").value),
+        combo: normalizeAttr(item.querySelector(".el-combo").value) || "黃昏",
+        job: item.querySelector(".el-job").value,
+        qty: Math.max(1, parseInt(item.querySelector(".el-qty").value, 10) || 1),
+        recipient: item.querySelector(".el-recipient").value.trim()
+      }));
+
+      appData.raids[idx] = {
+        ...appData.raids[idx],
+        date: dateVal,
+        raidCount: countVal,
+        dungeon: dungeonVal,
+        participants,
+        loots
+      };
+      activeHistoryDate = dateVal;
+      editingRaidId = null;
+      await saveDataToCloud();
+    }
+
+    async function deleteRaidRecord(raidId) {
+      if (!confirm("确定要删除这笔场次纪录吗？")) return;
+      appData.raids = (appData.raids || []).filter(r => String(r.id) !== String(raidId));
+      if (String(editingRaidId) === String(raidId)) editingRaidId = null;
+      await saveDataToCloud();
     }
 
     function renderHistorySection(monthlyRaids) {
@@ -1213,15 +1305,95 @@
       const quickBtnsEl = document.getElementById("historyDayQuickButtons");
       const histTable = document.getElementById("raidHistoryTable");
       const datesDesc = Array.from(new Set(monthlyRaids.map(r => r.date))).sort((a, b) => b.localeCompare(a));
+      const allKnownMembers = Array.from(new Set([...(appData.roster || [])]));
 
       const renderRow = (r) => {
+        const isEditing = String(editingRaidId) === String(r.id);
         const lootHtml = (r.loots || []).length
           ? r.loots.map(it => `<span class="loot-tag">🎁 [${escapeHtml(normalizeAttr(it.combo) || "黃昏")}]${it.job ? `(${escapeHtml(it.job)})` : ""}${escapeHtml(normalizePart(it.part))} ×${it.qty}${it.recipient ? ` → ${escapeHtml(it.recipient)}` : " [法柜]"}</span>`).join("")
           : `<span style="font-size:12px; color:#64748b;">🎁 无掉落纪录</span>`;
+
+        const partSet = new Set(r.participants || []);
+        (r.participants || []).forEach(p => { if (!allKnownMembers.includes(p)) allKnownMembers.push(p); });
+
+        const editBoxHtml = isEditing ? `
+          <div class="edit-box">
+            <div class="row">
+              <div style="width:145px;">
+                <label style="margin-top:0;">日期</label>
+                <input type="date" id="editDate-${escapeAttr(r.id)}" value="${escapeAttr(r.date)}" />
+              </div>
+              <div style="width:95px;">
+                <label style="margin-top:0;">场数</label>
+                <input type="number" id="editCount-${escapeAttr(r.id)}" min="1" step="1" value="${Number(r.raidCount) || 1}" />
+              </div>
+              <div style="flex:1; min-width:160px;">
+                <label style="margin-top:0;">副本说明</label>
+                <input type="text" id="editDungeon-${escapeAttr(r.id)}" value="${escapeAttr(r.dungeon)}" />
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+              <label style="margin:0;">出勤成员</label>
+              <div class="row" style="gap:4px;">
+                <button type="button" class="btn-sub btn-sm" onclick="toggleEditParticipants('${escapeAttr(r.id)}', true)">全选</button>
+                <button type="button" class="btn-sub btn-sm" onclick="toggleEditParticipants('${escapeAttr(r.id)}', false)">全清</button>
+              </div>
+            </div>
+            <div class="check-grid">
+              ${allKnownMembers.map(name => `
+                <span class="check-chip">
+                  <label><input type="checkbox" class="edit-part-cb-${escapeAttr(r.id)}" value="${escapeAttr(name)}" ${partSet.has(name) ? "checked" : ""} />${escapeHtml(name)}</label>
+                </span>
+              `).join("")}
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+              <label style="margin:0;">掉落物品</label>
+              <button type="button" class="btn-sub btn-sm" onclick="addEditLootLine('${escapeAttr(r.id)}')">+ 新增掉落</button>
+            </div>
+            <div id="editLootList-${escapeAttr(r.id)}" class="loot-rows">
+              ${(r.loots || []).map(it => `
+                <div class="loot-row edit-loot-item">
+                  <select class="el-part">
+                    ${VALID_PARTS.map(p => `<option value="${p}" ${normalizePart(it.part) === p ? "selected" : ""}>${p}</option>`).join("")}
+                  </select>
+                  <select class="el-combo">
+                    ${VALID_ATTRS.map(a => `<option value="${a}" ${(normalizeAttr(it.combo) || "黃昏") === a ? "selected" : ""}>${a}</option>`).join("")}
+                  </select>
+                  <select class="el-job">
+                    <option value="" ${!it.job ? "selected" : ""}>不限职业</option>
+                    ${VALID_JOBS.map(j => `<option value="${j}" ${it.job === j ? "selected" : ""}>${j}</option>`).join("")}
+                  </select>
+                  <input type="number" class="el-qty" min="1" step="1" value="${Number(it.qty) || 1}" />
+                  <input type="text" class="el-recipient" list="recipientSuggestions" autocomplete="off" placeholder="领走人(可留空)" value="${escapeAttr(it.recipient || "")}" />
+                  <button type="button" class="btn-icon-del" onclick="this.parentElement.remove()">✕</button>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="row" style="margin-top:10px;">
+              <button type="button" class="btn-ok btn-sm" onclick="saveEditedRaid('${escapeAttr(r.id)}')">💾 储存修改</button>
+              <button type="button" class="btn-sub btn-sm" onclick="cancelEditRaid()">取消</button>
+            </div>
+          </div>
+        ` : "";
+
         return `
           <tr>
-            <td><div>${formatHighlightedDateHtml(r.date)}</div><div>${formatRaidScaleHtml(r.dungeon)}</div></td>
-            <td><div style="font-size:12px; margin-bottom:4px;">👥 <strong>${Number(r.raidCount) || 1}</strong> 场（${(r.participants || []).length}人）：${escapeHtml((r.participants || []).join("、"))}</div><div>${lootHtml}</div></td>
+            <td>
+              <div>${formatHighlightedDateHtml(r.date)}</div>
+              <div>${formatRaidScaleHtml(r.dungeon)}</div>
+              <div class="row-actions">
+                <button type="button" class="btn-primary btn-sm" onclick="startEditRaid('${escapeAttr(r.id)}')">✏️ 编辑</button>
+                <button type="button" class="btn-danger btn-sm" onclick="deleteRaidRecord('${escapeAttr(r.id)}')">🗑️</button>
+              </div>
+            </td>
+            <td>
+              <div style="font-size:12px; margin-bottom:4px;">👥 <strong>${Number(r.raidCount) || 1}</strong> 场（${(r.participants || []).length}人）：${escapeHtml((r.participants || []).join("、"))}</div>
+              <div>${lootHtml}</div>
+              ${editBoxHtml}
+            </td>
           </tr>
         `;
       };
@@ -1467,6 +1639,12 @@
     window.switchHistoryViewMode = switchHistoryViewMode;
     window.stepHistoryDay = stepHistoryDay;
     window.jumpToHistoryDate = jumpToHistoryDate;
+    window.startEditRaid = startEditRaid;
+    window.cancelEditRaid = cancelEditRaid;
+    window.addEditLootLine = addEditLootLine;
+    window.toggleEditParticipants = toggleEditParticipants;
+    window.saveEditedRaid = saveEditedRaid;
+    window.deleteRaidRecord = deleteRaidRecord;
     window.copyReport = copyReport;
     window.addMember = addMember;
     window.updateMemberJob = updateMemberJob;
