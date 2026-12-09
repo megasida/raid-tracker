@@ -454,6 +454,7 @@
       <h1>⚔️ 副本出勤与库存统计</h1>
       <div class="row">
         <button type="button" class="btn-sub btn-sm" onclick="copyReport()">📋 复制战报</button>
+        <button type="button" class="btn-ok btn-sm" onclick="exportBackupJson()">⬇️ 导出备份档</button>
         <a href="#admin-manage-section"><button type="button" class="btn-primary btn-sm">🔒 管理用</button></a>
       </div>
     </div>
@@ -945,6 +946,7 @@
 
       const item = screenshotGallery[currentShotIndex];
       const cacheBustUrl = `${item.path}?v=${Date.now()}`;
+      const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/${item.path}?v=${Date.now()}`;
       badgeEl.textContent = `日期：${item.dateLabel}`;
       statusEl.style.display = currentShotIndex === 0 ? "inline-block" : "none";
       fileLabelEl.textContent = `档案：${item.path}（${currentShotIndex + 1}/${screenshotGallery.length}）`;
@@ -961,7 +963,17 @@
         </option>
       `).join("");
 
-      areaEl.innerHTML = `<img src="${escapeAttr(cacheBustUrl)}" alt="仓库截图 ${escapeAttr(item.dateLabel)}" />`;
+      areaEl.innerHTML = `
+        <img
+          src="${escapeAttr(cacheBustUrl)}"
+          alt="仓库截图 ${escapeAttr(item.dateLabel)}"
+          onerror="if(!this.dataset.triedRaw){this.dataset.triedRaw='1';this.src='${escapeAttr(rawUrl)}';}else{this.style.display='none';document.getElementById('shotFallbackMsg').style.display='block';}"
+        />
+        <div id="shotFallbackMsg" class="empty" style="display:none;">
+          ⚠️ 图片暂时无法载入（${escapeHtml(item.path)}），可能是刚更新还在部署中。<br/>
+          <a href="${escapeAttr(rawUrl)}" target="_blank" style="color:#38bdf8;">点此直接开启原图</a>
+        </div>
+      `;
     }
 
     async function loadAllScreenshotsFromRepo() {
@@ -1682,6 +1694,27 @@
       navigator.clipboard.writeText(text).then(() => alert("已复制战报！"));
     }
 
+    function exportBackupJson() {
+      rebuildVaultFromRaids();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        roster: appData.roster || [],
+        memberProfiles: appData.memberProfiles || {},
+        raids: appData.raids || [],
+        manualActions: appData.manualActions || [],
+        vault: computedVault
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `raid-backup-${toLocalDateStr(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     function renderAll() {
       rebuildVaultFromRaids();
 
@@ -1771,6 +1804,7 @@
     window.saveEditedRaid = saveEditedRaid;
     window.deleteRaidRecord = deleteRaidRecord;
     window.copyReport = copyReport;
+    window.exportBackupJson = exportBackupJson;
     window.addMember = addMember;
     window.updateMemberJob = updateMemberJob;
     window.updateMemberPref = updateMemberPref;
