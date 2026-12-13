@@ -406,7 +406,7 @@
     .loot-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
     .loot-row {
       display: grid;
-      grid-template-columns: 76px 90px 92px 62px 110px auto;
+      grid-template-columns: 76px 88px 94px 62px minmax(140px, 1fr) 36px;
       gap: 6px;
       align-items: center;
       background: #171b26;
@@ -416,7 +416,7 @@
     }
     @media (max-width: 720px) { .loot-row { grid-template-columns: 1fr 1fr; } }
     .loot-row input, .loot-row select { padding: 6px 8px; font-size: 12px; }
-    .btn-icon-del { background: #3f1d24; color: #fca5a5; padding: 6px 9px; font-size: 12px; border-radius: 6px; }
+    .btn-icon-del { background: #3f1d24; color: #fca5a5; padding: 6px 8px; font-size: 12px; border-radius: 6px; width: 36px; text-align: center; }
 
     .day-pager-bar {
       display: flex;
@@ -457,6 +457,9 @@
   </style>
 </head>
 <body>
+  <!-- 全域共用领走人名单（避免放在隐藏分页中导致下拉点不开） -->
+  <datalist id="recipientSuggestions"></datalist>
+
   <div class="container">
     <div class="compact-header">
       <h1>⚔️ 副本出勤与库存统计</h1>
@@ -720,7 +723,6 @@
             </div>
           </div>
 
-          <datalist id="recipientSuggestions"></datalist>
           <div id="lootRowsArea" class="loot-rows"></div>
 
           <div style="margin-top:14px;">
@@ -1277,7 +1279,6 @@
         .filter(Boolean)
         .sort((a, b) => a.localeCompare(b, "zh-Hant"));
 
-      // 统计各职业毕业 / 收集 / 0件未拿人数
       const jobStats = {};
       VALID_JOBS.forEach(j => { jobStats[j] = { total: 0, completed: 0, partial: 0, zero: 0 }; });
 
@@ -1319,7 +1320,6 @@
         const reqParts = memberJob === "聖騎" ? ["頭", "手", "衣", "腳", "武", "盾"] : ["頭", "手", "衣", "腳", "武"];
         const attrEntries = Object.entries(playerAttrMap[name] || {});
 
-        // 一件都还没拿过的成员，在「尚未完成」分页显示 0% 提醒
         if (attrEntries.length === 0) {
           if (activeVaultTab === "pending") {
             cardsHtml.push(`
