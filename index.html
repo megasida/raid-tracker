@@ -187,7 +187,7 @@
       border: 1px dashed #3b4b6b;
       border-radius: 8px;
       padding: 8px 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 12px;
       color: #e2e8f0;
     }
@@ -263,6 +263,7 @@
       font-size: 11px;
     }
     .pct-pill-warn { background: #2f2612; color: #fcd34d; border: 1px solid #69531f; }
+    .pct-pill-zero { background: #361d24; color: #fda4af; border: 1px solid #7f1d1d; }
     .attr-tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: bold; margin-left: 4px; }
     .attr-twilight { background: #3b1d54; color: #e9d5ff; }
     .attr-dawn { background: #4a2c0a; color: #fde68a; }
@@ -545,6 +546,7 @@
             </select>
           </div>
         </div>
+        <div id="vaultJobSummaryBox" class="summary-box">载入职业进度总结中...</div>
         <div id="vaultTabPanelArea" class="vault-tab-panel flex-grow-panel"></div>
       </div>
     </div>
@@ -1254,7 +1256,9 @@
 
     function renderDistributeTab() {
       const panelEl = document.getElementById("vaultTabPanelArea");
+      const summaryEl = document.getElementById("vaultJobSummaryBox");
       const playerAttrMap = {};
+
       Object.values(computedVault).forEach(v => {
         const attr = normalizeAttr(v.combo) || "黃昏";
         const part = normalizePart(v.part);
@@ -1268,26 +1272,88 @@
         });
       });
 
+      const allNames = Array.from(new Set([...(appData.roster || []), ...Object.keys(playerAttrMap)]))
+        .map(n => String(n).trim())
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, "zh-Hant"));
+
+      // 统计各职业毕业 / 收集 / 0件未拿人数
+      const jobStats = {};
+      VALID_JOBS.forEach(j => { jobStats[j] = { total: 0, completed: 0, partial: 0, zero: 0 }; });
+
+      allNames.forEach(name => {
+        const prof = appData.memberProfiles[name] || { job: "", pref: "" };
+        const memberJob = normalizeJobToken(prof.job) || "";
+        if (!jobStats[memberJob]) return;
+        const denom = memberJob === "聖騎" ? 6 : 5;
+        const attrEntries = Object.entries(playerAttrMap[name] || {});
+        jobStats[memberJob].total += 1;
+
+        if (!attrEntries.length) {
+          jobStats[memberJob].zero += 1;
+        } else {
+          const has100 = attrEntries.some(([, info]) => Math.min(denom, info.parts.size) >= denom);
+          if (has100) jobStats[memberJob].completed += 1;
+          else jobStats[memberJob].partial += 1;
+        }
+      });
+
+      if (selectedVaultJob === ALL_JOBS) {
+        summaryEl.innerHTML = VALID_JOBS.map(j => {
+          const st = jobStats[j];
+          return `<strong>${j}</strong>：毕业 ${st.completed} / 收集中 ${st.partial} / 未拿 ${st.zero}`;
+        }).join(" ｜ ");
+      } else {
+        const st = jobStats[selectedVaultJob] || { total: 0, completed: 0, partial: 0, zero: 0 };
+        summaryEl.innerHTML = `<strong>${escapeHtml(selectedVaultJob)}</strong> 共 ${st.total} 人：已拿满 100% <strong>${st.completed}</strong> 人、收集中 <strong>${st.partial}</strong> 人、尚未拿过 <strong>${st.zero}</strong> 人`;
+      }
+
       const cardsHtml = [];
-      Object.keys(playerAttrMap).sort((a, b) => a.localeCompare(b, "zh-Hant")).forEach(name => {
+      allNames.forEach(name => {
         const prof = appData.memberProfiles[name] || { job: "", pref: "" };
         const memberJob = normalizeJobToken(prof.job) || prof.job || "";
         if (selectedVaultJob !== ALL_JOBS && memberJob !== selectedVaultJob) return;
 
         const pref = getPrimaryPref(prof);
         const denom = memberJob === "聖騎" ? 6 : 5;
-        const lines = [];
+        const reqParts = memberJob === "聖騎" ? ["頭", "手", "衣", "腳", "武", "盾"] : ["頭", "手", "衣", "腳", "武"];
+        const attrEntries = Object.entries(playerAttrMap[name] || {});
 
-        Object.entries(playerAttrMap[name]).forEach(([attr, info]) => {
+        // 一件都还没拿过的成员，在「尚未完成」分页显示 0% 提醒
+        if (attrEntries.length === 0) {
+          if (activeVaultTab === "pending") {
+            cardsHtml.push(`
+              <div class="claim-card">
+                <div class="claim-top">
+                  <div><strong>${escapeHtml(name)}</strong>${memberJob ? `<span class="attr-tag attr-job">${escapeHtml(memberJob)}</span>` : ""}${pref ? `<span class="attr-tag ${getAttrBadgeClass(pref)}">主攻:${escapeHtml(pref)}</span>` : ""}</div>
+                  <span style="font-size:11px; color:#94a3b8;">${denom} 部位</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+                  <span style="color:#fda4af;">尚未领取任何部位（0/${denom}）</span>
+                  <span class="pct-pill pct-pill-zero">0%</span>
+                </div>
+              </div>
+            `);
+          }
+          return;
+        }
+
+        const lines = [];
+        attrEntries.forEach(([attr, info]) => {
           const uniqueCount = Math.min(denom, info.parts.size);
           const pct = Math.round((uniqueCount / denom) * 100);
           const isCompleted = pct >= 100;
           if (activeVaultTab === "completed" && !isCompleted) return;
           if (activeVaultTab === "pending" && isCompleted) return;
 
+          const missingParts = reqParts.filter(p => !info.parts.has(p));
+          const missingHint = !isCompleted && missingParts.length
+            ? ` <span style="color:#94a3b8;">（缺：${escapeHtml(missingParts.join("、"))}）</span>`
+            : "";
+
           lines.push(`
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
-              <span><strong>${escapeHtml(attr)}${pref === attr ? " ★主攻" : ""}</strong>：${escapeHtml(Array.from(info.parts).join("、"))}（共${info.qty}件・${uniqueCount}/${denom}）</span>
+              <span><strong>${escapeHtml(attr)}${pref === attr ? " ★主攻" : ""}</strong>：${escapeHtml(Array.from(info.parts).join("、"))}（共${info.qty}件・${uniqueCount}/${denom}）${missingHint}</span>
               <span class="pct-pill ${pct >= 80 ? "" : "pct-pill-warn"}">${pct}%</span>
             </div>
           `);
